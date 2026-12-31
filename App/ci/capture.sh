@@ -17,9 +17,10 @@ boot() {
   step "켜는 중"
   limit 420 xcrun simctl bootstatus "$UDID" -b > /dev/null
   step "켜짐"
-  limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 || true
   limit 180 xcrun simctl install "$UDID" "$APP"
   step "앱 설치"
+  # 막 켠 직후에는 느려서 실패한다. 앱을 넣은 뒤에 한다.
+  limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 || true
 }
 # 이름, 밝기, 예시, 앱에 더 넘길 것
 shot() {
@@ -83,8 +84,8 @@ finish() {
 }
 # 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
 if [ "${CHANGED_ONLY:-false}" = true ]; then
-  # 어디선가 멈춰도 Mac 비용이 크게 나오지 않게, 7분 30초가 지나면 그때까지 찍은 것만 남기고 끝낸다.
-  (sleep 450; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
+  # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
+  (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
   ui_tests -only-testing:WalletUITests/EntryTests/test1FirstUse \
     -only-testing:WalletUITests/MotionTests/test8Launch \
