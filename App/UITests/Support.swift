@@ -140,7 +140,8 @@ class WalletTestCase: XCTestCase {
 
     private func waitForSignal(_ name: String) {
         let path = folder.appending(path: name).path()
-        for _ in 0..<300 where !FileManager.default.fileExists(atPath: path) { pause(0.1) }
+        // 가상 Mac이 느리면 녹화를 켜는 데 30초가 넘게 걸리기도 한다.
+        for _ in 0..<900 where !FileManager.default.fileExists(atPath: path) { pause(0.1) }
         XCTAssertTrue(FileManager.default.fileExists(atPath: path), "\(name) 신호가 오지 않았다")
     }
 }

@@ -111,8 +111,7 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   [ "$UI_FAILED" = 0 ] || finish
   share_looks
   ui_tests -only-testing:WalletUITests/GoalTests/test1Real \
-    -only-testing:WalletUITests/CurrencyTests/test1Real \
-    -only-testing:WalletUITests/RecurringTests/test1Add
+    -only-testing:WalletUITests/CurrencyTests/test1Real
   finish
   exit 0
 fi

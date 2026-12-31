@@ -19,7 +19,8 @@ final class ShareTests: WalletTestCase {
         return app
     }
 
-    /// 오늘 몫이 3,000엔이 되게 한다. 달 중간이면 말일까지 쓸 돈을 한 번 더 묻는다.
+    /// 오늘 몫이 9,000엔이 되게 한다. 여기서 쓰는 돈이 오늘 몫을 넘으면 뒤에 하는 GoalTests가 홈에서 남은 돈을 찾지 못한다.
+    /// 달 중간이면 말일까지 쓸 돈을 한 번 더 묻는다.
     private func setBudget(_ app: XCUIApplication) {
         let calendar = Calendar(identifier: .gregorian)
         let day = calendar.component(.day, from: Date())
@@ -29,12 +30,12 @@ final class ShareTests: WalletTestCase {
         pause(1.5)
         let keys = Keypad(app)
         if day > 1 {
-            keys.type("90000")
+            keys.type("270000")
             app.buttons["다음"].tap()
             check(app, shows: "말일까지 쓸 돈")
             pause(2)
         }
-        keys.type(String(3_000 * (days - day + 1)))
+        keys.type(String(9_000 * (days - day + 1)))
         app.buttons["생활비 저장"].tap()
         XCTAssertTrue(app.tabBars.buttons["홈"].waitForExistence(timeout: 10))
         app.tabBars.buttons["홈"].tap()

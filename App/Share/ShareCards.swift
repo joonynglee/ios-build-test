@@ -201,6 +201,14 @@ struct DuplicateCard: View {
     let original: Ledger.Entry
     /// "따로 산 거예요"면 `true`.
     let answer: (Bool) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// 큰 글자에서는 "따로 산 거예요"가 반쪽 버튼에 들어가지 않아서 위아래로 놓는다.
+    private var buttons: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.near))
+            : AnyLayout(HStackLayout(spacing: Spacing.near))
+    }
 
     private var detail: String {
         let other = original.transaction
@@ -217,7 +225,7 @@ struct DuplicateCard: View {
             AmountText(money: entry.transaction.money)
                 .padding(.top, Spacing.aboveButtons)
             PlaceText(wallet: wallet, transaction: entry.transaction)
-            HStack(spacing: Spacing.near) {
+            buttons {
                 Button { answer(false) } label: { SecondaryLabel(title: "중복이에요") }
                 Button { answer(true) } label: { SecondaryLabel(title: "따로 산 거예요") }
             }
