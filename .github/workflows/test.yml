@@ -23,4 +23,15 @@ jobs:
         with:
           persist-credentials: false
       - run: swift --version
-      - run: swift test --package-path WalletCore
+      # 실패한 줄만 모아 알림 하나로 남긴다. 기록 전체는 로그인해야 볼 수 있다.
+      - shell: bash
+        run: |
+          set +e
+          swift test --package-path WalletCore 2>&1 | tee test.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" != 0 ]; then
+            found=$(grep -E 'error:|✘|Fatal' test.log | sort -u | head -40 | cut -c1-400)
+            found=${found//'%'/'%25'}
+            echo "::error::${found//$'\n'/'%0A'}"
+          fi
+          exit "$status"
