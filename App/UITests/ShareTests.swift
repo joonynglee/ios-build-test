@@ -15,7 +15,30 @@ final class ShareTests: WalletTestCase {
         }
         XCTAssertTrue(app.buttons["다른 사진"].waitForExistence(timeout: 60))
         pause(2)
+        if app.buttons["생활비 정하기"].exists { setBudget(app) }
         return app
+    }
+
+    /// 오늘 몫이 3,000엔이 되게 한다. 달 중간이면 말일까지 쓸 돈을 한 번 더 묻는다.
+    private func setBudget(_ app: XCUIApplication) {
+        let calendar = Calendar(identifier: .gregorian)
+        let day = calendar.component(.day, from: Date())
+        let days = calendar.range(of: .day, in: .month, for: Date())!.count
+        app.buttons["생활비 정하기"].tap()
+        keypadIsReady(app)
+        pause(1.5)
+        let keys = Keypad(app)
+        if day > 1 {
+            keys.type("90000")
+            app.buttons["다음"].tap()
+            check(app, shows: "말일까지 쓸 돈")
+            pause(2)
+        }
+        keys.type(String(3_000 * (days - day + 1)))
+        app.buttons["생활비 저장"].tap()
+        XCTAssertTrue(app.tabBars.buttons["홈"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["홈"].tap()
+        pause(2)
     }
 
     /// 공유 버튼을 누르고 공유 시트에서 우리 앱을 고른다.

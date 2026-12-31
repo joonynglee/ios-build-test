@@ -15,7 +15,7 @@ final class ShareModel {
     }
 
     enum Notice {
-        case notPayment, alreadyRecorded, notSetUp, cannotOpen, saveFailed
+        case notPayment, unreadable, alreadyRecorded, notSetUp, cannotOpen, saveFailed
     }
 
     private(set) var step = Step.reading
@@ -51,9 +51,10 @@ final class ShareModel {
         guard let image, let picture = await load(image),
             let lines = try? await ReceiptReader.lines(in: picture)
         else {
-            step = .told(.notPayment)
+            step = .told(.unreadable)
             return
         }
+        for line in lines { ReceiptReader.note("\(line)") }
         wallet.refreshNow()
         switch PayPayReceipt.read(lines, now: wallet.now, timeZone: wallet.timeZone) {
         case .notPayment: step = .told(.notPayment)

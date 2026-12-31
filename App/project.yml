@@ -89,6 +89,9 @@ targets:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: ShareViewController
           NSExtensionAttributes:
+            # 없으면 아이폰이 불투명한 큰 판에 담아 띄운다. 화면 전체를 받아 아래쪽 카드를 직접 그린다.
+            # Apple의 "What's New in Sharing"(Tech Talk 210)에 나온 이름이고 문서 목록에는 없다.
+            NSExtensionShareWantsFullScreenPresentation: true
             # 이미지 한 장을 공유할 때만 나온다.
             NSExtensionActivationRule:
               NSExtensionActivationSupportsImageWithMaxCount: 1

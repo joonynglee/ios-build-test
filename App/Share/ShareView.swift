@@ -27,8 +27,8 @@ struct ShareView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             // 카드 바깥을 누르면 닫는다. 저장한 기록은 그대로 남는다.
-            Color.clear
-                .contentShape(Rectangle())
+            Palette.dim
+                .ignoresSafeArea()
                 .onTapGesture(perform: close)
                 .accessibilityHidden(true)
             // 내용만큼만 올라오고, 글자가 커서 넘치면 안에서 민다.
@@ -119,6 +119,7 @@ extension ShareModel.Notice {
         switch self {
         case .notPayment: "결제 완료 화면이 아니에요"
         case .alreadyRecorded: "이미 적은 결제예요"
+        case .unreadable: "이미지를 읽지 못했어요"
         case .notSetUp: "앱을 먼저 열어 주세요"
         case .cannotOpen: "기록을 열 수 없어요"
         case .saveFailed: "저장하지 못했어요"
@@ -129,6 +130,7 @@ extension ShareModel.Notice {
         switch self {
         case .notPayment: "저장하지 않았어요. PayPay에서 결제가 끝난 화면을 공유해 주세요"
         case .alreadyRecorded: "한 번만 남겨 뒀어요"
+        case .unreadable: "저장하지 않았어요. 다시 공유하거나 지갑 앱에서 직접 입력해 주세요"
         case .notSetUp: "저장하지 않았어요. 지갑 앱에서 캐릭터를 고른 뒤에 다시 공유해 주세요"
         case .cannotOpen: "저장하지 않았어요. 지갑 앱을 열어 확인해 주세요. 저장된 기록은 지우지 않았어요"
         case .saveFailed: "아이폰의 저장 공간이 남아 있는지 확인하고 다시 공유해 주세요"

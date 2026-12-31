@@ -102,14 +102,14 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
-  # 처음 켜서 생활비를 정하고, 진짜 저장소에 적고 고치고 지운다. 저장하는 방법을 바꿨다.
-  ui_tests -only-testing:WalletUITests/EntryTests/test1FirstUse \
-    -only-testing:WalletUITests/EntryTests/test1RealEditAndDelete \
-    -only-testing:WalletUITests/EntryTests/test1RealOldRecord
   ui_tests -only-testing:WalletUITests/ShareTests/test1Share \
     -only-testing:WalletUITests/ShareTests/test2Questions
+  FOLDER=$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)
+  ls -l "$FOLDER" || UI_FAILED=1
+  cp "$FOLDER/share-notes.txt" out/ || true
+  # 공유가 안 되면 뒤의 것을 볼 필요가 없다. 빨리 고친다.
+  [ "$UI_FAILED" = 0 ] || finish
   share_looks
-  ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
   ui_tests -only-testing:WalletUITests/GoalTests/test1Real \
     -only-testing:WalletUITests/CurrencyTests/test1Real \
     -only-testing:WalletUITests/RecurringTests/test1Add

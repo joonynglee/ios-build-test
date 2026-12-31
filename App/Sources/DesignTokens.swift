@@ -34,6 +34,9 @@ enum Palette {
     /// "초과"라는 글자. 금액은 글자색으로 둔다.
     static let over = delete
 
+    /// 공유 화면의 카드 뒤를 어둡게 한다.
+    static let dim = Color.black.opacity(0.4)
+
     /// 도트 장면 위의 것은 다크 모드에서도 그대로다.
     static let sceneInk = Color(hex: 0x1a1230)
     static let scenePaper = Color.white

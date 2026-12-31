@@ -1,3 +1,4 @@
+import CoreML
 import UIKit
 import Vision
 import WalletCore
@@ -16,12 +17,48 @@ enum ReceiptReader {
         ]
         // 가게 이름과 숫자를 아는 낱말로 바꾸지 않고 보이는 그대로 읽는다.
         request.usesLanguageCorrection = false
-        return try await request.perform(on: picture).map {
+        return try await read(picture, with: request).map {
             // Vision은 아래에서부터 잰다.
             let box = $0.boundingBox.cgRect
             return PayPayReceipt.Line(
                 text: $0.transcript, top: Double(1 - box.maxY), height: Double(box.height))
         }
+    }
+
+    /// 글자를 읽는 전용 칩(Neural Engine)을 쓸 수 없으면 실패한다. 그때는 CPU로 한 번 더 읽는다.
+    private static func read(_ picture: CGImage, with request: RecognizeTextRequest) async throws
+        -> [RecognizedTextObservation]
+    {
+        do {
+            return try await request.perform(on: picture)
+        } catch {
+            note("처음: \(error)")
+            var retry = request
+            for (stage, devices) in request.supportedComputeStageDevices {
+                note("\(stage): \(devices)")
+                let cpu = devices.first { if case .cpu = $0 { true } else { false } }
+                if let cpu { retry.setComputeDevice(cpu, for: stage) }
+            }
+            do {
+                return try await retry.perform(on: picture)
+            } catch {
+                note("CPU: \(error)")
+                throw error
+            }
+        }
+    }
+
+    /// 시뮬레이터에서만 남기는 기록. 화면을 확인할 때 ci/capture.sh가 가져간다.
+    static func note(_ text: String) {
+        #if DEBUG && targetEnvironment(simulator)
+            guard
+                let folder = FileManager.default.containerURL(
+                    forSecurityApplicationGroupIdentifier: "group.app.wallet")
+            else { return }
+            let file = folder.appending(path: "share-notes.txt")
+            let before = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            try? Data((before + text + "\n").utf8).write(to: file)
+        #endif
     }
 
     private static func shrunk(_ image: UIImage) async -> UIImage {
