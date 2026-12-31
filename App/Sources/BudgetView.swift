@@ -83,7 +83,7 @@ struct BudgetView: View {
         ) {
             VStack(alignment: .leading, spacing: Spacing.near) {
                 ForEach(notes, id: \.self) {
-                    Text($0)
+                    Text.sentence($0)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
                 }

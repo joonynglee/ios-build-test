@@ -84,7 +84,7 @@ private struct GoalDetails: View {
                         .typeStyle(.amount)
                         .amountFits()
                         .foregroundStyle(Palette.text)
-                    Text(summary)
+                    Text.sentence(summary)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
                 }
@@ -102,11 +102,11 @@ private struct GoalDetails: View {
             .accessibilityElement(children: .combine)
             if let advice {
                 VStack(alignment: .leading, spacing: Spacing.tight) {
-                    Text(advice.title)
+                    Text.sentence(advice.title)
                         .typeStyle(.section)
                         .foregroundStyle(Palette.text)
                         .accessibilityAddTraits(.isHeader)
-                    Text(advice.note)
+                    Text.sentence(advice.note)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
                     if progress.isLate {

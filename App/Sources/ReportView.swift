@@ -147,10 +147,10 @@ private struct Note: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lines) {
-            Text(title)
+            Text.sentence(title)
                 .typeStyle(style)
                 .foregroundStyle(Palette.text)
-            Text(detail)
+            Text.sentence(detail)
                 .typeStyle(.caption)
                 .foregroundStyle(Palette.caption)
         }

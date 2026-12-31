@@ -52,7 +52,7 @@ struct HistoryView: View {
                     .amountFits()
                     .foregroundStyle(Palette.text)
                 if let budgetText {
-                    Text(budgetText)
+                    Text.sentence(budgetText)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
                         .padding(.top, Spacing.tight)

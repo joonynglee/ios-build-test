@@ -123,6 +123,12 @@ extension Cycle {
 func monthlyDayText(_ day: Int) -> String { day == CycleStart.lastDay ? "말일" : "\(day)일" }
 
 extension String {
+    /// 숫자와 바로 뒤의 한글 사이에, 줄을 나누지 못하게 하는 보이지 않는 글자(U+2060)를 넣는다.
+    var keepingAmountsWhole: String {
+        replacingOccurrences(
+            of: "(?<=[0-9])(?=[가-힣])", with: "\u{2060}", options: .regularExpression)
+    }
+
     /// "책이", "장보기가". 한글로 끝나지 않으면 "가"를 붙인다.
     var withSubjectParticle: String {
         guard let last = unicodeScalars.last?.value, (0xac00...0xd7a3).contains(last) else {

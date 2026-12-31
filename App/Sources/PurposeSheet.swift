@@ -52,7 +52,7 @@ struct PurposeSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(subject), \(transaction.money.text)")
+            Text.sentence("\(subject), \(transaction.money.text)")
                 .typeStyle(.note)
                 .foregroundStyle(Palette.secondaryText)
             Text(entry.purposeLabel == nil ? "어디에 쓰셨어요?" : "용도 고치기")
@@ -107,7 +107,9 @@ struct PurposeSheet: View {
     private func duplicateQuestion(_ original: UUID) -> some View {
         let other = model.ledger.entries.first { $0.id == original }
         return VStack(alignment: .leading, spacing: Spacing.near) {
-            Text("\(other?.purposeLabel ?? "미정") \(transaction.money.text), 같은 날 이미 적었어요. 중복인가요?")
+            Text.sentence(
+                "\(other?.purposeLabel ?? "미정") \(transaction.money.text), 같은 날 이미 적었어요. 중복인가요?"
+            )
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Palette.text)
             HStack(spacing: Spacing.near) {
@@ -130,7 +132,7 @@ struct PurposeSheet: View {
 
     private func line(_ text: String, button: String, action: @escaping () -> Void) -> some View {
         HStack(spacing: Spacing.box) {
-            Text(text)
+            Text.sentence(text)
                 .typeStyle(.note)
                 .foregroundStyle(Palette.secondaryText)
             Spacer(minLength: 0)

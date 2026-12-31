@@ -192,6 +192,11 @@ private struct Hollow: ViewModifier {
 }
 
 extension Text {
+    /// 금액이 들어간 문장. 줄 끝에서 "5,000"과 "엔"이 나뉘지 않는다. 화면 읽기에는 원래 문장을 넘긴다.
+    static func sentence(_ text: String) -> Text {
+        Text(verbatim: text.keepingAmountsWhole).accessibilityLabel(Text(verbatim: text))
+    }
+
     /// "180엔 초과". 금액은 그대로 두고 "초과"만 빨갛게 한다.
     static func over(_ amount: String) -> Text {
         Text("\(Text(verbatim: amount)) \(Text(verbatim: "초과").foregroundStyle(Palette.over))")

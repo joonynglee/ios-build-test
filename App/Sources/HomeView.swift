@@ -264,7 +264,7 @@ private struct TodayMoney: View {
                 .typeStyle(TypeStyle.hero.with(weight))
                 .amountFits()
                 .foregroundStyle(Palette.text)
-            Text(explanation)
+            Text.sentence(explanation)
                 .typeStyle(.note)
                 .foregroundStyle(Palette.secondaryText)
         }
@@ -368,7 +368,7 @@ private struct MonthBudget: View {
             }
             RatioBar(ratio: leftRatio)
                 .padding(.top, Spacing.aboveBar)
-            Text(
+            Text.sentence(
                 "\(status.monthlyBudget.text(currency)) 중 \(status.spentThisMonth.text(currency)) 썼고, 오늘 포함 \(daysLeft)일 남았어요"
             )
             .typeStyle(.caption)

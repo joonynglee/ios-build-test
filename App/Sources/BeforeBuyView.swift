@@ -115,7 +115,9 @@ private struct PreviewResults: View {
                     ResultRow(title: "내일 쓸 수 있는 돈", value: Text(tomorrow.text(currency)))
                 }
                 if preview.overMonthlyBudget > 0 {
-                    Text("\(thisCycle) 예산을 \(preview.overMonthlyBudget.text(currency)) 넘어요")
+                    Text.sentence(
+                        "\(thisCycle) 예산을 \(preview.overMonthlyBudget.text(currency)) 넘어요"
+                    )
                         .typeStyle(.rowAmount)
                         .foregroundStyle(Palette.text)
                 }

@@ -113,11 +113,11 @@ private struct ConversionLine: View {
     }
 
     @ViewBuilder private var texts: some View {
-        Text(conversion.title)
+        Text.sentence(conversion.title)
             .typeStyle(.rowAmount)
             .foregroundStyle(Palette.text)
         if let detail = conversion.detail {
-            Text(detail)
+            Text.sentence(detail)
                 .typeStyle(.caption)
                 .foregroundStyle(Palette.caption)
         }

@@ -133,7 +133,7 @@ struct GoalEditView: View {
                     plain("이미 다 모은 금액이에요.")
                 } else {
                     VStack(alignment: .leading, spacing: Spacing.lines) {
-                        Text(progress.paceText(model.currency))
+                        Text.sentence(progress.paceText(model.currency))
                             .typeStyle(.section)
                             .foregroundStyle(Palette.text)
                         Text(

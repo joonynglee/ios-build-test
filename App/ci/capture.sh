@@ -87,37 +87,31 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
-  ui_tests -only-testing:WalletUITests/EntryTests/test1FirstUse \
-    -only-testing:WalletUITests/MotionTests/test8Launch \
-    -only-testing:WalletUITests/HistoryTests/test2AddOnDay \
-    -only-testing:WalletUITests/RecurringTests/test1Add \
-    -only-testing:WalletUITests/RecurringTests/test3StartDay
+  # 문장 속 금액을 읽는 테스트. 한 번에 600초까지라 둘로 나눈다.
+  ui_tests -only-testing:WalletUITests/HistoryTests/test1Browse \
+    -only-testing:WalletUITests/GoalTests/test4Screens \
+    -only-testing:WalletUITests/GoalTests/test5LargeText
+  ui_tests -only-testing:WalletUITests/ReportTests/test1Report \
+    -only-testing:WalletUITests/CurrencyTests/test4Screens \
+    -only-testing:WalletUITests/EntryTests/test3Duplicate
   ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
   WAIT=6
-  # 금액의 굵기 1~5단계.
-  shot home_1 light bulkstart
-  shot home_2 light buy
-  shot home_3 light bulk
-  shot home_4 light dust
-  shot home_5_dark dark over
-  # 속이 빈 숫자와 빨간 "초과".
-  shot before_buy light buy -open buy -amount 1600
+  # 문장 속의 "5,000엔"이 줄 끝에서 나뉘지 않는지. 보통 글자.
   shot before_buy_over light buy -open buy -amount 61100
-  shot currency_before_buy_over light currency -open buy -currency USD -amount 1234.50
-  # 25일에 시작하는 기간과 정기 결제.
-  shot home_payday light payday
-  shot history_payday light payday -open history
-  shot report_payday light payday -open history -report YES
-  shot settings_payday light payday -open settings
+  shot home_3 light bulk
   shot recurring light payday -open recurring
-  shot recurring_dark dark payday -open recurring
-  # 많이 쓴 날.
-  shot history light history -open history -ago 1
-  shot history_dark dark history -open history -ago 1
   text_size accessibility-large
-  shot home_large light over
   shot before_buy_large light buy -open buy -amount 61100
-  shot start_day_large light payday -open startday
+  shot currency_before_buy_large light currency -open buy -currency USD -amount 12.50
+  shot home_large light over
+  shot home_goal_large light goal
+  shot goal_large light goal -open goal
+  shot history_large light history -open history
+  shot report_large light report -open history -report YES
+  shot recurring_large light payday -open recurring
+  text_size accessibility-extra-extra-extra-large
+  shot before_buy_over_largest light buy -open buy -amount 61100
+  shot history_largest light history -open history
   finish
   exit 0
 fi

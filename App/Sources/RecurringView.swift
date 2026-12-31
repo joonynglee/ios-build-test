@@ -28,7 +28,7 @@ struct RecurringView: View {
                     .typeStyle(.title)
                     .foregroundStyle(Palette.text)
                     .accessibilityAddTraits(.isHeader)
-                Text(
+                Text.sentence(
                     payments.isEmpty
                         ? "구독료처럼 매달 같은 날 나가는 돈을 등록하면, 그날 기록에 알아서 넣어요."
                         : total.map { "한 달에 모두 \($0.text(model.currency))" } ?? "그날 기록에 알아서 넣어요"
