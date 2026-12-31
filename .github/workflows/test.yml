@@ -3,7 +3,7 @@ name: 테스트
 on:
   push:
     # mac과 captures는 화면을 빌드하고 캡처할 때만 쓴다(screens.yml).
-    branches-ignore: [mac, captures]
+    branches-ignore: [mac, captures, mac26, captures26]
 
 permissions:
   contents: read

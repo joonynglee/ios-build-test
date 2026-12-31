@@ -45,7 +45,10 @@ struct PurposeSheet: View {
         if case .askingDuplicate = entry.state { true } else { false }
     }
 
-    private var dayText: String { transaction.day.text(today: model.today) }
+    private var dayText: String {
+        transaction.isDayUnknown
+            ? "\(transaction.day.month)월, 날짜 모름" : transaction.day.text(today: model.today)
+    }
 
     /// 가게 이름을 모르면 날짜로 어느 기록인지 알려준다.
     private var subject: String { transaction.name.isEmpty ? dayText : transaction.name }
@@ -73,7 +76,9 @@ struct PurposeSheet: View {
                 line(
                     transaction.origin == .recurring
                         ? "\(dayText), 정기 결제\(current.isOutsideBudget ? ", 생활비와 따로" : "")"
-                        : "\(dayText) \(transaction.timeText), \(transaction.method.title)",
+                        : transaction.isDayUnknown
+                            ? "\(dayText), \(transaction.method.title)"
+                            : "\(dayText) \(transaction.timeText), \(transaction.method.title)",
                     button: "기록 고치기"
                 ) { isEditing = true }
             }

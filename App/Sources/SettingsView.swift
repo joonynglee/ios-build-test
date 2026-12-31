@@ -1,7 +1,8 @@
 import SwiftUI
+import UIKit
 import WalletCore
 
-/// 설정. 되는 것만 보여준다. 빠진 결제 알림은 만든 뒤에 줄을 더한다.
+/// 설정. 되는 것만 보여준다.
 struct SettingsView: View {
     let model: WalletModel
     let opening: Opening
@@ -11,6 +12,13 @@ struct SettingsView: View {
     @State private var picksCurrency = false
     @State private var createsGoal = false
     @State private var showsGoal = false
+    @State private var findsMissing: Bool
+    /// 방금 비교를 해 봤는지. 처음 해 본 뒤에 알림을 받을지 한 번 묻는다.
+    @State private var hasCompared = false
+    @State private var asksReminder = false
+    @State private var isReminderBlocked = false
+    @Environment(Reminder.self) private var reminder
+    @Environment(\.openURL) private var openURL
     @State private var picksStartDay: Bool
     @State private var showsRecurring: Bool
     /// 가계부 통화를 막 바꿨는지. 시트가 다 닫힌 뒤에 바뀐 생활비를 알려준다.
@@ -27,6 +35,7 @@ struct SettingsView: View {
         self.editBudget = editBudget
         _picksStartDay = State(initialValue: opening.picksStartDay)
         _showsRecurring = State(initialValue: opening.showsRecurring)
+        _findsMissing = State(initialValue: opening.findsMissing)
     }
 
     private var currency: Currency { model.currency }
@@ -71,6 +80,11 @@ struct SettingsView: View {
                 ) {
                     showsRecurring = true
                 }
+                SettingRow(title: "빠진 결제 찾기", value: "PayPay") {
+                    model.refreshNow()
+                    findsMissing = true
+                }
+                reminderRow
                 SettingRow(title: "가계부 통화", value: currency.name) { picksCurrency = true }
                 // 생활비를 정하기 전에는 목표를 계산할 수 없다.
                 if model.status != nil {
@@ -87,6 +101,28 @@ struct SettingsView: View {
         .background(Palette.background)
         .goalScreens(model: model, isCreating: $createsGoal, isShown: $showsGoal)
         .navigationDestination(isPresented: $showsRecurring) { RecurringView(model: model) }
+        .fullScreenCover(isPresented: $findsMissing) {
+            asksReminder = hasCompared && !reminder.wasAsked
+            hasCompared = false
+        } content: {
+            MissingView(model: model, paid: opening.amount) { hasCompared = true }
+        }
+        .alert("일주일에 한 번 알려드릴까요?", isPresented: $asksReminder) {
+            Button("알려주세요") { turnOnReminder() }
+            Button("괜찮아요", role: .cancel) { reminder.markAsked() }
+        } message: {
+            Text("일요일 저녁 8시에 빠진 결제를 찾아보라고 알려요. 설정에서 언제든 끌 수 있어요.")
+        }
+        .alert("아이폰에서 알림이 꺼져 있어요", isPresented: $isReminderBlocked) {
+            Button("설정 열기") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    openURL(url)
+                }
+            }
+            Button("닫기", role: .cancel) {}
+        } message: {
+            Text("설정에서 알림을 허용한 뒤에 다시 켜 주세요.")
+        }
         .sheet(isPresented: $picksStartDay) { StartDaySheet(model: model) }
         .sheet(isPresented: $picksCurrency) {
             showsChange = hasChanged && changedBudget != nil
@@ -106,38 +142,71 @@ struct SettingsView: View {
             Text("\($0)\(currency.particle("이", "가")) 됐어요.")
         }
     }
+
+    private var reminderRow: some View {
+        Toggle(
+            isOn: Binding(
+                get: { reminder.isOn },
+                set: { if $0 { turnOnReminder() } else { reminder.turnOff() } })
+        ) {
+            VStack(alignment: .leading, spacing: Spacing.lines) {
+                Text("빠진 결제 확인 알림")
+                    .typeStyle(.rowTitle)
+                    .foregroundStyle(Palette.text)
+                Text("매주 일요일 저녁 8시")
+                    .typeStyle(.caption)
+                    .foregroundStyle(Palette.caption)
+            }
+        }
+        .tint(model.companion.accent)
+        .padding(.vertical, Spacing.near)
+        .frame(minHeight: Size.settingRow)
+    }
+
+    private func turnOnReminder() {
+        Task { isReminderBlocked = await !reminder.turnOn() }
+    }
 }
 
-private struct SettingRow: View {
+/// 이름과 값 한 줄. 누를 수 없는 줄이면 `action`이 `nil`이다.
+struct SettingRow: View {
     let title: String
     let value: String
-    let action: () -> Void
+    let action: (() -> Void)?
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Spacing.rowPadding) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Spacing.near) {
-                        titleText
-                        Spacer(minLength: 0)
-                        valueText
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        titleText
-                        valueText
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        if let action {
+            Button(action: action) { row }
+                .buttonStyle(.plain)
+        } else {
+            row.accessibilityElement(children: .combine)
+        }
+    }
+
+    private var row: some View {
+        HStack(spacing: Spacing.rowPadding) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.near) {
+                    titleText
+                    Spacer(minLength: 0)
+                    valueText
                 }
+                VStack(alignment: .leading, spacing: 0) {
+                    titleText
+                    valueText
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if action != nil {
                 Image(systemName: "chevron.right")
                     .font(.system(size: Size.chevron, weight: .semibold))
                     .foregroundStyle(Palette.chevron)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, Spacing.near)
-            .frame(minHeight: Size.settingRow)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, Spacing.near)
+        .frame(minHeight: Size.settingRow)
+        .contentShape(Rectangle())
     }
 
     private var titleText: some View {

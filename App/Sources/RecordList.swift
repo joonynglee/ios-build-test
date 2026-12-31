@@ -67,6 +67,7 @@ private struct PaymentRow: View {
         if transaction.origin == .recurring {
             return entry.isOutsideBudget ? "정기 결제, 생활비와 따로" : "정기 결제"
         }
+        if transaction.isDayUnknown { return "빠진 결제 찾기로 적은 돈" }
         return transaction.name.isEmpty
             ? transaction.timeText : "\(transaction.name), \(transaction.timeText)"
     }

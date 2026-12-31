@@ -18,6 +18,8 @@ struct AmountScreen<Details: View>: View {
     var pickCurrency: ((Currency) -> Void)?
     /// 금액 말고 다른 것도 다 정했는지.
     var canSave = true
+    /// 0도 저장할 수 있는지.
+    var allowsZero = false
     @ViewBuilder let details: Details
 
     @Environment(\.dismiss) private var dismiss
@@ -103,7 +105,7 @@ struct AmountScreen<Details: View>: View {
 
     private var saveButton: some View {
         SaveButton(
-            title: saveTitle, companion: companion, isReady: input.amount > 0 && canSave,
+            title: saveTitle, companion: companion, isReady: (input.amount > 0 || allowsZero) && canSave,
             action: save)
     }
 }

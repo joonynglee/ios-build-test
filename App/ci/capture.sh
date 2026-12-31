@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 exec > >(tee out/capture.log) 2>&1
 
 APP="$RUNNER_TEMP/derived/Build/Products/Debug-iphonesimulator/WalletApp.app"
-RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-27-2
+RUNTIME=com.apple.CoreSimulator.SimRuntime.${SIM_IOS:-iOS-27-2}
 # macOS에는 timeout 명령이 없다.
 limit() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV or die' "$s" "$@"; }
 step() { echo "[$(date +%H:%M:%S)] $*"; }
@@ -97,19 +97,22 @@ finish() {
   fi
   [ "$UI_FAILED" = 0 ] || { echo "UI 테스트 실패. uitest.log를 본다"; exit 1; }
 }
+missing_looks() {
+  shot missing_dark dark buy -open missing -amount 35800
+  shot settings_missing light buy -open settings
+  text_size accessibility-large
+  shot missing_large light buy -open missing -amount 35800
+  text_size large
+}
 # 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
 if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
-  ui_tests -only-testing:WalletUITests/ShareTests/test1Share \
-    -only-testing:WalletUITests/ShareTests/test2Questions
-  FOLDER=$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)
-  ls -l "$FOLDER" || UI_FAILED=1
-  cp "$FOLDER/share-notes.txt" out/ || true
-  # 공유가 안 되면 뒤의 것을 볼 필요가 없다. 빨리 고친다.
-  [ "$UI_FAILED" = 0 ] || finish
-  ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests
+  ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/HistoryTests \
+    -only-testing:WalletUITests/NoticeTests
+  WAIT=6
+  missing_looks
   finish
   exit 0
 fi
@@ -122,10 +125,13 @@ ui_tests -only-testing:WalletUITests/CurrencyTests
 ui_tests -only-testing:WalletUITests/GoalTests
 ui_tests -only-testing:WalletUITests/RecurringTests
 ui_tests -only-testing:WalletUITests/ReportTests
+ui_tests -only-testing:WalletUITests/MissingTests
+ui_tests -only-testing:WalletUITests/NoticeTests
 ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
 share_looks
 ui_tests -only-testing:WalletUITests/CompanionTests
 WAIT=6
+missing_looks
 shot goal_dark dark goal -open goal
 shot home_goal_dark dark goal
 shot goal_late light goallate -open goal

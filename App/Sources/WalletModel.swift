@@ -103,10 +103,47 @@ final class WalletModel {
         preview(price: price)?.afterBuying.walletShape ?? shape
     }
 
-    /// 그날의 결제. 최근 것이 먼저. 이체와 환불은 보여주는 방법을 아직 정하지 않아 넣지 않는다.
+    // MARK: 빠진 결제 찾기
+
+    /// 비교할 수 있는 가장 이른 달. 기록이 없으면 이번 달.
+    var firstReportMonth: Day {
+        min(ledger.entries.map(\.transaction.day).min() ?? today, today).firstOfMonth
+    }
+
+    func check(paid: Int, refund: Int?, month: Day) -> ReportCheck {
+        ledger.check(paid: paid, refund: refund, month: month, plan: plan)
+    }
+
+    /// 차액을 "미정" 한 건으로 적는다.
+    func recordDifference(of check: ReportCheck) throws {
+        try change {
+            _ = try $0.ledger.recordDifference(
+                of: check, plan: $0.plan, now: now, timeZone: timeZone, rates: rates)
+        }
+        Task { await settleRates() }
+    }
+
+    func setExtraSentSpending(_ amount: Int, ofSent sent: Int, month: Day) throws {
+        try change {
+            try $0.ledger.setExtraSentSpending(
+                amount, ofSent: sent, month: month, plan: $0.plan, now: now, timeZone: timeZone,
+                rates: rates)
+        }
+        Task { await settleRates() }
+    }
+
+    /// 이 기간의, 날짜를 모르는 결제.
+    func dayUnknownPayments(in cycle: Cycle) -> [Ledger.Entry] {
+        ledger.entries.filter {
+            $0.transaction.isDayUnknown && $0.transaction.kind == .payment
+                && $0.transaction.day >= cycle.start && $0.transaction.day <= cycle.end
+        }
+    }
+
+    /// 그날의 결제. 최근 것이 먼저. 날짜를 모르는 결제는 따로 보여준다. 이체와 환불은 보여주는 방법을 아직 정하지 않아 넣지 않는다.
     func payments(on day: Day) -> [Ledger.Entry] {
         ledger.entries
-            .filter { $0.transaction.day == day && $0.transaction.kind == .payment }
+            .filter { $0.transaction.day == day && $0.transaction.kind == .payment && !$0.transaction.isDayUnknown }
             .sorted { $0.transaction.occurredAt > $1.transaction.occurredAt }
     }
 

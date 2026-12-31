@@ -10,8 +10,13 @@ struct WalletApp: App {
     }
 
     @State private var launch: Launch
+    @State private var reminder: Reminder
 
-    init() { _launch = State(initialValue: Self.start()) }
+    init() {
+        _launch = State(initialValue: Self.start())
+        _reminder = State(initialValue: Reminder())
+        Notices.shared.start()
+    }
 
     private static func start() -> Launch {
         #if DEBUG
@@ -49,9 +54,11 @@ struct WalletApp: App {
             switch launch {
             case .ready(let model, let player, let opening):
                 RootView(model: model, player: player, opening: opening)
+                    .environment(reminder)
                     #if DEBUG
                         .overlay(alignment: .top) {
                             if ShareTestButtons.isOn { ShareTestButtons() }
+                            if PayPayTestButtons.isOn { PayPayTestButtons() }
                         }
                     #endif
             case .failed:

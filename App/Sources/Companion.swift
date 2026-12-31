@@ -41,6 +41,24 @@ enum Companion: String, CaseIterable, Codable {
 
     func imageName(_ shape: WalletShape) -> String { "\(rawValue)\(shape.stage)" }
 
+    /// 처음 가는 가게에서 결제했을 때 알림으로 묻는 말. 1단계 그대로면 농담을 붙이지 않는다.
+    func question(_ shape: WalletShape) -> String {
+        let jokes =
+            switch self {
+            case .bulk: ["내 단백질", "이두가 빠졌어요.", "팔이 안 올라가요.", "운동복이 헐렁해요."]
+            case .dust: ["냉장고가 나갔어요.", "화분이 나갔어요.", "소파가 나갔어요.", "전기가 나갔어요."]
+            case .god: ["드디어!", "좋은 소비였다.", "더 커지는 중.", "최고의 하루다."]
+            }
+        let question = "어디에 쓰셨어요?"
+        return switch shape {
+        case .plump: question
+        case .normal: "\(jokes[0]) \(question)"
+        case .slim: "\(jokes[1]) \(question)"
+        case .thin: "\(jokes[2]) \(question)"
+        case .skinny: "\(jokes[3]) \(question)"
+        }
+    }
+
     /// 그 단계에서 하는 말. 이 중 하나를 무작위로 보여준다.
     func lines(_ shape: WalletShape) -> [String] {
         switch self {

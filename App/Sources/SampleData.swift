@@ -48,6 +48,9 @@
             case "recurring":
                 opening.screen = .settings
                 opening.showsRecurring = true
+            case "missing":
+                opening.screen = .settings
+                opening.findsMissing = true
             case "budget":
                 opening.screen = .settings
                 opening.budgetEdit = .monthly

@@ -51,6 +51,12 @@ struct HistoryView: View {
                     .typeStyle(.amount)
                     .amountFits()
                     .foregroundStyle(Palette.text)
+                if history.dayUnknown > 0 {
+                    Text.sentence("날짜를 모르는 돈 \(history.dayUnknown.text(model.currency)) 포함")
+                        .typeStyle(.note)
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(.top, Spacing.tight)
+                }
                 if let budgetText {
                     Text.sentence(budgetText)
                         .typeStyle(.note)
@@ -153,7 +159,8 @@ struct HistoryView: View {
         let days = history.days.reversed()
             .map { (day: $0, payments: model.payments(on: $0)) }
             .filter { !$0.payments.isEmpty }
-        if days.isEmpty {
+        let dayUnknown = model.dayUnknownPayments(in: cycle)
+        if days.isEmpty && dayUnknown.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.blocks) {
                 Text(isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요")
                     .typeStyle(.body)
@@ -165,6 +172,14 @@ struct HistoryView: View {
             .padding(.top, Spacing.sections)
         }
         LazyVStack(spacing: 0) {
+            DaySection(
+                title: "날짜를 모르는 돈",
+                total: dayUnknown.reduce(0) { $0 + ($1.booked ?? 0) }, payments: dayUnknown,
+                currency: model.currency, companion: model.companion
+            ) {
+                record = $0
+            }
+            .padding(.top, dayUnknown.isEmpty ? 0 : Spacing.sections)
             ForEach(days, id: \.day) { item in
                 DaySection(
                     title: title(of: item.day), total: history.spent(on: item.day),

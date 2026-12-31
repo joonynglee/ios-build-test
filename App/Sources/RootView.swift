@@ -19,6 +19,7 @@ struct Opening {
     /// 열어 둔 화면에 미리 넣은 금액.
     var amount: AmountInput?
     var isAtBottom = false
+    var findsMissing = false
     var history = HistoryMode.calendar
     /// 내역에서 이번 기간보다 몇 번 앞의 기간을 보여줄지.
     var monthsAgo = 0
@@ -33,6 +34,9 @@ struct RootView: View {
     @State private var screen: Screen
     @State private var budgetEdit: BudgetEdit?
     @State private var picksCompanion: Bool
+    /// 알림을 눌러 연 "빠진 결제 찾기".
+    @State private var findsMissing = false
+    @Environment(Reminder.self) private var reminder
     @Environment(\.scenePhase) private var scenePhase
 
     init(model: WalletModel, player: ScenePlayer, opening: Opening) {
@@ -54,6 +58,7 @@ struct RootView: View {
             model.reload()
             model.payRecurring()
             Task { await model.settleRates() }
+            Task { await reminder.refresh() }
         }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
@@ -102,6 +107,14 @@ struct RootView: View {
             }
         }
         .tint(Palette.text)
+        .onChange(of: Notices.shared.wasReminderTapped, initial: true) {
+            guard Notices.shared.wasReminderTapped else { return }
+            Notices.shared.wasReminderTapped = false
+            // 다른 화면을 덮어 둔 채면 적던 것이 사라지지 않게 그대로 둔다.
+            guard budgetEdit == nil, !picksCompanion else { return }
+            findsMissing = true
+        }
+        .fullScreenCover(isPresented: $findsMissing) { MissingView(model: model) }
         .fullScreenCover(item: $budgetEdit) {
             BudgetView(model: model, edit: $0, input: opening.amount ?? AmountInput(model.currency))
         }
