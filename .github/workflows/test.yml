@@ -1,0 +1,26 @@
+name: 테스트
+
+on:
+  push:
+    # mac과 captures는 화면을 빌드하고 캡처할 때만 쓴다(screens.yml).
+    branches-ignore: [mac, captures]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wallet-core:
+    # 무료 한도를 가장 적게 쓰는 Linux에서 돌린다. WalletCore는 Apple 전용 기능을 쓰지 않는다.
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-noble
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift test --package-path WalletCore

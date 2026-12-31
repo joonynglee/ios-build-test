@@ -1,0 +1,39 @@
+name: 화면 캡처
+
+# Mac은 비싸므로 mac 브랜치에 올릴 때만 돌린다. 캡처와 기록은 captures 브랜치에 덮어쓴다.
+on:
+  push:
+    branches: [mac]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: xcode-27
+    timeout-minutes: 42
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 빌드
+        timeout-minutes: 12
+        run: bash App/ci/build.sh
+      - name: 캡처
+        timeout-minutes: 27
+        env:
+          CHANGED_ONLY: ${{ contains(github.event.head_commit.message, '[고친 것만]') }}
+          RECORDS_ONLY: ${{ contains(github.event.head_commit.message, '[기록만]') }}
+        run: bash App/ci/capture.sh
+      - name: 결과 올리기
+        if: always()
+        timeout-minutes: 2
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash App/ci/publish.sh

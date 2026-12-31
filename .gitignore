@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.DS_Store
+App/WalletApp.xcodeproj/
+App/Info.plist
+App/WalletApp.entitlements
+App/out/

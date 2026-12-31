@@ -1,0 +1,35 @@
+/// 끼니. 답은 "식사"로 저장하고, 어느 끼니인지는 결제 시각으로 정한다. 규칙은 SPEC.md 2번.
+enum Meal: String, CaseIterable {
+    case breakfast = "아침"
+    case lunch = "점심"
+    case dinner = "저녁"
+    case lateNight = "야식"
+
+    private static let stored = "식사"
+
+    private init(hour: Int) {
+        switch hour {
+        case 4..<10: self = .breakfast
+        case 10..<16: self = .lunch
+        case 16..<22: self = .dinner
+        default: self = .lateNight
+        }
+    }
+
+    private var label: String { self == .lateNight ? rawValue : "\(rawValue) \(Meal.stored)" }
+
+    /// 저장할 용도. 결제에 끼니로 답했으면 "식사", 아니면 답 그대로.
+    static func purpose(for answer: String, in transaction: Transaction) -> String {
+        guard transaction.kind == .payment else { return answer }
+        let isMeal =
+            answer == stored
+            || allCases.contains { answer == $0.rawValue || answer == $0.label }
+        return isMeal ? stored : answer
+    }
+
+    /// 화면에 보여줄 말. 결제의 "식사"만 시각에 맞춰 바꾼다.
+    static func label(for purpose: String, in transaction: Transaction) -> String {
+        guard transaction.kind == .payment, purpose == stored else { return purpose }
+        return Meal(hour: transaction.hour).label
+    }
+}
