@@ -61,19 +61,11 @@ struct PurposeSheet: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, Spacing.lines)
             if case .askingDuplicate(let original) = current.state { duplicateQuestion(original) }
-            TextField("카페, 점심, 마트", text: $purpose)
-                .typeStyle(.rowTitle)
-                .foregroundStyle(Palette.text)
-                .submitLabel(.done)
-                .focused($isTyping)
-                .accessibilityLabel("용도")
-                .padding(.horizontal, Spacing.box)
-                .frame(minHeight: Size.entryBox)
-                .background(
-                    Palette.softSurface,
-                    in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
-                .padding(.top, Spacing.aboveButtons)
-            chips
+            PurposePicker(
+                purpose: $purpose, suggestions: model.ledger.purposeSuggestions(for: entry.id),
+                isTyping: $isTyping
+            )
+            .padding(.top, Spacing.aboveButtons)
             VStack(spacing: 0) {
                 if model.ledger.canSetActualAmount(for: current) {
                     line(bookedText, button: "금액 고치기") { isFixing = true }
@@ -88,7 +80,7 @@ struct PurposeSheet: View {
             .padding(.top, Spacing.box)
             SaveButton(
                 title: "용도 저장", companion: model.companion,
-                isReady: !purpose.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                isReady: !purpose.isBlank,
                 action: save
             )
             .padding(.top, Spacing.blocks)
@@ -150,31 +142,6 @@ struct PurposeSheet: View {
         }
     }
 
-    @ViewBuilder private var chips: some View {
-        let suggestions = model.ledger.purposeSuggestions(for: entry.id)
-        if !suggestions.isEmpty {
-            FlowLayout(spacing: Spacing.near) {
-                ForEach(suggestions, id: \.self) { suggestion in
-                    let isOn = suggestion == purpose
-                    Button {
-                        purpose = suggestion
-                    } label: {
-                        Text(suggestion)
-                            .typeStyle(.body)
-                            .lineLimit(1)
-                            .foregroundStyle(isOn ? Palette.background : Palette.text)
-                            .padding(.horizontal, Spacing.box)
-                            .frame(minHeight: Size.touch)
-                            .background(isOn ? Palette.text : Palette.softSurface, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
-            .padding(.top, Spacing.blocks)
-        }
-    }
-
     private func save() {
         do {
             try model.setPurpose(purpose, for: entry.id)
@@ -182,47 +149,5 @@ struct PurposeSheet: View {
         } catch {
             saveFailed = true
         }
-    }
-}
-
-/// 왼쪽부터 놓고, 자리가 모자라면 아랫줄로 넘긴다.
-private struct FlowLayout: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let frames = arrange(subviews, width: proposal.width ?? .infinity)
-        return CGSize(
-            width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
-    }
-
-    func placeSubviews(
-        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-    ) {
-        for (subview, frame) in zip(subviews, arrange(subviews, width: bounds.width)) {
-            subview.place(
-                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
-        var frames: [CGRect] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        for subview in subviews {
-            let ideal = subview.sizeThatFits(.unspecified)
-            // 한 줄보다 긴 말은 줄여서 보여준다.
-            let size = CGSize(width: min(ideal.width, width), height: ideal.height)
-            if x > 0, x + size.width > width {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return frames
     }
 }

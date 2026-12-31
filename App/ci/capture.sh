@@ -75,11 +75,26 @@ UI_FAILED=0
 rm -rf "$REC" && mkdir -p "$REC"
 record_when_asked &
 RECORDER=$!
+# 공유 화면을 다크 모드와 큰 글자로 찍는다. ShareTests의 앞 테스트가 끝난 뒤에 부른다.
+share_looks() {
+  limit 60 xcrun simctl ui "$UDID" appearance dark
+  TEST_RUNNER_SHARE_LOOK=dark ui_tests -only-testing:WalletUITests/ShareTests/test3Appearance
+  limit 60 xcrun simctl ui "$UDID" appearance light
+  text_size accessibility-large
+  TEST_RUNNER_SHARE_LOOK=large ui_tests -only-testing:WalletUITests/ShareTests/test3Appearance
+  text_size large
+}
 # 끝낼 때 한 번 부른다.
 finish() {
   [ -z "${GUARD:-}" ] || kill $GUARD || true
   kill $RECORDER || true
-  cp "$REC"/*.png out/ || true
+  cp "$REC"/*.png "$REC"/*.txt out/ || true
+  if [ "$UI_FAILED" != 0 ]; then
+    # 공유 화면은 따로 도는 프로그램이라 기록도 따로 남긴다.
+    limit 90 xcrun simctl spawn "$UDID" log show --last 15m --style compact \
+      --predicate 'process == "WalletShare" AND messageType >= 16' | tail -200 > out/share.log || true
+    cp ~/Library/Logs/DiagnosticReports/WalletShare* out/ || true
+  fi
   [ "$UI_FAILED" = 0 ] || { echo "UI 테스트 실패. uitest.log를 본다"; exit 1; }
 }
 # 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
@@ -87,31 +102,17 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
-  # 문장 속 금액을 읽는 테스트. 한 번에 600초까지라 둘로 나눈다.
-  ui_tests -only-testing:WalletUITests/HistoryTests/test1Browse \
-    -only-testing:WalletUITests/GoalTests/test4Screens \
-    -only-testing:WalletUITests/GoalTests/test5LargeText
-  ui_tests -only-testing:WalletUITests/ReportTests/test1Report \
-    -only-testing:WalletUITests/CurrencyTests/test4Screens \
-    -only-testing:WalletUITests/EntryTests/test3Duplicate
+  # 처음 켜서 생활비를 정하고, 진짜 저장소에 적고 고치고 지운다. 저장하는 방법을 바꿨다.
+  ui_tests -only-testing:WalletUITests/EntryTests/test1FirstUse \
+    -only-testing:WalletUITests/EntryTests/test1RealEditAndDelete \
+    -only-testing:WalletUITests/EntryTests/test1RealOldRecord
+  ui_tests -only-testing:WalletUITests/ShareTests/test1Share \
+    -only-testing:WalletUITests/ShareTests/test2Questions
+  share_looks
   ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
-  WAIT=6
-  # 문장 속의 "5,000엔"이 줄 끝에서 나뉘지 않는지. 보통 글자.
-  shot before_buy_over light buy -open buy -amount 61100
-  shot home_3 light bulk
-  shot recurring light payday -open recurring
-  text_size accessibility-large
-  shot before_buy_large light buy -open buy -amount 61100
-  shot currency_before_buy_large light currency -open buy -currency USD -amount 12.50
-  shot home_large light over
-  shot home_goal_large light goal
-  shot goal_large light goal -open goal
-  shot history_large light history -open history
-  shot report_large light report -open history -report YES
-  shot recurring_large light payday -open recurring
-  text_size accessibility-extra-extra-extra-large
-  shot before_buy_over_largest light buy -open buy -amount 61100
-  shot history_largest light history -open history
+  ui_tests -only-testing:WalletUITests/GoalTests/test1Real \
+    -only-testing:WalletUITests/CurrencyTests/test1Real \
+    -only-testing:WalletUITests/RecurringTests/test1Add
   finish
   exit 0
 fi
@@ -124,6 +125,8 @@ ui_tests -only-testing:WalletUITests/CurrencyTests
 ui_tests -only-testing:WalletUITests/GoalTests
 ui_tests -only-testing:WalletUITests/RecurringTests
 ui_tests -only-testing:WalletUITests/ReportTests
+ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
+share_looks
 ui_tests -only-testing:WalletUITests/CompanionTests
 WAIT=6
 shot goal_dark dark goal -open goal

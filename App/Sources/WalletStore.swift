@@ -2,56 +2,79 @@ import Foundation
 import SwiftData
 import WalletCore
 
-/// 아이폰 안의 저장소. 앱, 위젯, 단축어가 같은 파일을 보도록 App Group 폴더에 둔다.
+/// 저장된 기록과 생활비. 늘 함께 읽고 함께 저장한다.
+struct WalletRecords: Equatable {
+    var ledger: Ledger
+    var plan: BudgetPlan
+}
+
+/// 아이폰 안의 저장소. 앱, 공유 화면, 위젯, 단축어가 같은 파일을 보도록 App Group 폴더에 둔다.
 ///
 /// 기록은 한 건씩, 내용은 WalletCore가 읽고 쓰는 JSON 그대로 저장한다. 밖으로 보내지 않는다.
 @MainActor
 final class WalletStore {
-    enum Failure: Error { case noSharedFolder, missingEntry }
+    enum Failure: Error { case noSharedFolder, busy }
 
     /// 임시. 유료 가입 뒤에 번들 이름과 함께 정한다. project.yml의 값과 같아야 한다.
     static let appGroup = "group.app.wallet"
 
     private let container: ModelContainer
-    private let context: ModelContext
     private let ratesFile: URL
     private let companionFile: URL
     private let shownFile: URL
+    private let lockFile: URL
+
+    private static var folder: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+    }
+
+    private static func companionFile(in folder: URL) -> URL {
+        folder.appending(path: "companion.txt")
+    }
+
+    /// 앱에서 캐릭터까지 골랐는지. 공유 화면은 그 전에 저장소를 만들지 않는다. 데이터 구조는 앱만 만들고 바꾼다.
+    static var isSetUp: Bool {
+        folder.map { FileManager.default.fileExists(atPath: companionFile(in: $0).path(percentEncoded: false)) } ?? false
+    }
 
     init() throws {
-        guard
-            let folder = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: Self.appGroup)
-        else { throw Failure.noSharedFolder }
+        guard let folder = Self.folder else { throw Failure.noSharedFolder }
         ratesFile = folder.appending(path: "rates.json")
-        companionFile = folder.appending(path: "companion.txt")
+        companionFile = Self.companionFile(in: folder)
         shownFile = folder.appending(path: "shown.json")
+        lockFile = folder.appending(path: "wallet.lock")
         let schema = Schema([StoredEntry.self, StoredPlan.self])
         let configuration = ModelConfiguration(
             schema: schema, url: folder.appending(path: "wallet.store"), cloudKitDatabase: .none)
         container = try ModelContainer(for: schema, configurations: configuration)
-        context = ModelContext(container)
+    }
+
+    /// 한 번 쓴 것은 전에 읽은 기록을 기억하고 있어서, 다른 화면이 그사이 저장한 것을 모른다. 그래서 할 때마다 새로 만든다.
+    private func newContext() -> ModelContext {
+        let context = ModelContext(container)
         context.autosaveEnabled = false
+        return context
     }
 
     // MARK: 읽기
 
-    /// 한 건이라도 읽을 수 없으면 실패한다. 일부만 보여주면 돈 계산이 조용히 틀린다.
-    /// - Parameter currency: 가계부 통화. 생활비와 함께 저장해 둔다.
-    func ledger(currency: Currency) throws -> Ledger {
-        let stored = try context.fetch(
-            FetchDescriptor<StoredEntry>(sortBy: [SortDescriptor(\.order)]))
-        return Ledger(
-            entries: try stored.map {
-                try JSONDecoder().decode(Ledger.Entry.self, from: $0.content)
-            }, currency: currency)
-    }
+    /// 지금 저장된 것. 한 건이라도 읽을 수 없으면 실패한다. 일부만 보여주면 돈 계산이 조용히 틀린다.
+    func read() throws -> WalletRecords { try read(in: newContext()).records }
 
-    func plan() throws -> BudgetPlan {
-        guard let stored = try context.fetch(FetchDescriptor<StoredPlan>()).first else {
-            return BudgetPlan()
-        }
-        return try JSONDecoder().decode(BudgetPlan.self, from: stored.content)
+    private func read(in context: ModelContext) throws -> (
+        records: WalletRecords, entries: [StoredEntry], plan: StoredPlan?
+    ) {
+        let storedPlan = try context.fetch(FetchDescriptor<StoredPlan>()).first
+        let plan =
+            try storedPlan.map { try JSONDecoder().decode(BudgetPlan.self, from: $0.content) }
+            ?? BudgetPlan()
+        let entries = try context.fetch(
+            FetchDescriptor<StoredEntry>(sortBy: [SortDescriptor(\.order)]))
+        let ledger = Ledger(
+            entries: try entries.map {
+                try JSONDecoder().decode(Ledger.Entry.self, from: $0.content)
+            }, currency: plan.currency)
+        return (WalletRecords(ledger: ledger, plan: plan), entries, storedPlan)
     }
 
     /// 받아 둔 환율. 잃어버려도 다시 받으면 되고, 이미 반영한 기록은 쓴 환율을 따로 가지고 있다.
@@ -73,51 +96,59 @@ final class WalletStore {
 
     // MARK: 쓰기
 
-    /// `old`에서 `new`로 바뀐 기록만 저장한다. 새 기록은 늘 맨 뒤에 있다.
-    /// - Parameter plan: 있으면 생활비도 함께 저장한다. 둘 다 저장되거나 둘 다 그대로다.
-    func save(_ new: Ledger, replacing old: Ledger, with plan: BudgetPlan? = nil) throws {
-        let before = Dictionary(uniqueKeysWithValues: old.entries.map { ($0.id, $0) })
-        let kept = Set(new.entries.map(\.id))
-        try commit {
-            for entry in old.entries where !kept.contains(entry.id) {
-                context.delete(try stored(entry.id))
-            }
-            var order = try lastOrder()
-            for entry in new.entries where before[entry.id] != entry {
+    /// 저장된 최신 기록을 읽어 바꾸고 저장한다. 앱과 공유 화면이 함께 저장해도 서로의 기록을 지우지 않는다.
+    /// 모두 저장되거나, 하나도 저장되지 않는다.
+    func update<Result>(_ change: (inout WalletRecords) throws -> Result) throws
+        -> (records: WalletRecords, result: Result)
+    {
+        try locked {
+            let context = newContext()
+            let old = try read(in: context)
+            var new = old.records
+            let result = try change(&new)
+            guard new != old.records else { return (new, result) }
+
+            // 새 기록은 늘 맨 뒤에 있다. 중간을 지우면 번호가 비지만, 순서는 그대로다.
+            var order = old.entries.last?.order ?? -1
+            let before = Dictionary(
+                uniqueKeysWithValues: zip(old.records.ledger.entries, old.entries).map {
+                    ($0.id, (entry: $0, stored: $1))
+                })
+            let kept = Set(new.ledger.entries.map(\.id))
+            for (id, saved) in before where !kept.contains(id) { context.delete(saved.stored) }
+            for entry in new.ledger.entries where before[entry.id]?.entry != entry {
                 let content = try JSONEncoder().encode(entry)
-                if before[entry.id] == nil {
+                if let saved = before[entry.id] {
+                    saved.stored.content = content
+                } else {
                     order += 1
                     context.insert(StoredEntry(entryID: entry.id, order: order, content: content))
-                } else {
-                    try stored(entry.id).content = content
                 }
             }
-            if let plan { try put(plan) }
+            if new.plan != old.records.plan {
+                let content = try JSONEncoder().encode(new.plan)
+                if let saved = old.plan {
+                    saved.content = content
+                } else {
+                    context.insert(StoredPlan(content: content))
+                }
+            }
+            try context.save()
+            return (new, result)
         }
     }
 
-    private func stored(_ id: UUID) throws -> StoredEntry {
-        let found = FetchDescriptor<StoredEntry>(predicate: #Predicate { $0.entryID == id })
-        guard let entry = try context.fetch(found).first else { throw Failure.missingEntry }
-        return entry
-    }
-
-    /// 지금 가장 뒤에 있는 기록의 순서. 중간을 지우면 번호가 비지만, 순서는 그대로다.
-    private func lastOrder() throws -> Int {
-        var last = FetchDescriptor<StoredEntry>(sortBy: [SortDescriptor(\.order, order: .reverse)])
-        last.fetchLimit = 1
-        return try context.fetch(last).first?.order ?? -1
-    }
-
-    func save(_ plan: BudgetPlan) throws { try commit { try put(plan) } }
-
-    private func put(_ plan: BudgetPlan) throws {
-        let content = try JSONEncoder().encode(plan)
-        if let stored = try context.fetch(FetchDescriptor<StoredPlan>()).first {
-            stored.content = content
-        } else {
-            context.insert(StoredPlan(content: content))
+    /// 읽고 바꿔서 저장하는 동안 다른 프로세스가 끼어들지 못하게 한다. 2초 넘게 기다려야 하면 실패한다.
+    private func locked<Result>(_ work: () throws -> Result) throws -> Result {
+        let file = open(lockFile.path(percentEncoded: false), O_CREAT | O_RDWR, 0o600)
+        guard file >= 0 else { throw Failure.busy }
+        // 닫으면 잠금도 풀린다.
+        defer { close(file) }
+        for _ in 0..<40 {
+            if flock(file, LOCK_EX | LOCK_NB) == 0 { return try work() }
+            usleep(50_000)
         }
+        throw Failure.busy
     }
 
     func save(_ rates: ExchangeRates) throws {
@@ -130,17 +161,6 @@ final class WalletStore {
 
     func save(_ shown: ShownScene) throws {
         try JSONEncoder().encode(shown).write(to: shownFile, options: .atomic)
-    }
-
-    /// 모두 저장되거나, 하나도 저장되지 않는다.
-    private func commit(_ change: () throws -> Void) throws {
-        do {
-            try change()
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
     }
 }
 
@@ -159,8 +179,9 @@ final class WalletStore {
                  "method":"cash","minute":\(part.minute!),"name":"",
                  "occurredAt":\(now.timeIntervalSinceReferenceDate)}}
                 """
-            context.insert(
-                StoredEntry(entryID: id, order: try lastOrder() + 1, content: Data(content.utf8)))
+            let context = newContext()
+            let last = try read(in: context).entries.last?.order ?? -1
+            context.insert(StoredEntry(entryID: id, order: last + 1, content: Data(content.utf8)))
             for plan in try context.fetch(FetchDescriptor<StoredPlan>()) {
                 var saved =
                     try JSONSerialization.jsonObject(with: plan.content) as? [String: Any] ?? [:]

@@ -249,6 +249,8 @@ enum Spacing {
     /// 분석의 묶음 사이, 기록이 없을 때의 위.
     static let reportSections: CGFloat = 36
     static let emptyReport: CGFloat = 56
+    /// 공유 화면의 카드와 화면 끝 사이.
+    static let shareCard: CGFloat = 8
 
     /// 화면 맨 위에서 직접 입력의 제목줄까지. 홈 버튼이 있는 아이폰은 상태 표시줄 바로 밑이다.
     static func aboveTitleBar(safeAreaTop: CGFloat) -> CGFloat {
@@ -259,6 +261,8 @@ enum Spacing {
 enum Radius {
     static let sheet: CGFloat = 28
     static let box: CGFloat = 16
+    /// 공유 화면의 카드.
+    static let shareCard: CGFloat = 36
     static let segment: CGFloat = 12
     /// 내역의 달력과 목록을 바꾸는 버튼.
     static let views: CGFloat = 14
@@ -356,6 +360,10 @@ enum SceneMetrics {
     /// 공유하는 그림의 폭과 선명도. 도트 한 점이 6픽셀로 딱 떨어진다.
     static let shareWidth: CGFloat = 394
     static let shareScale: CGFloat = 3
+    /// 공유 화면 위의 장면 띠. 위에서 자르는 만큼, 높이, 그 안의 말풍선.
+    static let stripTop: CGFloat = 160
+    static let stripHeight: CGFloat = 172
+    static let stripBubbleTop: CGFloat = 7
 
     /// 홈 버튼이 있는 아이폰은 상태 표시줄이 낮아서 말풍선도 올린다.
     static func bubbleTop(safeAreaTop: CGFloat) -> CGFloat {

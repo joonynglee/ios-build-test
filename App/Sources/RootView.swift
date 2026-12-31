@@ -51,6 +51,7 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) {
             guard scenePhase == .active else { return }
             model.refreshNow()
+            model.reload()
             model.payRecurring()
             Task { await model.settleRates() }
         }

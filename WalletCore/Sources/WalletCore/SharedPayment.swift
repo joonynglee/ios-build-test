@@ -16,9 +16,6 @@ extension PayPayReceipt.Draft {
         }
     }
 
-    /// 사용자가 맞다고 하면 그대로 저장할 수 있는지. 금액이나 시각이 비어 있으면 먼저 적어야 한다.
-    public var isComplete: Bool { amount != nil && occurredAt != nil }
-
     /// 사용자가 확인하거나 적은 금액과 시각으로 만든 결제. 가게 이름은 읽은 그대로이고, 못 읽었으면 비워 둔다.
     public func payment(amount: Int, occurredAt: Date, timeZone: TimeZone) -> Transaction? {
         Transaction(

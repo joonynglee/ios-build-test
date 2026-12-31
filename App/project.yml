@@ -24,6 +24,7 @@ targets:
         buildPhase: resources
     dependencies:
       - package: WalletCore
+      - target: WalletShare
     settings:
       base:
         SWIFT_VERSION: "6.0"
@@ -39,9 +40,60 @@ targets:
         UILaunchScreen: {}
         UIAppFonts: [Galmuri11-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-    # 위젯과 단축어가 나중에 같은 저장소를 쓴다. 이름은 WalletStore.appGroup과 같아야 한다.
+    # 공유 화면, 위젯, 단축어가 같은 저장소를 쓴다. 이름은 WalletStore.appGroup과 같아야 한다.
     entitlements:
       path: WalletApp.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.wallet]
+  # 결제 앱의 공유 버튼에서 뜨는 화면. 앱과 같은 화면 부품과 저장소를 쓴다.
+  WalletShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Share
+      - Resources
+      - path: Sources
+        includes:
+          - AddPaymentView.swift
+          - AmountHeadline.swift
+          - AmountScreen.swift
+          - Companion.swift
+          - DesignTokens.swift
+          - EntryBox.swift
+          - Formatting.swift
+          - Keypad.swift
+          - PurposePicker.swift
+          - RateService.swift
+          - SecondaryLabel.swift
+          - SpeechBubble.swift
+          - WalletModel.swift
+          - WalletStore.swift
+    dependencies:
+      - package: WalletCore
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        # 앱의 번들 이름으로 시작해야 한다.
+        PRODUCT_BUNDLE_IDENTIFIER: app.wallet.WalletApp.Share
+    info:
+      path: Share.plist
+      properties:
+        CFBundleDisplayName: 지갑
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Galmuri11-Bold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            # 이미지 한 장을 공유할 때만 나온다.
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+    entitlements:
+      path: WalletShare.entitlements
       properties:
         com.apple.security.application-groups: [group.app.wallet]
   # 시뮬레이터에서 진짜 버튼을 누르며 움직임을 녹화한다(ci/capture.sh).
@@ -61,6 +113,7 @@ schemes:
     build:
       targets:
         WalletApp: all
+        WalletShare: all
         WalletUITests: [test]
     test:
       targets: [WalletUITests]

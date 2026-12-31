@@ -59,6 +59,12 @@ final class WalletModel {
     /// 앱으로 돌아왔거나 날이 바뀌었을 때 부른다.
     func refreshNow() { (now, timeZone) = clock() }
 
+    /// 공유 화면이 그사이 적은 것을 읽어 온다. 읽지 못하면 그대로 둔다.
+    func reload() {
+        guard let saved = try? store?.read() else { return }
+        show(saved)
+    }
+
     /// 생활비를 아직 정하지 않았으면 `nil`.
     var status: BudgetStatus? {
         plan.status(of: ledger, on: today, reserve: reserve)
@@ -170,7 +176,7 @@ final class WalletModel {
         isSeparate: Bool
     ) throws -> Ledger.ManualResult {
         let result = try change {
-            try $0.enterPayment(
+            try $0.ledger.enterPayment(
                 amount: money.amount, method: method, purpose: purpose, occurredAt: date,
                 timeZone: timeZone, isSeparate: isSeparate, currency: money.currency,
                 rates: rates)
@@ -185,7 +191,7 @@ final class WalletModel {
         at date: Date?
     ) throws {
         try change {
-            try $0.editPayment(
+            try $0.ledger.editPayment(
                 id, amount: money.amount, method: method, purpose: purpose, occurredAt: date,
                 timeZone: timeZone, currency: money.currency, rates: rates)
         }
@@ -194,36 +200,56 @@ final class WalletModel {
 
     /// 실제로 빠져나간 돈. 가계부 통화의 금액이다.
     func setActualAmount(_ amount: Int, for id: UUID) throws {
-        try change { try $0.setActualAmount(amount, for: id) }
+        try change { try $0.ledger.setActualAmount(amount, for: id) }
     }
 
-    func deletePayment(_ id: UUID) throws { try change { try $0.deletePayment(id) } }
+    func deletePayment(_ id: UUID) throws { try change { try $0.ledger.deletePayment(id) } }
 
     func setPurpose(_ purpose: String, for id: UUID) throws {
-        try change { try $0.setPurpose(purpose, for: id) }
+        try change { try $0.ledger.setPurpose(purpose, for: id) }
     }
 
-    private func change<Result>(_ body: (inout Ledger) throws -> Result) throws -> Result {
-        var next = ledger
+    /// 공유한 결제를 적는다. 중복 같으면 묻는 상태로 적힌다. 환율은 받지 않는다. 앱을 열 때 받는다.
+    func record(_ payment: WalletCore.Transaction) throws -> Ledger.RecordResult {
+        try change { $0.ledger.record(payment, rates: rates) }
+    }
+
+    /// 화면이 들고 있던 것이 아니라 저장된 최신 기록을 바꾼다. 공유 화면이 그사이 적었을 수 있다.
+    @discardableResult
+    private func change<Result>(_ body: (inout WalletRecords) throws -> Result) throws -> Result {
+        if let store {
+            let (saved, result) = try store.update(body)
+            show(saved)
+            return result
+        }
+        var next = WalletRecords(ledger: ledger, plan: plan)
         let result = try body(&next)
-        try store?.save(next, replacing: ledger)
-        ledger = next
+        show(next)
         return result
+    }
+
+    /// 바뀐 것만 넣어서 화면을 괜히 다시 그리지 않는다.
+    private func show(_ records: WalletRecords) {
+        if ledger != records.ledger { ledger = records.ledger }
+        if plan != records.plan { plan = records.plan }
     }
 
     /// 넘긴 것만 바꾼다.
     func setBudget(monthly: Int?, firstMonth: Int?) throws {
-        var next = plan
-        if let monthly { next.setMonthly(monthly, today: today) }
-        if let firstMonth { next.setFirstMonth(firstMonth, today: today) }
-        try store?.save(next)
-        plan = next
+        try change {
+            if let monthly { $0.plan.setMonthly(monthly, today: today) }
+            if let firstMonth { $0.plan.setFirstMonth(firstMonth, today: today) }
+        }
     }
 
     /// "중복인가요?"의 답.
     func answerDuplicate(_ id: UUID, isSeparate: Bool) throws {
         try change {
-            if isSeparate { try $0.confirmSeparate(id) } else { try $0.confirmDuplicate(id) }
+            if isSeparate {
+                try $0.ledger.confirmSeparate(id)
+            } else {
+                try $0.ledger.confirmDuplicate(id)
+            }
         }
     }
 
@@ -237,10 +263,7 @@ final class WalletModel {
     }
 
     func setStartDay(_ day: Int) throws {
-        var next = plan
-        next.setStartDay(day, in: ledger, today: today)
-        try store?.save(next)
-        plan = next
+        try change { $0.plan.setStartDay(day, in: $0.ledger, today: today) }
     }
 
     // MARK: 정기 결제
@@ -261,39 +284,32 @@ final class WalletModel {
     /// 정기 결제를 등록하거나 고친다. 오늘 나가는 돈이면 바로 기록한다.
     /// - Parameter raisesBudget: 처음 나가는 기간부터 한 달 생활비를 그만큼 늘릴지.
     func setRecurring(_ payment: RecurringPayment, raisesBudget: Bool) throws {
-        var next = plan
-        next.setRecurring(payment)
-        if raisesBudget, let amount = inLedgerCurrency(payment.money),
-            let saved = next.recurring.first(where: { $0.id == payment.id })
-        {
-            next.raiseBudget(by: amount, from: saved.nextDay)
+        try change {
+            $0.plan.setRecurring(payment)
+            if raisesBudget, let amount = inLedgerCurrency(payment.money),
+                let saved = $0.plan.recurring.first(where: { $0.id == payment.id })
+            {
+                $0.plan.raiseBudget(by: amount, from: saved.nextDay)
+            }
+            pay(&$0)
         }
-        try pay(with: next)
+        Task { await settleRates() }
     }
 
-    func removeRecurring(_ id: UUID) throws {
-        var next = plan
-        next.removeRecurring(id)
-        try store?.save(next)
-        plan = next
-    }
+    func removeRecurring(_ id: UUID) throws { try change { $0.plan.removeRecurring(id) } }
 
     /// 앱을 열거나 날이 바뀌었을 때, 그사이 나간 정기 결제를 적는다.
     /// 저장하지 못하면 아무것도 바꾸지 않으므로 다음에 다시 적는다.
     func payRecurring() {
         guard plan.recurring.contains(where: { $0.nextDay <= today }) else { return }
-        try? pay(with: plan)
+        try? change { pay(&$0) }
+        Task { await settleRates() }
     }
 
-    /// `next`로 바꾸면서, 오늘까지 나갔어야 하는 정기 결제를 함께 적는다.
-    private func pay(with next: BudgetPlan) throws {
-        var nextPlan = next
-        var nextLedger = ledger
-        nextPlan.payRecurring(into: &nextLedger, today: today, timeZone: timeZone, rates: rates)
-        try store?.save(nextLedger, replacing: ledger, with: nextPlan)
-        ledger = nextLedger
-        plan = nextPlan
-        Task { await settleRates() }
+    /// 오늘까지 나갔어야 하는 정기 결제를 적는다.
+    private func pay(_ records: inout WalletRecords) {
+        records.plan.payRecurring(
+            into: &records.ledger, today: today, timeZone: timeZone, rates: rates)
     }
 
     // MARK: 캐릭터와 목표
@@ -308,10 +324,7 @@ final class WalletModel {
 
     /// `nil`이면 목표를 지운다.
     func setGoal(_ goal: Goal?) throws {
-        var next = plan
-        next.setGoal(goal)
-        try store?.save(next)
-        plan = next
+        try change { $0.plan.setGoal(goal) }
     }
 
     // MARK: 환율
@@ -324,27 +337,23 @@ final class WalletModel {
         let needed = ledger.ratesNeeded
         guard !needed.isEmpty else { return }
         try? await receive(needed)
-        // 받는 동안 바뀌었을 수 있으므로 지금의 장부를 고친다.
-        try? change { $0.settle(with: rates) }
+        try? change { $0.ledger.settle(with: rates) }
     }
 
     /// 가계부 통화를 바꾼다. 필요한 환율을 다 받았을 때만 바꾸고, 하나라도 없으면 아무것도 바꾸지 않는다.
     func changeCurrency(to new: Currency) async throws {
         let today = today
-        func needed() -> Set<RateRequest> {
-            ledger.ratesNeeded(toChangeTo: new)
-                .union(plan.ratesNeeded(toChangeTo: new, today: today))
+        func needed(_ records: WalletRecords) -> Set<RateRequest> {
+            records.ledger.ratesNeeded(toChangeTo: new)
+                .union(records.plan.ratesNeeded(toChangeTo: new, today: today))
         }
-        try? await receive(needed())
-        guard rates.missing(needed()).isEmpty else { throw Failure.noRates }
-
-        var nextLedger = ledger
-        nextLedger.changeCurrency(to: new, rates: rates)
-        var nextPlan = plan
-        try nextPlan.changeCurrency(to: new, today: today, rates: rates)
-        try store?.save(nextLedger, replacing: ledger, with: nextPlan)
-        ledger = nextLedger
-        plan = nextPlan
+        try? await receive(needed(WalletRecords(ledger: ledger, plan: plan)))
+        try change {
+            // 받는 동안 적은 기록이 있으면 필요한 환율도 늘었을 수 있다.
+            guard rates.missing(needed($0)).isEmpty else { throw Failure.noRates }
+            $0.ledger.changeCurrency(to: new, rates: rates)
+            try $0.plan.changeCurrency(to: new, today: today, rates: rates)
+        }
     }
 
     private func receive(_ requests: Set<RateRequest>) async throws {

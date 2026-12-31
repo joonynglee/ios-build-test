@@ -116,16 +116,12 @@ struct SharedPaymentTests {
         .init(amount: amount, isAmountSure: isSure, name: name, occurredAt: date)
     }
 
-    @Test("무엇을 못 읽었는지 알려주고, 금액이나 시각이 비어 있으면 그대로 저장할 수 없다")
+    @Test("무엇을 못 읽었는지 알려준다")
     func unsure() {
         #expect(draft(isSure: false).unsure == [.amount])
-        #expect(draft(isSure: false).isComplete)
         #expect(draft(amount: nil, isSure: false).unsure == [.amount])
-        #expect(!draft(amount: nil, isSure: false).isComplete)
         #expect(draft(at: nil).unsure == [.time])
-        #expect(!draft(at: nil).isComplete)
         #expect(draft(name: nil).unsure == [.name])
-        #expect(draft(name: nil).isComplete)
         #expect(
             draft(amount: nil, isSure: false, name: nil, at: nil).unsure
                 == [.amount, .time, .name])

@@ -129,6 +129,15 @@ extension String {
             of: "(?<=[0-9])(?=[가-힣])", with: "\u{2060}", options: .regularExpression)
     }
 
+    /// "간식으로", "카페로", "술로". 한글로 끝나지 않으면 "로"를 붙인다.
+    var withDirectionParticle: String {
+        guard let last = unicodeScalars.last?.value, (0xac00...0xd7a3).contains(last) else {
+            return self + "로"
+        }
+        // 받침이 없거나 ㄹ이면 "로".
+        return self + ([0, 8].contains((last - 0xac00) % 28) ? "로" : "으로")
+    }
+
     /// "책이", "장보기가". 한글로 끝나지 않으면 "가"를 붙인다.
     var withSubjectParticle: String {
         guard let last = unicodeScalars.last?.value, (0xac00...0xd7a3).contains(last) else {

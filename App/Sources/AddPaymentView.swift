@@ -177,7 +177,7 @@ struct AddPaymentView: View {
 
 // MARK: 날짜와 시각
 
-private struct DateBox: View {
+struct DateBox: View {
     private enum Part { case day, time }
 
     @Binding var date: Date

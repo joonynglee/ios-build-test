@@ -29,9 +29,9 @@ struct WalletApp: App {
             #else
                 let rateSource = RateService.frankfurter
             #endif
-            let plan = try store.plan()
+            let saved = try store.read()
             let model = WalletModel(
-                ledger: try store.ledger(currency: plan.currency), plan: plan,
+                ledger: saved.ledger, plan: saved.plan,
                 rates: store.rates(), companion: store.companion(), shown: store.shown(),
                 store: store, rateSource: rateSource)
             // 마지막으로 본 단계로 시작한다. 그사이 단계가 바뀌었으면 홈이 지금 단계로 움직인다.
@@ -49,6 +49,11 @@ struct WalletApp: App {
             switch launch {
             case .ready(let model, let player, let opening):
                 RootView(model: model, player: player, opening: opening)
+                    #if DEBUG
+                        .overlay(alignment: .top) {
+                            if ShareTestButtons.isOn { ShareTestButtons() }
+                        }
+                    #endif
             case .failed:
                 ContentUnavailableView(
                     "기록을 열 수 없어요", systemImage: "exclamationmark.triangle",

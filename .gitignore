@@ -6,4 +6,6 @@ xcuserdata/
 App/WalletApp.xcodeproj/
 App/Info.plist
 App/WalletApp.entitlements
+App/Share.plist
+App/WalletShare.entitlements
 App/out/
