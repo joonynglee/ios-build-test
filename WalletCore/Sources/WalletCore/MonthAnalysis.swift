@@ -40,10 +40,10 @@ public struct MonthAnalysis: Equatable, Sendable {
         public let amount: Int
     }
 
-    /// 하루 몫을 지킨 날. 끝난 달에만 있다.
+    /// 하루 몫을 지킨 날.
     public struct Kept: Equatable, Sendable {
         public let days: Int
-        /// 생활비를 정한 날부터 마지막 날까지의 날 수.
+        /// 생활비를 정한 날부터 센 날 수. 끝난 기간은 마지막 날까지, 이번 기간은 어제까지.
         public let total: Int
 
         /// 지킨 날의 비율로 정한 캐릭터 단계.
@@ -57,6 +57,7 @@ public struct MonthAnalysis: Equatable, Sendable {
     public let rest: Rest?
     public let growth: Growth?
     public let shop: Shop?
+    /// 끝난 기간에만 있다.
     public let kept: Kept?
 }
 
@@ -180,22 +181,9 @@ extension Ledger {
             .max { ($0.count, $0.amount, $1.name) < ($1.count, $1.amount, $0.name) }
     }
 
-    /// 목표를 위해 빼 둔 돈은 넣지 않고, 그 기간의 생활비만으로 하루 몫을 정한다.
-    /// 그래야 나중에 목표를 고치거나 지워도 지난달의 결과가 바뀌지 않는다.
     private func kept(in cycle: Cycle, plan: BudgetPlan) -> MonthAnalysis.Kept? {
-        guard let period = plan.period(on: cycle.end) else { return nil }
-        let history = history(of: cycle)
-        let counted = history.days.filter { $0 >= period.start }
-        var before = 0
-        var days = 0
-        for day in counted {
-            let spent = history.spent(on: day)
-            let status = BudgetStatus(
-                monthlyBudget: period.amount, spentBeforeToday: before, spentToday: spent,
-                today: day, end: cycle.end)
-            if status.leftToday >= 0 { days += 1 }
-            before += spent
-        }
-        return MonthAnalysis.Kept(days: days, total: counted.count)
+        let days = daysAgainstShare(in: cycle, plan: plan)
+        guard !days.isEmpty else { return nil }
+        return MonthAnalysis.Kept(days: days.filter { !$0.isOver }.count, total: days.count)
     }
 }

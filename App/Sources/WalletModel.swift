@@ -200,6 +200,9 @@ final class WalletModel {
         return (period.start, status)
     }
 
+    /// 그 기간의 하루하루를 하루 몫과 비교한 것.
+    func pace(of cycle: Cycle) -> MonthPace { ledger.pace(of: cycle, today: today, plan: plan) }
+
     func analysis(of cycle: Cycle) -> MonthAnalysis {
         ledger.analysis(ofMonth: cycle.start, today: today, plan: plan)
     }

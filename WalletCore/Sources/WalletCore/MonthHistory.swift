@@ -28,19 +28,6 @@ public struct MonthHistory: Equatable, Sendable {
     public func total(through day: Day) -> Int {
         daily.prefix(max(0, start.days(until: day) + 1)).reduce(0, +)
     }
-
-    /// 달력에서 굵게 보여줄 "많이 쓴 날". 첫날부터 `last`까지의 하루 평균보다 1.5배 이상 쓴 날이다.
-    ///
-    /// 쓴 날이 사흘이 안 되면 비교할 것이 없어 비운다.
-    public func heavyDays(through last: Day) -> Set<Day> {
-        let days = daily.prefix(max(0, start.days(until: last) + 1))
-        let total = days.reduce(0, +)
-        guard total > 0, days.filter({ $0 > 0 }).count >= 3 else { return [] }
-        // 쓴 돈 ≥ 합계 ÷ 날 수 × 1.5. 나누지 않고 비교해서 버리는 돈이 없다.
-        return Set(
-            days.indices.filter { days[$0] * days.count * 2 >= total * 3 }
-                .map { start.adding(days: $0) })
-    }
 }
 
 extension Ledger {

@@ -25,7 +25,7 @@ enum Palette {
     static let softShadow = Color.black.opacity(0.08)
     static let chevron = Color(hex: 0x8d8d92)
 
-    /// 내역의 막대. 오늘이나 고른 날만 글자색으로 진하게 한다.
+    /// 내역의 막대. 하루 몫을 넘긴 날이나 고른 날만 글자색으로 진하게 한다.
     static let bar = Color(light: 0xcfcfd6, dark: 0x4a4a4f)
     /// 달력의 앞으로 올 날, 더 갈 수 없는 달 화살표.
     static let disabled = Color(light: 0xc4c4cb, dark: 0x4a4a4f)
@@ -122,8 +122,10 @@ struct TypeStyle {
     /// 달력의 날짜와 그날 쓴 돈.
     static let calendarDay = TypeStyle(size: 16, line: 28, weight: .medium, relativeTo: .callout)
     static let calendarAmount = TypeStyle(size: 12, line: 16, weight: .regular, relativeTo: .caption2)
-    /// 달력에서 많이 쓴 날.
-    static let calendarHeavyAmount = TypeStyle(
+    /// 막대그래프의 "오늘".
+    static let axisStrong = TypeStyle(size: 13, line: 18, weight: .semibold, relativeTo: .caption)
+    /// 달력에서 하루 몫을 넘긴 날.
+    static let calendarOverAmount = TypeStyle(
         size: 12, line: 16, weight: .bold, relativeTo: .caption2)
 
     func with(_ newWeight: Font.Weight) -> TypeStyle {
@@ -239,6 +241,7 @@ enum Spacing {
     static let monthSide: CGFloat = -15
     /// 막대 사이, 달력이 양옆으로 나가는 만큼.
     static let bars: CGFloat = 3
+    static let aboveBars: CGFloat = 24
     static let calendarSide: CGFloat = -4
     /// 아래에서 올라오는 시트의 위.
     static let sheetInside: CGFloat = 28
@@ -308,7 +311,13 @@ enum Size {
     /// 내역.
     static let monthName: CGFloat = 104
     static let monthChevron: CGFloat = 18
-    static let bars: CGFloat = 96
+    static let bars: CGFloat = 132
+    /// 남은 날의 점선. 점의 굵기와 간격, 그 위에 글자를 둘 때 있어야 하는 높이.
+    static let paceDot: CGFloat = 1.5
+    static let paceGap: CGFloat = 6
+    static let paceText: CGFloat = 56
+    /// 남은 날이 이보다 적으면 글자가 막대와 겹친다.
+    static let paceTextDays = 10
     static let lowBar: CGFloat = 4
     static let emptyBar: CGFloat = 3
     /// 분석의 가장 짧은 막대. 가장 긴 막대에 대한 비율.

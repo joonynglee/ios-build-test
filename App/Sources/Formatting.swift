@@ -119,6 +119,11 @@ extension Cycle {
     var endText: String { end == end.lastOfMonth ? "\(end.month)월 말" : "\(end.month)월 \(end.day)일" }
 }
 
+extension MonthAnalysis.Kept {
+    /// "12일 중 8일은 하루 몫을 지켰어요"
+    var text: String { "\(total)일 중 \(days)일은 하루 몫을 지켰어요" }
+}
+
 /// 매달 며칠인지. "10일", "말일".
 func monthlyDayText(_ day: Int) -> String { day == CycleStart.lastDay ? "말일" : "\(day)일" }
 

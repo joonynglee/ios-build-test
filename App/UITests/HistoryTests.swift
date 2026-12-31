@@ -8,20 +8,24 @@ final class HistoryTests: WalletTestCase {
         record("9_history") {
             app.tabBars.buttons["내역"].tap()
             check(app, shows: "34,580엔")
-            check(app, shows: "생활비 90,000엔에서 55,420엔 남았어요")
+            check(app, shows: "12일 중 8일은 하루 몫을 지켰어요")
+            check(app, shows: "하루 몫을 넘긴 날은 모두 4일. 내일부터 하루에 3,078엔씩")
             XCTAssertFalse(app.buttons["다음 달"].isEnabled)
             pause(2)
 
             app.buttons["이전 달"].tap()
             check(app, shows: "77,800엔")
             check(app, shows: "12,200엔 남겼어요")
+            check(app, shows: "하루 몫을 넘긴 날은 모두 8일")
+            XCTAssertFalse(app.descendants(matching: .any).matching(
+                NSPredicate(format: "label CONTAINS '내일부터 하루에'")).firstMatch.exists)
             XCTAssertFalse(app.buttons["이전 달"].isEnabled)
             pause(2)
             photograph("history_past_month")
             app.buttons["다음 달"].tap()
             check(app, shows: "34,580엔")
 
-            app.buttons["12월 5일 8,120엔, 많이 쓴 날"].tap()
+            app.buttons["12월 5일 8,120엔, 하루 몫을 넘긴 날"].tap()
             check(app, shows: "12월 5일 토요일")
             pause(2)
             photograph("history_day")
@@ -54,7 +58,7 @@ final class HistoryTests: WalletTestCase {
         XCTAssertTrue(app.buttons["12월 14일 쓴 돈 없음"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["12월 14일 쓴 돈 없음"].isEnabled, "앞으로 올 날을 고를 수 있다")
         app.buttons["이전 달"].tap()
-        XCTAssertTrue(app.buttons["11월 7일 7,580엔, 많이 쓴 날"].exists)
+        XCTAssertTrue(app.buttons["11월 7일 7,580엔, 하루 몫을 넘긴 날"].exists)
         XCTAssertTrue(app.buttons["11월 8일 2,210엔"].exists)
         app.buttons["11월 9일 쓴 돈 없음"].tap()
         check(app, shows: "쓴 돈이 없어요")
@@ -97,7 +101,7 @@ final class HistoryTests: WalletTestCase {
 
         app.tabBars.buttons["내역"].tap()
         check(app, shows: "35,560엔")
-        XCTAssertTrue(app.buttons["12월 11일 3,080엔"].exists)
+        XCTAssertTrue(app.buttons["12월 11일 3,080엔, 하루 몫을 넘긴 날"].exists)
         XCTAssertTrue(app.buttons["12월 13일 1,880엔"].exists)
     }
 

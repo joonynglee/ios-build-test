@@ -10,7 +10,7 @@ final class ReportTests: WalletTestCase {
             app.buttons["분석"].tap()
             check(app, shows: "11월 이맘때보다 3,760엔 덜 썼어요")
             check(app, shows: "12월 13일까지 34,580엔, 11월 13일까지 38,340엔")
-            // 이번 달은 아직 끝나지 않아 하루 몫을 지킨 날을 말하지 않는다.
+            // 이번 달은 아직 끝나지 않아 하루 몫을 지킨 날의 그림은 없다.
             XCTAssertFalse(app.buttons["금액 빼고 공유"].exists)
             pause(2)
             app.swipeUp()

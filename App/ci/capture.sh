@@ -104,6 +104,20 @@ missing_looks() {
   shot missing_large light buy -open missing -amount 35800
   text_size large
 }
+# 내역 그래프: 달의 처음과 끝, 점선 글자가 아래로 가거나 빠질 때, 다른 시작일과 통화.
+history_looks() {
+  shot history light history -open history
+  shot history_dark dark history -open history
+  shot history_second_day light secondday -open history
+  shot history_last_week light lastweek -open history
+  shot history_last_day light lastday -open history
+  shot history_goal light goal -open history
+  shot history_start_day light payday -open history
+  shot history_empty_month light empty -open history
+  text_size accessibility-large
+  shot history_large light history -open history
+  text_size large
+}
 # 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
 if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
@@ -113,6 +127,7 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
     -only-testing:WalletUITests/NoticeTests -only-testing:WalletUITests/ReportTests
   WAIT=6
   missing_looks
+  history_looks
   finish
   exit 0
 fi
@@ -185,8 +200,7 @@ shot before_buy_zero_dark dark over -open buy -amount 0
 shot before_buy_max light over -open buy -amount 9999999
 shot before_buy_dust5 light dust -open buy -amount 5000
 shot before_buy_over_dark dark buy -open buy -amount 61100
-shot history light history -open history
-shot history_dark dark history -open history
+history_looks
 shot history_list light history -open history -list YES
 shot report light report -open history -report YES
 shot report_past_month_end light report -open history -report YES -ago 1 -bottom YES
@@ -201,7 +215,6 @@ shot add_dark dark dust -open add -amount 1200
 shot add_max light over -open add -amount 9999999
 text_size accessibility-large
 shot add_large light dust -open add -amount 1200
-shot history_large light history -open history
 shot history_list_large light history -open history -list YES
 shot settings_large light dust -open settings
 shot home_large light over

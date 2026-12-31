@@ -237,7 +237,7 @@ private struct KeptCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.blocks) {
             Note(
-                title: "\(kept.total)일 중 \(kept.days)일은 하루 몫을 지켰어요",
+                title: kept.text,
                 detail: "\(monthText)의 \(player.companion.name)는 이런 모습이에요", style: .section)
             SceneView(
                 player: player, isShown: isVisible,

@@ -38,6 +38,7 @@ struct HistoryView: View {
 
     var body: some View {
         let history = model.ledger.history(of: cycle)
+        let pace = model.pace(of: cycle)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 MonthSwitcher(
@@ -57,24 +58,24 @@ struct HistoryView: View {
                         .foregroundStyle(Palette.secondaryText)
                         .padding(.top, Spacing.tight)
                 }
-                if let budgetText {
+                if let budgetText = pace.kept?.text ?? budgetText {
                     Text.sentence(budgetText)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
                         .padding(.top, Spacing.tight)
                 }
                 MonthBars(
-                    history: history, lastDay: min(cycle.end, model.today),
-                    strongDay: openedDay?.day ?? (isNow ? model.today : nil),
+                    history: history, pace: pace, today: model.today, openedDay: openedDay?.day,
                     currency: model.currency
                 )
-                .padding(.top, Spacing.aboveButtons)
+                .padding(.top, Spacing.aboveBars)
                 modeSwitch
                     .padding(.top, Spacing.aboveButtons)
                 switch mode {
                 case .calendar:
                     MonthCalendar(
-                        history: history, today: model.today, currency: model.currency
+                        history: history, overDays: pace.overDays, today: model.today,
+                        currency: model.currency
                     ) {
                         openedDay = OpenedDay(day: $0)
                     }
@@ -229,28 +230,56 @@ private struct MonthSwitcher: View {
 
 // MARK: 막대그래프
 
+/// 하루하루 쓴 돈. 하루 몫을 넘긴 날이 진하고, 이번 기간의 남은 날에는 앞으로 하루에 쓸 수 있는 돈이 점선으로 있다.
 private struct MonthBars: View {
     let history: MonthHistory
-    /// 이날까지만 막대가 있다.
-    let lastDay: Day
-    let strongDay: Day?
+    let pace: MonthPace
+    let today: Day
+    /// 달력에서 고른 날. 있으면 그날의 막대만 진하다.
+    let openedDay: Day?
     let currency: Currency
 
     private var most: Int { history.daily.max() ?? 0 }
+    /// 그래프 꼭대기의 금액. 가장 높은 막대와 점선 중 큰 쪽이다.
+    private var top: Int { max(most, pace.tomorrowShare ?? 0) }
+    private var count: Int { history.daily.count }
 
-    /// 그릴 때만 쓰는 비율이고 금액 계산에는 쓰지 않는다.
-    private func height(_ day: Day) -> CGFloat {
-        let amount = history.spent(on: day)
-        guard day <= lastDay else { return 0 }
-        guard amount > 0 else { return Size.emptyBar }
-        return max(Size.lowBar, CGFloat(amount) / CGFloat(most) * Size.bars)
+    /// 오늘이 몇 번째 막대인지. 끝난 기간이면 `nil`.
+    private var todayIndex: Int? {
+        let index = history.start.days(until: today)
+        return history.daily.indices.contains(index) ? index : nil
     }
 
+    // 비율은 그릴 때만 쓰고 금액 계산에는 쓰지 않는다.
+
+    private func height(_ day: Day) -> CGFloat {
+        let amount = history.spent(on: day)
+        guard day <= today else { return 0 }
+        guard amount > 0 else { return Size.emptyBar }
+        return max(Size.lowBar, CGFloat(amount) / CGFloat(top) * Size.bars)
+    }
+
+    private func isStrong(_ day: Day) -> Bool {
+        openedDay.map { $0 == day } ?? pace.overDays.contains(day)
+    }
+
+    /// 막대 하나와 그 옆 빈칸의 폭.
+    private func step(in width: CGFloat) -> CGFloat { (width + Spacing.bars) / CGFloat(count) }
+
     private var summary: String {
-        guard most > 0, let index = history.daily.firstIndex(of: most) else {
-            return "아직 쓴 돈이 없어요"
+        var sentences: [String] = []
+        if most > 0, let index = history.daily.firstIndex(of: most) {
+            sentences.append("가장 많이 쓴 날은 \(history.days[index].day)일 \(most.text(currency))")
+        } else {
+            sentences.append("아직 쓴 돈이 없어요")
         }
-        return "가장 많이 쓴 날은 \(history.days[index].day)일 \(most.text(currency))"
+        if !pace.overDays.isEmpty {
+            sentences.append("하루 몫을 넘긴 날은 모두 \(pace.overDays.count)일")
+        }
+        if let share = pace.tomorrowShare {
+            sentences.append("내일부터 하루에 \(share.text(currency))씩 쓸 수 있어요")
+        }
+        return sentences.joined(separator: ". ")
     }
 
     var body: some View {
@@ -258,22 +287,92 @@ private struct MonthBars: View {
             HStack(alignment: .bottom, spacing: Spacing.bars) {
                 ForEach(history.days, id: \.self) { day in
                     RoundedRectangle(cornerRadius: Radius.bar, style: .circular)
-                        .fill(day == strongDay ? Palette.text : Palette.bar)
+                        .fill(isStrong(day) ? Palette.text : Palette.bar)
                         .frame(maxWidth: .infinity)
                         .frame(height: height(day))
                 }
             }
             .frame(height: Size.bars, alignment: .bottom)
-            HStack {
-                Text("\(history.start.day)일")
-                Spacer()
-                Text("\(history.start.adding(days: history.daily.count - 1).day)일")
+            .overlay {
+                if let todayIndex, let share = pace.tomorrowShare {
+                    GeometryReader { area in
+                        daysAhead(
+                            share, from: step(in: area.size.width) * CGFloat(todayIndex + 1),
+                            width: area.size.width)
+                    }
+                }
             }
-            .typeStyle(.axis)
-            .foregroundStyle(Palette.caption)
+            axis
         }
+        // 그래프의 폭은 정해져 있으므로 아주 큰 글자는 쓰지 않는다. 화면 읽기에는 모두 넘긴다.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("하루하루 쓴 돈. \(summary)")
+    }
+
+    /// 남은 날의 점선과 "내일부터 하루에 3,078엔씩".
+    @ViewBuilder private func daysAhead(_ share: Int, from start: CGFloat, width: CGFloat)
+        -> some View
+    {
+        let y = Size.bars * (1 - CGFloat(share) / CGFloat(top))
+        Path {
+            // 마지막 점이 오른쪽 끝에 오도록 오른쪽에서 왼쪽으로 긋는다.
+            $0.move(to: CGPoint(x: width - Size.paceDot / 2, y: y))
+            $0.addLine(to: CGPoint(x: start + Size.paceDot / 2, y: y))
+        }
+        .stroke(
+            Palette.text,
+            style: StrokeStyle(
+                lineWidth: Size.paceDot, lineCap: .round, dash: [0, Size.paceGap]))
+        if today.days(until: history.start.adding(days: count - 1)) >= Size.paceTextDays {
+            let isAbove = y >= Size.paceText
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("내일부터 하루에")
+                    .typeStyle(.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                Text("\(share.text(currency))씩")
+                    .typeStyle(.rowAmount)
+                    .foregroundStyle(Palette.text)
+            }
+            .amountFits()
+            .frame(
+                width: width - start,
+                height: isAbove ? y - Spacing.near : Size.bars - y - Spacing.near,
+                alignment: isAbove ? .bottomTrailing : .topTrailing
+            )
+            .offset(x: start, y: isAbove ? 0 : y + Spacing.near)
+        }
+    }
+
+    /// "1일", "오늘", "31일". 겹치면 "오늘"만 남긴다.
+    private var axis: some View {
+        HStack {
+            Text("\(history.start.day)일")
+                .opacity(todayIndex.map { $0 < 3 } ?? false ? 0 : 1)
+            Spacer()
+            Text("\(history.start.adding(days: count - 1).day)일")
+                .opacity(todayIndex.map { $0 >= count - 3 } ?? false ? 0 : 1)
+        }
+        .typeStyle(.axis)
+        .foregroundStyle(Palette.caption)
+        .overlay {
+            if let todayIndex {
+                GeometryReader { area in
+                    let width = area.size.width
+                    // 오늘 막대의 가운데.
+                    let center = step(in: width) * (CGFloat(todayIndex) + 0.5) - Spacing.bars / 2
+                    Text("오늘")
+                        .typeStyle(.axisStrong)
+                        .foregroundStyle(Palette.text)
+                        .fixedSize()
+                        // 그래프 양옆 밖으로 나가지 않게 한다.
+                        .alignmentGuide(.leading) {
+                            -min(max(0, center - $0.width / 2), width - $0.width)
+                        }
+                        .frame(width: width, alignment: .leading)
+                }
+            }
+        }
     }
 }
 
@@ -281,12 +380,12 @@ private struct MonthBars: View {
 
 private struct MonthCalendar: View {
     let history: MonthHistory
+    let overDays: Set<Day>
     let today: Day
     let currency: Currency
     let open: (Day) -> Void
 
     var body: some View {
-        let heavyDays = history.heavyDays(through: today)
         // 첫날의 요일만큼 앞을 비운다.
         let cells: [Day?] =
             Array(repeating: nil, count: history.start.weekday) + history.days.map { $0 }
@@ -302,7 +401,7 @@ private struct MonthCalendar: View {
             }
             ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
                 if let day {
-                    cell(day, isHeavy: heavyDays.contains(day))
+                    cell(day, isOver: overDays.contains(day))
                 } else {
                     Color.clear.accessibilityHidden(true)
                 }
@@ -312,8 +411,8 @@ private struct MonthCalendar: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// - Parameter isHeavy: 많이 쓴 날이면 금액을 굵고 진하게 한다.
-    private func cell(_ day: Day, isHeavy: Bool) -> some View {
+    /// - Parameter isOver: 하루 몫을 넘긴 날이면 금액을 굵고 진하게 한다.
+    private func cell(_ day: Day, isOver: Bool) -> some View {
         let isToday = day == today
         let isFuture = day > today
         let amount = history.spent(on: day)
@@ -330,9 +429,9 @@ private struct MonthCalendar: View {
                     .frame(minWidth: Size.calendarToday)
                     .background(isToday ? Palette.text : .clear, in: Capsule())
                 Text(amount == 0 ? " " : amount.shortText(currency))
-                    .typeStyle(isHeavy ? .calendarHeavyAmount : .calendarAmount)
+                    .typeStyle(isOver ? .calendarOverAmount : .calendarAmount)
                     .amountFits()
-                    .foregroundStyle(isHeavy ? Palette.text : Palette.secondaryText)
+                    .foregroundStyle(isOver ? Palette.text : Palette.secondaryText)
             }
             .padding(.top, Spacing.tight)
             .frame(maxWidth: .infinity, minHeight: Size.calendarCell, alignment: .top)
@@ -342,7 +441,7 @@ private struct MonthCalendar: View {
         .disabled(isFuture)
         .accessibilityLabel(
             "\(day.month)월 \(day.day)일 \(amount == 0 ? "쓴 돈 없음" : amount.text(currency))"
-                + (isHeavy ? ", 많이 쓴 날" : ""))
+                + (isOver ? ", 하루 몫을 넘긴 날" : ""))
     }
 }
 

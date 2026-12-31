@@ -94,6 +94,8 @@
             case "payday": model(.dust, paymentsToday: 1, hasNovember: true, startDay: 25, hasRecurring: true)
             case "over": model(.god, paymentsToday: 4)
             case "buy": model(.bulk, paymentsToday: 1)
+            case "secondday": model(.bulk, paymentsToday: 2, today: 2, isEmpty: true)
+            case "lastweek": model(.dust, paymentsToday: 2, today: 25)
             case "lastday": model(.bulk, paymentsToday: 1, today: 31)
             case "nobudget": model(.bulk, monthlyBudget: nil, paymentsToday: 0)
             case "bulkstart": model(.bulk, paymentsToday: 0)
