@@ -192,6 +192,25 @@ struct PayPayReceiptTests {
         #expect(read(screen(time: time)) == draft(2_480, sure: true, at: nil))
     }
 
+    /// "2026/12/113:40"은 1일 13:40이나 11일 3:40이다.
+    @Test("두 가지로 읽힐 때 공유한 시각보다 나중인 쪽은 빼고, 하나만 남으면 묻지 않는다")
+    func futureReading() throws {
+        let first = paidAt - 30 * 86_400  // 12월 1일 13:40
+        let second = paidAt - 20 * 86_400 - 10 * 3_600  // 12월 11일 3:40
+        let lines = screen(time: "2026/12/113:40")
+        let asks = draft(2_480, sure: true, at: nil)
+
+        for now in [first, first + 60, second - 1] {
+            guard case .payment(let payment) = read(lines, now: now) else {
+                Issue.record("하나만 남았는데 물었다: \(now)")
+                continue
+            }
+            #expect(payment.occurredAt == first)
+        }
+        #expect(read(lines, now: second) == asks, "둘 다 지난 시각이면 묻는다")
+        #expect(read(lines, now: first - 1) == asks, "둘 다 나중이면 잘못 읽은 것이다")
+    }
+
     @Test("지금보다 나중이면 잘못 읽은 것으로 본다")
     func future() {
         #expect(read(screen(), now: paidAt - 1) == draft(2_480, sure: true, at: nil))

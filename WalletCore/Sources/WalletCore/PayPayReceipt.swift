@@ -47,7 +47,9 @@ public enum PayPayReceipt {
         case notPayment
     }
 
-    /// - Parameter lines: 순서는 상관없다. 위치로 다시 줄을 세운다.
+    /// - Parameters:
+    ///   - lines: 순서는 상관없다. 위치로 다시 줄을 세운다.
+    ///   - now: 공유한 시각.
     public static func read(_ lines: [Line], now: Date, timeZone: TimeZone) -> Reading {
         let lines = lines.filter { !$0.text.isEmpty }.sorted { $0.middle < $1.middle }
         let marks = lines.indices.filter { lines[$0].text == "Payment Completed" }
@@ -62,9 +64,10 @@ public enum PayPayReceipt {
 
         let (amount, isAmountSure) = readAmount(in: lines, between: time, and: mark)
         let name = storeName(lines[..<min(time, mark)])
-        // 두 가지로 읽을 수 있으면 고르지 않는다. 지금보다 나중인 것을 빼서 하나로 줄이지도 않는다.
+        // 아직 오지 않은 시각에 결제했을 수는 없다. 그래도 두 가지로 읽을 수 있으면 고르지 않는다.
         let moments = paidTimes(lines[time].text).compactMap { date($0, timeZone) }
-        let occurredAt = moments.count == 1 ? moments.first.flatMap { $0 <= now ? $0 : nil } : nil
+            .filter { $0 <= now }
+        let occurredAt = moments.count == 1 ? moments.first : nil
 
         if isAmountSure, let amount, let name, let occurredAt,
             let payment = Transaction(

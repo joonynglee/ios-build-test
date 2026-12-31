@@ -110,6 +110,10 @@ public struct Ledger: Equatable, Codable, Sendable {
         case notAllowed
         case refundExceedsPayment
         case emptyPurpose
+        /// 비교한 뒤에 기록이 바뀌었다. 다시 비교해야 한다.
+        case outdatedCheck
+        /// 지출로 칠 송금이 그 달에 보낸 돈보다 많다.
+        case exceedsSent
     }
 
     public private(set) var entries: [Entry] = []
@@ -190,7 +194,7 @@ public struct Ledger: Equatable, Codable, Sendable {
     /// PayPay를 닫았을 때 "방금 결제했어요?"라고 물을지. 방금 결제한 PayPay 기록이 있으면 묻지 않는다.
     public func shouldAskAfterClosingPayPay(at closedAt: Date) -> Bool {
         !entries.map(\.transaction).contains {
-            $0.kind == .payment && $0.method == .payPay
+            $0.kind == .payment && $0.method == .payPay && !$0.isDayUnknown
                 && (0...Ledger.recentPaymentWindow).contains(
                     closedAt.timeIntervalSince($0.occurredAt))
         }
@@ -332,6 +336,14 @@ public struct Ledger: Equatable, Codable, Sendable {
                 // 중복이라고 답한 기록은 지운 결제와 같은 것이므로 되살리지 않는다.
                 break
             }
+        }
+    }
+
+    /// 한 달 송금 합계에서 추가로 지출로 친 금액을 없앤다.
+    mutating func removeExtraSent(in month: Day) {
+        entries.removeAll {
+            $0.transaction.kind == .transferSent && $0.transaction.isDayUnknown
+                && $0.transaction.day.isSameMonth(as: month)
         }
     }
 
@@ -500,24 +512,34 @@ public struct Ledger: Equatable, Codable, Sendable {
             through: end, reserve: reserve)
     }
 
-    /// 그날 쓴 돈. 예산에 넣는 것만 세고, 환불은 원래 결제한 날에서 뺀다.
+    /// 그날 쓴 돈. 예산에 넣는 것만 세고, 환불은 원래 결제한 날에서 뺀다. 날짜를 모르는 금액은 넣지 않는다.
     public func spent(on day: Day) -> Int {
         entries.reduce(0) { sum, entry in
-            guard let (spentDay, amount) = spending(of: entry), spentDay == day else { return sum }
+            guard let (spentDay, amount) = spending(of: entry), spentDay == day,
+                !isDayUnknown(entry)
+            else { return sum }
             return sum + amount
         }
     }
 
-    /// `start`부터 어제까지 쓴 돈과 오늘 쓴 돈.
+    /// 언제 쓴 돈인지 모르는지. 환불은 원래 결제를 따른다.
+    func isDayUnknown(_ entry: Entry) -> Bool {
+        guard case .refunded(let paymentID) = entry.state else {
+            return entry.transaction.isDayUnknown
+        }
+        return entries.first { $0.id == paymentID }?.transaction.isDayUnknown ?? false
+    }
+
+    /// `start`부터 어제까지 쓴 돈과 오늘 쓴 돈. 날짜를 모르는 금액은 오늘 적었어도 어제까지 쓴 돈이다.
     private func spending(asOf today: Day, since start: Day?) -> (before: Int, today: Int) {
         let start = start ?? today.firstOfMonth
         var before = 0
         var spentToday = 0
         for entry in entries {
             guard let (day, amount) = spending(of: entry) else { continue }
-            if day == today {
+            if day == today, !isDayUnknown(entry) {
                 spentToday += amount
-            } else if day < today, day >= start {
+            } else if day <= today, day >= start {
                 before += amount
             }
         }
@@ -583,7 +605,11 @@ public struct Ledger: Equatable, Codable, Sendable {
     }
 
     private func findDuplicate(of new: Transaction) -> DuplicateMatch {
-        let sameKind = entries.map(\.transaction).filter { $0.kind == new.kind }
+        // 한 달 합계에서 나온 금액은 한 건의 결제가 아니라서 비교할 수 없다.
+        guard !new.isDayUnknown else { return .none }
+        let sameKind = entries.map(\.transaction).filter {
+            $0.kind == new.kind && !$0.isDayUnknown
+        }
 
         if let number = new.number {
             let sameNumber = sameKind.filter { $0.number == number }

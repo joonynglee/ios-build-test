@@ -27,6 +27,8 @@ public struct Transaction: Identifiable, Equatable, Codable, Sendable {
         case manual
         /// 등록해 둔 정기 결제의 날이 되어서.
         case recurring
+        /// PayPay 리포트의 한 달 합계에서. 한 건의 결제가 아니라 날짜를 모르는 금액이다.
+        case report
     }
 
     public let id: UUID
@@ -58,6 +60,9 @@ public struct Transaction: Identifiable, Equatable, Codable, Sendable {
     }
 
     public var money: Money { Money(amount, currency) }
+
+    /// 한 달 합계에서 나온 금액이라 언제 썼는지 모르는지. `day`는 어느 달, 어느 생활비 기간에 넣을지만 정한다.
+    public var isDayUnknown: Bool { origin == .report }
 
     /// 금액이 0 이하거나, 엔이 아닌 PayPay면 `nil`.
     public init?(
@@ -93,7 +98,9 @@ public struct Transaction: Identifiable, Equatable, Codable, Sendable {
                 id: id, kind: kind, method: method, amount: money.amount,
                 currency: money.currency, name: name, occurredAt: occurredAt ?? self.occurredAt,
                 timeZone: timeZone, number: number,
-                refundedPaymentNumber: refundedPaymentNumber, origin: origin)
+                refundedPaymentNumber: refundedPaymentNumber,
+                // 사용자가 날짜를 알려줬으면 더는 날짜를 모르는 금액이 아니다.
+                origin: isDayUnknown && occurredAt != nil ? .manual : origin)
         else { return nil }
         if occurredAt == nil { (new.day, new.hour, new.minute) = (day, hour, minute) }
         return new

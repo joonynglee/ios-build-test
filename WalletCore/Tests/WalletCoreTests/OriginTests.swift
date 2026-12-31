@@ -184,7 +184,7 @@ struct OriginTests {
 
         let names: [(String, Transaction.Origin)] = [
             ("shared", .shared), ("reply", .reply), ("notification", .notification),
-            ("manual", .manual), ("recurring", .recurring),
+            ("manual", .manual), ("recurring", .recurring), ("report", .report),
         ]
         for (name, origin) in names {
             #expect(try read("\"origin\":\"\(name)\",").origin == origin)

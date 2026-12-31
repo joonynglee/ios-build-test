@@ -4,8 +4,16 @@ public struct MonthHistory: Equatable, Sendable {
     public let start: Day
     /// 첫날부터 마지막 날까지. 환불이나 받은 돈이 더 많은 날은 0보다 작을 수 있다.
     public let daily: [Int]
+    /// 한 달 합계에서 나와 날짜를 모르는 금액. 하루하루의 금액에는 없고 `total`에만 들어 있다.
+    public let dayUnknown: Int
 
-    public var total: Int { daily.reduce(0, +) }
+    init(start: Day, daily: [Int], dayUnknown: Int = 0) {
+        self.start = start
+        self.daily = daily
+        self.dayUnknown = dayUnknown
+    }
+
+    public var total: Int { daily.reduce(0, +) + dayUnknown }
 
     /// 기간의 모든 날.
     public var days: [Day] { daily.indices.map { start.adding(days: $0) } }
@@ -16,7 +24,7 @@ public struct MonthHistory: Equatable, Sendable {
         return daily.indices.contains(index) ? daily[index] : 0
     }
 
-    /// 첫날부터 `day`까지 쓴 돈.
+    /// 첫날부터 `day`까지 쓴 돈. 날짜를 모르는 금액은 넣지 않는다.
     public func total(through day: Day) -> Int {
         daily.prefix(max(0, start.days(until: day) + 1)).reduce(0, +)
     }
@@ -42,11 +50,16 @@ extension Ledger {
     /// 한 기간의 내역.
     public func history(of cycle: Cycle) -> MonthHistory {
         var daily = Array(repeating: 0, count: cycle.days)
+        var dayUnknown = 0
         for entry in entries {
             guard let (day, amount) = spending(of: entry), cycle.contains(day) else { continue }
-            daily[cycle.start.days(until: day)] += amount
+            if isDayUnknown(entry) {
+                dayUnknown += amount
+            } else {
+                daily[cycle.start.days(until: day)] += amount
+            }
         }
-        return MonthHistory(start: cycle.start, daily: daily)
+        return MonthHistory(start: cycle.start, daily: daily, dayUnknown: dayUnknown)
     }
 
     /// 가장 오래된 기록의 날짜. 기록이 없으면 `nil`.

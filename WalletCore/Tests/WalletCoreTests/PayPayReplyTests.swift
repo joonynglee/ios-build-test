@@ -127,7 +127,8 @@ struct AskAfterClosingTests {
 
     @Test("어떻게 적었든, 방법을 모르는 옛 기록이든 PayPay 결제면 묻지 않는다")
     func anyOrigin() {
-        for origin in Transaction.Origin.allCases.map(Optional.some) + [nil] {
+        // 한 달 합계에서 나온 금액은 한 건의 결제가 아니다. MonthReportTests에서 본다.
+        for origin in Transaction.Origin.allCases.filter({ $0 != .report }).map(Optional.some) + [nil] {
             #expect(!ledger(paid: 60, origin: origin).shouldAskAfterClosingPayPay(at: noon))
         }
     }

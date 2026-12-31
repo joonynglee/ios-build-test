@@ -71,6 +71,10 @@ extension Ledger {
         let lastDay = isOver ? cycle.end : today
         let spent = spent(from: cycle.start, through: lastDay)
         let uses = Self.uses(of: spent)
+        // 끝나지 않은 달을 같은 날짜까지 비교할 때는 날짜를 모르는 금액을 뺀다.
+        func compared(_ spent: [Spent]) -> [MonthAnalysis.Use] {
+            Self.uses(of: isOver ? spent : spent.filter { !$0.entry.transaction.isDayUnknown })
+        }
         let comparison = comparison(of: cycle, through: lastDay, plan: plan)
         let rest = uses.dropFirst(5)
         return MonthAnalysis(
@@ -82,9 +86,9 @@ extension Ledger {
                     kinds: rest.count, amount: rest.reduce(0) { $0 + $1.amount }),
             growth: comparison.flatMap {
                 Self.growth(
-                    of: uses,
-                    from: Self.uses(
-                        of: self.spent(
+                    of: compared(spent),
+                    from: compared(
+                        self.spent(
                             from: plan.cycle(on: $0.previousDay).start, through: $0.previousDay)))
             },
             shop: Self.favoriteShop(in: spent),
@@ -121,10 +125,12 @@ extension Ledger {
         let previousDay =
             isOver
             ? previous.end : min(previous.end, previous.start.adding(days: cycle.start.days(until: day)))
+        let now = history(of: cycle)
+        let before = history(of: previous)
         return MonthAnalysis.Comparison(
             day: day, previousDay: previousDay,
-            spent: history(of: cycle).total(through: day),
-            previousSpent: history(of: previous).total(through: previousDay))
+            spent: isOver ? now.total : now.total(through: day),
+            previousSpent: isOver ? before.total : before.total(through: previousDay))
     }
 
     /// 용도마다 모은 것. 많이 쓴 것이 먼저.

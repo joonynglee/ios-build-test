@@ -18,9 +18,14 @@ enum Meal: String, CaseIterable {
 
     private var label: String { self == .lateNight ? rawValue : "\(rawValue) \(Meal.stored)" }
 
+    /// 결제 시각으로 끼니를 알 수 있는지. 이체한 시각은 밥 먹은 시각이 아니고, 한 달 합계는 시각을 모른다.
+    private static func hasMealTime(_ transaction: Transaction) -> Bool {
+        transaction.kind == .payment && !transaction.isDayUnknown
+    }
+
     /// 저장할 용도. 결제에 끼니로 답했으면 "식사", 아니면 답 그대로.
     static func purpose(for answer: String, in transaction: Transaction) -> String {
-        guard transaction.kind == .payment else { return answer }
+        guard hasMealTime(transaction) else { return answer }
         let isMeal =
             answer == stored
             || allCases.contains { answer == $0.rawValue || answer == $0.label }
@@ -29,7 +34,7 @@ enum Meal: String, CaseIterable {
 
     /// 화면에 보여줄 말. 결제의 "식사"만 시각에 맞춰 바꾼다.
     static func label(for purpose: String, in transaction: Transaction) -> String {
-        guard transaction.kind == .payment, purpose == stored else { return purpose }
+        guard hasMealTime(transaction), purpose == stored else { return purpose }
         return Meal(hour: transaction.hour).label
     }
 }
