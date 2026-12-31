@@ -50,16 +50,22 @@ final class NoticeTests: WalletTestCase {
             : looks.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
     }
 
-    /// 배너를 아래로 당겨 펼치고 답장한다.
+    /// 배너를 길게 눌러 펼치고 답장한다.
     private func reply(_ text: String, to title: String, photo: String? = nil) {
         let found = banner(title)
         XCTAssertTrue(found.waitForExistence(timeout: 10), system.debugDescription)
         if let photo { photograph(photo) }
-        found.swipeDown()
+        // 빨리 쓸어내리면 배너가 닫힌다.
+        found.press(forDuration: 1.5)
         let answer = system.buttons["답장"]
+        let field = system.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "elementType IN %@",
+                [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue])
+        ).firstMatch
         if answer.waitForExistence(timeout: 5) { answer.tap() }
-        let field = system.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), system.debugDescription)
+        if !field.waitForExistence(timeout: 5) { photograph("notice_no_field") }
+        XCTAssertTrue(field.exists, system.debugDescription)
         field.typeText(text)
         pause(1)
         if let photo { photograph("\(photo)_reply") }
