@@ -251,10 +251,11 @@ struct ReportDifferenceTests {
     func notAllowed() {
         for (paid, month) in [(33_900, today), (100, today), (100, d(1, 1, 2027))] {
             var ledger = december()
+            let before = ledger
             #expect(throws: Ledger.Failure.notAllowed) {
                 try ledger.recordGap(paid: paid, month: month, plan: plan(), on: today)
             }
-            #expect(ledger == december())
+            #expect(ledger == before)
         }
     }
 

@@ -109,9 +109,7 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   cp "$FOLDER/share-notes.txt" out/ || true
   # 공유가 안 되면 뒤의 것을 볼 필요가 없다. 빨리 고친다.
   [ "$UI_FAILED" = 0 ] || finish
-  share_looks
-  ui_tests -only-testing:WalletUITests/GoalTests/test1Real \
-    -only-testing:WalletUITests/CurrencyTests/test1Real
+  ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests
   finish
   exit 0
 fi
