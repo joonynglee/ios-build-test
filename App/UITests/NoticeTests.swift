@@ -43,7 +43,8 @@ final class NoticeTests: WalletTestCase {
     }
 
     private func banner(_ title: String) -> XCUIElement {
-        let looks = system.otherElements.matching(identifier: "NotificationShortLookView")
+        let looks = system.descendants(matching: .any).matching(
+            identifier: "NotificationShortLookView")
         return title.isEmpty
             ? looks.firstMatch
             : looks.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch

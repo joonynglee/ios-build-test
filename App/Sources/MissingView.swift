@@ -89,7 +89,8 @@ struct MissingView: View {
                 action: month > model.firstReportMonth ? { move(to: month.previousMonth) } : nil)
             Text(month.yearMonthText)
                 .typeStyle(.body)
-                .lineLimit(1)
+                // "2026년 12월"처럼 긴 달이 잘리지 않게 한다.
+                .fixedSize()
                 .foregroundStyle(Palette.text)
                 .frame(minWidth: Size.goalMonth)
                 .accessibilityLabel("언제 \(month.yearMonthText)")
@@ -140,41 +141,46 @@ private struct CheckResult: View {
 
     var body: some View {
         let check = self.check
-        VStack(spacing: 0) {
-            titleBar
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(check.finding.message)
-                        .typeStyle(.section)
-                        .foregroundStyle(Palette.text)
-                        .accessibilityAddTraits(.isHeader)
-                    if check.difference != 0 {
-                        Text(abs(check.difference).text(.yen))
-                            .typeStyle(.hero)
-                            .amountFits()
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                titleBar
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(check.finding.message)
+                            .typeStyle(.section)
                             .foregroundStyle(Palette.text)
-                            .padding(.top, Spacing.tight)
-                    }
-                    rows(check)
-                        .padding(.top, Spacing.aboveButtons)
-                    VStack(alignment: .leading, spacing: Spacing.near) {
-                        ForEach(notes, id: \.self) {
-                            Text.sentence($0)
-                                .typeStyle(.note)
-                                .foregroundStyle(Palette.secondaryText)
+                            .accessibilityAddTraits(.isHeader)
+                        if check.difference != 0 {
+                            Text(abs(check.difference).text(.yen))
+                                .typeStyle(.hero)
+                                .amountFits()
+                                .foregroundStyle(Palette.text)
+                                .padding(.top, Spacing.tight)
                         }
+                        rows(check)
+                            .padding(.top, Spacing.aboveButtons)
+                        VStack(alignment: .leading, spacing: Spacing.near) {
+                            ForEach(notes, id: \.self) {
+                                Text.sentence($0)
+                                    .typeStyle(.note)
+                                    .foregroundStyle(Palette.secondaryText)
+                            }
+                        }
+                        .padding(.top, Spacing.blocks)
                     }
-                    .padding(.top, Spacing.blocks)
+                    .padding(.top, Spacing.underTitleBar)
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.bottom, Spacing.box)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.top, Spacing.underTitleBar)
-                .padding(.horizontal, Spacing.screen)
-                .padding(.bottom, Spacing.box)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .scrollBounceBehavior(.basedOnSize)
+                buttons(check)
+                    .padding(.horizontal, Spacing.screen)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            buttons(check)
-                .padding(.horizontal, Spacing.screen)
-                .padding(.bottom, Spacing.near)
+            // 앞의 금액 화면과 닫기, 버튼의 자리가 같다.
+            .padding(.top, Spacing.aboveTitleBar(safeAreaTop: proxy.safeAreaInsets.top))
+            .padding(.bottom, Spacing.keypadBottom)
+            .ignoresSafeArea()
         }
         .background(Palette.background)
         .fullScreenCover(isPresented: $isAdding) {

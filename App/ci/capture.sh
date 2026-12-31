@@ -110,7 +110,7 @@ if [ "${CHANGED_ONLY:-false}" = true ]; then
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
   ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/HistoryTests \
-    -only-testing:WalletUITests/NoticeTests
+    -only-testing:WalletUITests/NoticeTests -only-testing:WalletUITests/ReportTests
   WAIT=6
   missing_looks
   finish

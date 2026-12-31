@@ -112,7 +112,8 @@ struct GoalEditView: View {
                 action: until > thisMonth ? { until = until.previousMonth } : nil)
             Text(until.yearMonthText)
                 .typeStyle(.body)
-                .lineLimit(1)
+                // "2026년 12월"처럼 긴 달이 잘리지 않게 한다.
+                .fixedSize()
                 .foregroundStyle(Palette.text)
                 .frame(minWidth: Size.goalMonth)
                 .accessibilityLabel("언제까지 \(until.yearMonthText)")

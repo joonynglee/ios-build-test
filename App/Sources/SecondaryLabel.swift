@@ -12,7 +12,7 @@ struct SecondaryLabel: View {
             .typeStyle(.button)
             .amountFits()
             .foregroundStyle(Palette.text)
-            .padding(.horizontal, isWide ? 0 : Spacing.sheetInside)
+            .padding(.horizontal, isWide ? Spacing.near : Spacing.sheetInside)
             .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
             .background(
                 Palette.softSurface,
