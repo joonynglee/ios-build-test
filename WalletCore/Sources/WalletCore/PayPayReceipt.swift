@@ -51,18 +51,20 @@ public enum PayPayReceipt {
     public static func read(_ lines: [Line], now: Date, timeZone: TimeZone) -> Reading {
         let lines = lines.filter { !$0.text.isEmpty }.sorted { $0.middle < $1.middle }
         let marks = lines.indices.filter { lines[$0].text == "Payment Completed" }
-        let times = lines.indices.filter { paidTime(lines[$0].text) != nil }
+        let times = lines.indices.filter { !paidTimes(lines[$0].text).isEmpty }
         let dates = lines.reduce(0) {
             $0 + $1.text.matches(of: /[0-9]{4}\/[0-9]{1,2}\/[0-9]{1,2}/).count
         }
         // 날짜가 여러 개면 내역 목록이다.
         guard marks.count == 1, times.count == 1, dates == 1,
-            let mark = marks.first, let time = times.first, let parts = paidTime(lines[time].text)
+            let mark = marks.first, let time = times.first
         else { return .notPayment }
 
         let (amount, isAmountSure) = readAmount(in: lines, between: time, and: mark)
         let name = storeName(lines[..<min(time, mark)])
-        let occurredAt = date(parts, timeZone).flatMap { $0 <= now ? $0 : nil }
+        // 두 가지로 읽을 수 있으면 고르지 않는다. 지금보다 나중인 것을 빼서 하나로 줄이지도 않는다.
+        let moments = paidTimes(lines[time].text).compactMap { date($0, timeZone) }
+        let occurredAt = moments.count == 1 ? moments.first.flatMap { $0 <= now ? $0 : nil } : nil
 
         if isAmountSure, let amount, let name, let occurredAt,
             let payment = Transaction(
@@ -87,11 +89,21 @@ public enum PayPayReceipt {
 
     // MARK: 결제 시각
 
-    /// "2026/12/31 13:40"의 숫자 다섯 개. 모양이 다르면 `nil`.
-    private static func paidTime(_ text: String) -> [Int]? {
-        let shape = /([0-9]{4})\/([0-9]{1,2})\/([0-9]{1,2}) +([0-9]{1,2}):([0-9]{2})/
-        guard let found = text.wholeMatch(of: shape)?.output else { return nil }
-        return [found.1, found.2, found.3, found.4, found.5].compactMap { Int($0) }
+    /// "2026/12/31 13:40"의 숫자 다섯 개. 모양이 다르면 비어 있다.
+    ///
+    /// 아이폰은 띄어쓰기를 빼고 "2026/12/3113:40"으로 읽기도 한다. 그때는 나눌 수 있는 모든 방법을 돌려준다.
+    private static func paidTimes(_ text: String) -> [[Int]] {
+        let spaced = /([0-9]{4})\/([0-9]{1,2})\/([0-9]{1,2}) +([0-9]{1,2}):([0-9]{2})/
+        if let found = text.wholeMatch(of: spaced)?.output {
+            return [[found.1, found.2, found.3, found.4, found.5].compactMap { Int($0) }]
+        }
+        let joined = /([0-9]{4})\/([0-9]{1,2})\/([0-9]{2,4}):([0-9]{2})/
+        guard let found = text.wholeMatch(of: joined)?.output else { return [] }
+        return (1...2).compactMap { dayLength -> [Int]? in
+            let day = found.3.prefix(dayLength), hour = found.3.dropFirst(dayLength)
+            guard (1...2).contains(hour.count) else { return nil }
+            return [found.1, found.2, day, hour, found.4].compactMap { Int($0) }
+        }
     }
 
     /// 없는 날짜나 시각(예: 25시)이면 `nil`.

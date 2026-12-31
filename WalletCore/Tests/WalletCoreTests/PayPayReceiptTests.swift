@@ -172,6 +172,26 @@ struct PayPayReceiptTests {
         #expect(read(screen(time: time)) == draft(2_480, sure: true, at: nil))
     }
 
+    // 시뮬레이터의 글자 읽기가 실제로 이렇게 돌려줬다(2026-12-31).
+    @Test("날짜와 시각이 붙어 읽혀도 알아본다")
+    func joinedTime() {
+        #expect(sure(screen(time: "2026/12/3113:40"))?.occurredAt == paidAt)
+    }
+
+    @Test("붙어 읽힌 숫자를 나누는 방법이 하나뿐이면 그대로 읽는다", arguments: [
+        ("2026/12/0113:40", 30), ("2026/12/113:40", nil), ("2026/12/413:40", 27),
+    ] as [(String, Int?)])
+    func joinedShortDay(time: String, daysAgo: Int?) {
+        let date = daysAgo.map { paidAt - Double($0) * 86_400 }
+        #expect(sure(screen(time: time))?.occurredAt == date)
+    }
+
+    @Test("붙어 읽힌 숫자를 두 가지로 나눌 수 있거나 없는 시각이면 시각을 묻는다",
+        arguments: ["2026/12/113:40", "2026/12/3125:40", "2026/12/3213:40"])
+    func unclearJoinedTime(time: String) {
+        #expect(read(screen(time: time)) == draft(2_480, sure: true, at: nil))
+    }
+
     @Test("지금보다 나중이면 잘못 읽은 것으로 본다")
     func future() {
         #expect(read(screen(), now: paidAt - 1) == draft(2_480, sure: true, at: nil))
