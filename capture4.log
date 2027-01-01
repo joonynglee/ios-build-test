@@ -1,0 +1,39 @@
+[16:37:27] iPhone 16
+[16:37:27] 켜는 중
+[16:42:35] 켜짐
+[16:43:10] 앱 설치
+[16:45:01] home
+[16:45:19] home_over
+[16:45:31] home_many
+[16:45:42] home_empty
+[16:45:53] home_no_budget
+[16:46:02] before_buy
+[16:46:11] before_buy_over
+[16:46:20] before_buy_month
+[16:46:29] before_buy_no_budget
+[16:46:38] history
+[16:46:48] history_list
+[16:46:56] report
+[16:47:05] report_end
+[16:47:14] history_empty
+[16:47:23] add
+[16:47:36] add_max
+[16:47:47] currency_add
+[16:47:56] currency_before_buy
+[16:48:04] pick
+[16:48:13] budget
+[16:48:23] goal
+[16:48:39] goal_new
+[16:48:51] recurring
+[16:49:02] start_day
+[16:49:18] settings
+[16:49:31] missing
+[16:49:46] home_bottom
+[16:50:14] home_large
+[16:50:40] before_buy_large
+[16:50:50] add_large
+[16:51:05] history_large
+cp: /private/tmp/wallet-recording/*.png: No such file or directory
+cp: /private/tmp/wallet-recording/*.txt: No such file or directory
+App/ci/capture.sh: line 96: 13385 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 96: 13386 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1
