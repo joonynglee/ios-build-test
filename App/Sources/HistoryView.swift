@@ -118,7 +118,12 @@ struct HistoryView: View {
         .statusBar(isOnBrightScene: false)
         .sheet(item: $openedDay) { DaySheet(model: model, day: $0.day) }
         .sheet(item: $record) { PurposeSheet(model: model, entry: $0) }
-        .fullScreenCover(isPresented: $isAdding) { AddPaymentView(model: model) }
+        .fullScreenCover(isPresented: $isAdding) {
+            AddPaymentView(model: model) { day in
+                // 보고 있는 달이 아니면 적은 것이 화면에 안 보인다.
+                if !cycle.contains(day) { model.tellSaved(on: day) }
+            }
+        }
     }
 
     // MARK: 카드
@@ -647,7 +652,12 @@ private struct DaySheet: View {
             .padding(.top, Spacing.blocks)
         }
         .sheet(item: $record) { PurposeSheet(model: model, entry: $0) }
-        .fullScreenCover(isPresented: $isAdding) { AddPaymentView(model: model, day: day) }
+        .fullScreenCover(isPresented: $isAdding) {
+            AddPaymentView(model: model, day: day) { saved in
+                if saved != day { model.tellSaved(on: saved) }
+            }
+        }
         .fittedSheet()
+        .noticeBar(model)
     }
 }

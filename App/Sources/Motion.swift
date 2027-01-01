@@ -23,6 +23,14 @@ enum Motion {
     static let homeRoll = Animation.snappy(duration: 0.6).delay(homeWait)
 }
 
+extension Motion {
+    /// 화면 아래의 말이 떠 있는 시간. 덮고 있던 화면이 내려가는 1초쯤이 들어 있다.
+    static let noticeTime = Duration.seconds(3.5)
+    static let undoTime = Duration.seconds(6)
+    /// 더 길게 넣을 수 없다는 말이 떠 있는 시간.
+    static let refusalTime = Duration.seconds(1.8)
+}
+
 extension View {
     /// `value`가 바뀔 때 부드럽게 움직인다. 아이폰의 "동작 줄이기"를 켰으면 바로 바뀐다.
     func glides(_ animation: Animation, value: some Equatable) -> some View {

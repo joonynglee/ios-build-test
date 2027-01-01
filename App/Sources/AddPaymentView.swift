@@ -8,6 +8,10 @@ struct AddPaymentView: View {
     let entry: Ledger.Entry?
     /// 저장했거나 지웠을 때 부른다. 그냥 닫으면 부르지 않는다.
     let done: () -> Void
+    /// 새로 적었을 때 어느 날에 적었는지 알려준다.
+    let saved: (Day) -> Void
+    /// 지우기 전에 한 번 묻는지. 앱에서는 묻지 않고 지운 뒤에 되돌릴 수 있게 한다.
+    let confirmsDelete: Bool
 
     @State private var input: AmountInput
     /// 고르지 않았으면 `nil`.
@@ -21,10 +25,15 @@ struct AddPaymentView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// 새로 적는다. `day`를 넘기면 그날로 시작한다.
-    init(model: WalletModel, input: AmountInput? = nil, day: Day? = nil) {
+    init(
+        model: WalletModel, input: AmountInput? = nil, day: Day? = nil,
+        saved: @escaping (Day) -> Void = { _ in }
+    ) {
         self.model = model
         entry = nil
         done = {}
+        self.saved = saved
+        confirmsDelete = false
         // 적는 통화의 처음은 언제나 가계부 통화다. 지난번에 고른 통화를 기억하지 않는다.
         let input = input ?? AmountInput(model.currency)
         _input = State(initialValue: input)
@@ -33,10 +42,15 @@ struct AddPaymentView: View {
         _method = State(initialValue: input.currency == .yen ? .payPay : .other)
     }
 
-    init(model: WalletModel, editing entry: Ledger.Entry, done: @escaping () -> Void) {
+    init(
+        model: WalletModel, editing entry: Ledger.Entry, confirmsDelete: Bool = false,
+        done: @escaping () -> Void
+    ) {
         self.model = model
         self.entry = entry
         self.done = done
+        saved = { _ in }
+        self.confirmsDelete = confirmsDelete
         _input = State(initialValue: AmountInput(entry.transaction.money))
         _purpose = State(initialValue: entry.purposeLabel ?? "")
         _method = State(initialValue: entry.transaction.method)
@@ -79,7 +93,9 @@ struct AddPaymentView: View {
             label: day == model.today ? "오늘 쓴 돈" : "\(dayText)에 쓴 돈",
             saveTitle: entry == nil ? "지출 저장" : "기록 저장", icon: PurposeIcon(purpose),
             input: $input, save: { save(isSeparate: false) },
-            delete: entry == nil ? nil : { asksDelete = true }, conversion: conversion,
+            delete: entry == nil
+                ? nil
+                : { if confirmsDelete { asksDelete = true } else { delete() } }, conversion: conversion,
             detailsHeight: Size.addDetails
         ) {
             VStack(alignment: .leading, spacing: Spacing.blocks) {
@@ -178,7 +194,9 @@ struct AddPaymentView: View {
                 input.money, method: method, purpose: purpose, at: date,
                 isSeparate: isSeparate)
             switch result {
-            case .saved: finish()
+            case .saved:
+                saved(day)
+                finish()
             case .looksDuplicate(let entry): original = entry
             }
         } catch {

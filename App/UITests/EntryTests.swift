@@ -129,14 +129,23 @@ final class EntryTests: WalletTestCase {
             app.buttons["기록 고치기"].tap()
             XCTAssertTrue(app.buttons["삭제"].waitForExistence(timeout: 10))
             pause(1)
+            // 묻지 않고 지우고, 아래에서 되돌릴 수 있다.
             app.buttons["삭제"].tap()
-            let confirm = app.alerts.buttons["삭제"]
-            XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-            pause(1.5)
-            photograph("delete_alert")
-            confirm.tap()
+            let undo = app.buttons["되돌리기"].firstMatch
+            XCTAssertTrue(undo.waitForExistence(timeout: 5))
+            photograph("delete_undo")
+            undo.tap()
+            check(app, shows: "2,400엔")
+            XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+            pause(1)
+            tapRow(app, "커피")
+            app.buttons["기록 고치기"].tap()
+            XCTAssertTrue(app.buttons["삭제"].waitForExistence(timeout: 10))
+            pause(1)
+            app.buttons["삭제"].tap()
             check(app, shows: "3,000엔")
-            pause(4)
+            pause(8)
+            XCTAssertFalse(undo.exists, "되돌리기가 저절로 사라지지 않았다")
             XCTAssertFalse(row(app, "커피").exists)
 
             XCUIDevice.shared.press(.home)
@@ -207,6 +216,9 @@ final class EntryTests: WalletTestCase {
         pause(1)
 
         app.buttons["지출 저장"].tap()
+        // 홈에 안 보이는 날짜라 어디에 적었는지 알려준다.
+        check(app, shows: "12월 11일에 적었어요")
+        photograph("home_notice")
         // 11일에 1,200엔을 더 썼으므로 오늘 몫이 3,000엔에서 2,936엔으로 줄어든다.
         check(app, shows: "376엔")
         pause(1)

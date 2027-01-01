@@ -193,6 +193,46 @@ struct DeleteTests {
         try ledger.deletePayment(first.id)
         #expect(ledger.spent(on: june10) == 0)
     }
+
+    @Test("되돌리면 순서, 예산, 함께 바뀐 환불과 중복 질문까지 그대로 돌아온다")
+    func restore() throws {
+        var ledger = Ledger()
+        let first = make(1_000, "가게")
+        ledger.record(make(300))
+        ledger.record(first)
+        ledger.record(make(1_000, "가게", after: 0.01))
+        ledger.record(make(700, after: 2))
+        let before = ledger
+        let deletion = try ledger.deletePayment(first.id)
+        #expect(ledger != before)
+        try ledger.restore(deletion)
+        #expect(ledger == before)
+        // 두 번 눌러도 두 개가 되지 않는다.
+        try ledger.restore(deletion)
+        #expect(ledger == before)
+    }
+
+    @Test("지운 뒤에 적은 기록은 되돌려도 남는다")
+    func restoreAfterNewPayment() throws {
+        var ledger = Ledger()
+        let first = make(1_600)
+        ledger.record(first)
+        let deletion = try ledger.deletePayment(first.id)
+        ledger.record(make(400, after: 1))
+        try ledger.restore(deletion)
+        #expect(ledger.spent(on: june10) == 2_000)
+    }
+
+    @Test("그사이 가계부 통화를 바꿨으면 되돌리지 않는다")
+    func restoreInOtherCurrency() throws {
+        var ledger = Ledger()
+        let first = make(1_600)
+        ledger.record(first)
+        let deletion = try ledger.deletePayment(first.id)
+        ledger.changeCurrency(to: .won, rates: ExchangeRates())
+        #expect(throws: Ledger.Failure.notAllowed) { try ledger.restore(deletion) }
+        #expect(ledger.entries.isEmpty)
+    }
 }
 
 @Suite("전에 쓴 용도")

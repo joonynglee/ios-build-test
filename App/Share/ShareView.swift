@@ -60,7 +60,7 @@ struct ShareView: View {
                     ShareDraftView(wallet: wallet, draft: draft) {
                         try model.record(draft, amount: $0, occurredAt: $1)
                     }
-                case .entry(let entry): AddPaymentView(model: wallet, editing: entry) {}
+                case .entry(let entry): AddPaymentView(model: wallet, editing: entry, confirmsDelete: true) {}
                 }
             }
         }

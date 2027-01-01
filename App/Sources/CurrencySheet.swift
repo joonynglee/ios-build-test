@@ -54,7 +54,7 @@ struct CurrencySheet: View {
             .foregroundStyle(Palette.secondaryText)
             .padding(.top, Spacing.near)
             SaveButton(
-                title: buttonTitle, isReady: !isSame && !isChanging,
+                title: buttonTitle, isReady: !isSame && !isChanging, isWorking: isChanging,
                 action: change
             )
             .padding(.top, Spacing.box)

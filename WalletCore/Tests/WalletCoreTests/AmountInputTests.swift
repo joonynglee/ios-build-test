@@ -107,4 +107,23 @@ struct AmountInputTests {
         long.press(.delete)
         #expect(long.amount == 8_190_000)
     }
+
+    @Test("더 길게 넣을 수 없을 때만 글쇠를 거절한다")
+    func refusing() {
+        let empty = AmountInput()
+        #expect(!empty.refuses(.digit(0)))
+        #expect(!empty.refuses(.doubleZero))
+        #expect(!empty.refuses(.delete))
+
+        var full = AmountInput(Money(999_999, .yen))
+        #expect(!full.refuses(.digit(1)))
+        #expect(full.refuses(.doubleZero))
+        full.press(.digit(9))
+        #expect(full.refuses(.digit(1)))
+        #expect(!full.refuses(.delete))
+
+        let price = dollars(.digit(1), .point, .digit(5), .digit(0))
+        #expect(price.refuses(.digit(1)))
+        #expect(price.refuses(.point))
+    }
 }

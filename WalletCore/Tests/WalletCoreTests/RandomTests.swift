@@ -191,7 +191,11 @@ private struct Player {
 
     private mutating func delete() throws {
         guard let id = pick(book.payments) else { return }
-        try ledger.deletePayment(id)
+        let before = ledger
+        let deletion = try ledger.deletePayment(id)
+        var undone = ledger
+        try undone.restore(deletion)
+        #expect(undone == before, "되돌렸는데 장부가 다르다")
         book.payments[id] = nil
         for refund in book.refunds.keys where book.refunds[refund]!.payment == id {
             book.refunds[refund]!.payment = nil

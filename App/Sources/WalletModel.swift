@@ -21,6 +21,8 @@ final class WalletModel {
     private(set) var pickedCompanion: Companion?
     /// 홈에서 마지막으로 보여준 모습. 화면에 직접 쓰지 않는다.
     @ObservationIgnored private var shown: ShownScene?
+    /// 화면 아래에 잠깐 띄울 말. 없으면 `nil`.
+    private(set) var notice: Notice?
     private(set) var now: Date
     private(set) var timeZone: TimeZone
 
@@ -243,7 +245,31 @@ final class WalletModel {
         try change { try $0.ledger.setActualAmount(amount, for: id) }
     }
 
-    func deletePayment(_ id: UUID) throws { try change { try $0.ledger.deletePayment(id) } }
+    /// 지우고, 잠깐 동안 되돌릴 수 있게 알려준다.
+    func deletePayment(_ id: UUID) throws {
+        let deletion = try change { try $0.ledger.deletePayment(id) }
+        notice = Notice(text: "삭제했어요", deletion: deletion)
+    }
+
+    /// 방금 지운 기록을 되돌린다.
+    func undoDelete() throws {
+        guard let deletion = notice?.deletion else { return }
+        try change { try $0.ledger.restore(deletion) }
+        notice = nil
+        // 환율을 기다리던 기록이면 이어서 받는다.
+        Task { await settleRates() }
+    }
+
+    /// 적은 것이 지금 화면에 안 보일 때, 어느 날에 적었는지 알려준다.
+    func tellSaved(on day: Day) {
+        notice = Notice(
+            text: day == today ? "오늘 쓴 돈으로 적었어요" : "\(day.text(today: today))에 적었어요")
+    }
+
+    /// 그사이 다른 말로 바뀌었으면 그대로 둔다.
+    func hide(_ old: Notice) {
+        if notice?.id == old.id { notice = nil }
+    }
 
     func setPurpose(_ purpose: String, for id: UUID) throws {
         try change { try $0.ledger.setPurpose(purpose, for: id) }
@@ -394,6 +420,7 @@ final class WalletModel {
             $0.ledger.changeCurrency(to: new, rates: rates)
             try $0.plan.changeCurrency(to: new, today: today, rates: rates)
         }
+        notice = nil
     }
 
     private func receive(_ requests: Set<RateRequest>) async throws {
@@ -416,4 +443,12 @@ final class WalletModel {
         }
         if let failure { throw failure }
     }
+}
+
+/// 화면 아래에 잠깐 띄우는 말.
+struct Notice: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    /// 있으면 "되돌리기"를 함께 둔다.
+    var deletion: Ledger.Deletion?
 }

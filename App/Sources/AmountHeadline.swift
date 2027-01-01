@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 import WalletCore
 
@@ -7,17 +8,26 @@ struct AmountHeadline: View {
     let label: String
     let input: AmountInput
     var conversion: Conversion?
+    /// 더 길게 넣을 수 없어서 무시한 횟수. 늘 때마다 금액이 좌우로 짧게 흔들린다.
+    var refusals = 0
     /// 오른쪽에 둘 그림.
     var icon: PurposeIcon?
     /// 있으면 금액 오른쪽에 통화 버튼을 둔다.
     var pickCurrency: ((Currency) -> Void)?
 
+    /// 무시한 까닭을 금액 위에 보여주고 있는지.
+    @State private var explainsRefusal = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let refusal = "더 길게 넣을 수 없어요"
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.blocks) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(label)
+                Text(explainsRefusal ? Self.refusal : label)
+                    .contentTransition(.opacity)
+                    .animation(Motion.pick, value: explainsRefusal)
                     .typeStyle(.label)
                     .foregroundStyle(Palette.cardText)
                     .accessibilityHidden(true)
@@ -29,6 +39,7 @@ struct AmountHeadline: View {
                     // 직접 누르는 숫자는 바로 보여준다. 굴러가면 누르는 동안 읽을 수 없다. 계산한 금액만 굴러간다.
                     .contentTransition(.identity)
                     .animation(nil, value: input)
+                    .shakes(trigger: reduceMotion ? 0 : refusals)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(label) \(input.text)")
                     Spacer(minLength: 0)
@@ -44,6 +55,31 @@ struct AmountHeadline: View {
                 IconView(icon: icon, size: Size.cardIcon, isOnCard: true)
                     .contentTransition(.opacity)
                     .glides(Motion.pick, value: icon)
+            }
+        }
+        .onChange(of: input) { explainsRefusal = false }
+        .task(id: refusals) {
+            guard refusals > 0 else { return }
+            explainsRefusal = true
+            AccessibilityNotification.Announcement(Self.refusal).post()
+            try? await Task.sleep(for: Motion.refusalTime)
+            if !Task.isCancelled { explainsRefusal = false }
+        }
+    }
+}
+
+extension View {
+    /// 받아들이지 않았다는 뜻으로 좌우로 짧게 흔든다.
+    fileprivate func shakes(trigger: Int) -> some View {
+        keyframeAnimator(initialValue: CGFloat(0), trigger: trigger) { content, x in
+            content.offset(x: x)
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(-8, duration: 0.06)
+                CubicKeyframe(7, duration: 0.07)
+                CubicKeyframe(-5, duration: 0.07)
+                CubicKeyframe(3, duration: 0.06)
+                CubicKeyframe(0, duration: 0.07)
             }
         }
     }

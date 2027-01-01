@@ -64,6 +64,14 @@ public struct AmountInput: Equatable, Sendable {
         }
     }
 
+    /// 더 길게 넣을 수 없어서 이 글쇠를 무시하는지. 처음부터 할 일이 없는 것(0엔에서 0이나 지우기)은 아니다.
+    public func refuses(_ key: Key) -> Bool {
+        guard key != .delete, whole > 0 || fraction != nil else { return false }
+        var next = self
+        next.press(key)
+        return next == self
+    }
+
     /// 통화를 바꾼다. 넣은 숫자는 그대로 두고, 소수점이 없는 통화면 소수점 아래만 지운다.
     public mutating func change(to new: Currency) {
         currency = new

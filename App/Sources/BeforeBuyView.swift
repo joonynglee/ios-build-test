@@ -9,6 +9,8 @@ struct BeforeBuyView: View {
     /// "생활비 정하기"를 눌렀다. 이 화면은 스스로 닫는다.
     let setBudget: () -> Void
 
+    /// 더 길게 넣을 수 없어서 무시한 횟수.
+    @State private var refusals = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -44,7 +46,10 @@ struct BeforeBuyView: View {
                     .scrollIndicatorsFlash(onAppear: true)
                     Keypad(
                         keyHeight: isTight ? Size.smallKey : keyHeight(screen: screen, cardTop),
-                        currency: input.currency, press: { input.press($0) })
+                        currency: input.currency
+                    ) { key in
+                        if input.refuses(key) { refusals += 1 } else { input.press(key) }
+                    }
                 }
                 .padding(.top, cardTop)
                 .padding(.bottom, Spacing.keypadBottom)
@@ -113,6 +118,7 @@ struct BeforeBuyView: View {
             conversion: model.conversion(
                 of: input, on: model.today, verb: "계산해요",
                 withoutRate: "인터넷에 연결되면 계산할 수 있어요"),
+            refusals: refusals,
             // 생활비를 정하기 전에는 계산할 것이 없다.
             pickCurrency: model.status == nil ? nil : { input.change(to: $0) }
         )

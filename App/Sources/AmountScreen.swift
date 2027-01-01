@@ -23,6 +23,8 @@ struct AmountScreen<Details: View>: View {
     let detailsHeight: CGFloat
     @ViewBuilder let details: Details
 
+    /// 더 길게 넣을 수 없어서 무시한 횟수.
+    @State private var refusals = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -34,10 +36,13 @@ struct AmountScreen<Details: View>: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 TitleBar(title: title, delete: delete)
-                AmountHeadline(label: label, input: input, conversion: conversion, icon: icon)
-                    .waveCard()
-                    .padding(.top, Spacing.near)
-                    .padding(.horizontal, Spacing.screen)
+                AmountHeadline(
+                    label: label, input: input, conversion: conversion, refusals: refusals,
+                    icon: icon
+                )
+                .waveCard()
+                .padding(.top, Spacing.near)
+                .padding(.horizontal, Spacing.screen)
                 // 금액, 숫자판, 저장 버튼은 늘 보이고, 글자가 커서 넘치는 가운데만 위아래로 민다.
                 ScrollView {
                     details
@@ -49,7 +54,10 @@ struct AmountScreen<Details: View>: View {
                 .scrollIndicatorsFlash(onAppear: true)
                 Keypad(
                     keyHeight: isTight ? Size.smallKey : keyHeight(screen: screen, top: top),
-                    currency: input.currency, press: { input.press($0) })
+                    currency: input.currency
+                ) { key in
+                    if input.refuses(key) { refusals += 1 } else { input.press(key) }
+                }
                 SaveButton(
                     title: saveTitle, isReady: (input.amount > 0 || allowsZero) && canSave,
                     action: save

@@ -162,7 +162,11 @@ final class MotionTests: WalletTestCase {
                 app.buttons[purpose].firstMatch.tap()
                 pause(1)
             }
-            keys.delete(4)
+            // 더 길게 넣을 수 없으면 금액이 흔들리고 까닭을 말한다.
+            keys.type("0009")
+            pause(1.5)
+            check(app, shows: "1,200,000")
+            keys.delete(7)
             pause(1)
         }
     }

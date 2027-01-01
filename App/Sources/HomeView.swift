@@ -106,7 +106,10 @@ struct HomeView: View {
                     opensBudgetNext = true
                 }
             case .addPayment:
-                AddPaymentView(model: model, input: opening.amount)
+                AddPaymentView(model: model, input: opening.amount) { day in
+                    // 오늘과 어제 기록은 홈에 바로 나타난다. 더 앞의 날짜만 어디에 적었는지 알려준다.
+                    if day < model.today.yesterday { model.tellSaved(on: day) }
+                }
             }
         }
         .goalScreens(model: model, isCreating: $createsGoal, isShown: $showsGoal)

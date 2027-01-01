@@ -319,13 +319,29 @@ public struct Ledger: Equatable, Codable, Sendable {
         entries[i].booking = .asIs
     }
 
-    /// 결제를 지운다. 되돌릴 수 없다.
-    public mutating func deletePayment(_ id: UUID) throws {
+    /// 지운 결제와, 그 때문에 함께 바뀐 기록. 잠깐 들고 있다가 되돌릴 때 쓴다. 저장하지 않는다.
+    public struct Deletion: Equatable, Sendable {
+        fileprivate struct Change: Equatable, Sendable {
+            let id: UUID
+            let before: State
+            let after: State
+        }
+
+        fileprivate let entry: Entry
+        fileprivate let index: Int
+        fileprivate let currency: Currency
+        fileprivate var changes: [Change] = []
+    }
+
+    /// 결제를 지운다. 받은 값을 `restore(_:)`에 넘기면 되돌릴 수 있다.
+    @discardableResult
+    public mutating func deletePayment(_ id: UUID) throws -> Deletion {
         let i = try index(of: id)
         guard entries[i].transaction.kind == .payment else { throw Failure.notAllowed }
-        entries.remove(at: i)
+        var deletion = Deletion(entry: entries.remove(at: i), index: i, currency: currency)
         for j in entries.indices {
-            switch entries[j].state {
+            let before = entries[j].state
+            switch before {
             case .refunded(let payment) where payment == id:
                 // 어느 결제의 환불인지 추측하지 않고 다시 묻는다.
                 entries[j].state = .askingRefundedPayment
@@ -336,6 +352,26 @@ public struct Ledger: Equatable, Codable, Sendable {
                 // 중복이라고 답한 기록은 지운 결제와 같은 것이므로 되살리지 않는다.
                 break
             }
+            if entries[j].state != before {
+                deletion.changes.append(
+                    .init(id: entries[j].id, before: before, after: entries[j].state))
+            }
+        }
+        return deletion
+    }
+
+    /// 지운 결제를 있던 자리에 되돌린다. 이미 있으면 그대로 둔다.
+    /// 그사이 가계부 통화를 바꿨으면 지운 금액이 맞지 않으므로 되돌리지 않는다.
+    public mutating func restore(_ deletion: Deletion) throws {
+        guard deletion.currency == currency else { throw Failure.notAllowed }
+        guard !entries.contains(where: { $0.id == deletion.entry.id }) else { return }
+        entries.insert(deletion.entry, at: min(deletion.index, entries.count))
+        for change in deletion.changes {
+            // 지운 뒤에 사용자가 다시 답한 기록은 그 답을 따른다.
+            guard let i = entries.firstIndex(where: { $0.id == change.id }),
+                entries[i].state == change.after
+            else { continue }
+            entries[i].state = change.before
         }
     }
 

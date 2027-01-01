@@ -91,12 +91,14 @@ struct RootView: View {
                         screen = .settings
                         budgetEdit = .monthly
                     }
+                    .noticeBar(model)
                 }
                 // 밝은 장면 때문에 상태 표시줄을 어둡게 할 때도 하단 메뉴는 어두운 유리로 둔다.
                 .toolbarColorScheme(.dark, for: .tabBar)
             }
             Tab("내역", systemImage: "calendar", value: .history) {
                 HistoryView(model: model, player: player, opening: opening)
+                    .noticeBar(model)
                     .toolbarColorScheme(.dark, for: .tabBar)
             }
             Tab("설정", systemImage: "gearshape.fill", value: .settings) {
