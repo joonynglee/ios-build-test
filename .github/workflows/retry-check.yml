@@ -1,0 +1,26 @@
+name: 재시도 시험
+
+# 평소에 쓰는 빠른 확인이다. iOS 26 Mac이 훨씬 잘 배정된다. 최소 버전을 잠깐 26으로 낮춰서 빌드한다.
+# 여기서 통과해도 iOS 27에서 된다고 말하지 않는다. 결과는 captures26 브랜치에 덮어쓴다.
+on:
+  push:
+    branches: [ci-retry-check]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  ios26:
+    name: iOS 26
+    uses: ./.github/workflows/mac-tests.yml
+    with:
+      runner: macos-26
+      xcode: /Applications/Xcode_26.6.app/Contents/Developer
+      simulator: iOS-26-5
+      results: captures-check
+      lower_to_26: true
