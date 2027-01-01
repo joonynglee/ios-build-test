@@ -1,0 +1,74 @@
+[14:29:43] iPhone 16
+[14:29:44] 켜는 중
+[14:31:20] 켜짐
+[14:33:52] 앱 설치
+[14:35:15] home
+[14:35:29] home_over
+[14:35:48] home_many
+[14:36:02] home_empty
+[14:36:12] home_no_budget
+[14:36:21] before_buy
+[14:36:32] before_buy_over
+[14:36:45] before_buy_month
+[14:36:54] before_buy_no_budget
+[14:37:04] history
+[14:37:14] history_list
+[14:37:30] report
+[14:37:41] report_end
+[14:37:51] history_empty
+[14:38:00] add
+[14:39:12] add_max 실패
+[14:40:49] add_max 다시
+[14:42:05] add_max
+[14:42:36] currency_add
+[14:43:03] currency_before_buy
+[14:43:23] pick
+[14:43:33] budget
+[14:43:43] goal
+[14:43:54] goal_new
+[14:44:06] recurring
+[14:44:21] start_day
+[14:44:30] settings
+[14:44:40] missing
+[14:44:50] home_bottom
+[14:45:03] home_large
+[14:45:12] before_buy_large
+[14:45:28] add_large
+[14:45:37] history_large
+[14:45:50] home_bulk
+[14:46:01] home_goal_late
+[14:46:11] home_goal_done
+[14:46:24] before_buy_last_day
+[14:46:33] before_buy_max
+[14:46:42] goal_late
+[14:46:51] goal_done
+[14:47:01] currency_add_long
+[14:47:10] currency_list
+[14:47:19] currency_won
+[14:47:28] currency_won_calendar
+[14:47:55] history_second_day
+[14:48:08] history_last_week
+[14:48:18] history_last_day
+[14:48:28] history_start_day
+[14:48:40] settings_large
+[14:48:54] goal_large
+[14:49:06] history_list_large
+[14:49:18] missing_large
+[14:49:31] home_largest
+[14:49:41] add_largest
+[14:49:51] budget_largest
+[14:50:01] before_buy_largest
+[14:50:13] 켜는 중
+[14:51:31] 켜짐
+[14:54:09] 앱 설치
+App/ci/capture.sh: line 11: 36966 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV or die' "$s" "$@"
+[14:56:55] small_before_buy
+[14:57:04] small_home
+[14:57:12] small_add
+[14:57:21] small_goal
+[14:57:29] small_history
+[14:57:38] small_pick
+cp: /private/tmp/wallet-recording/*.png: No such file or directory
+cp: /private/tmp/wallet-recording/*.txt: No such file or directory
+App/ci/capture.sh: line 95:  4869 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 95:  4870 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1
