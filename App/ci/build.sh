@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p out
 
 XCODEGEN_SHA=85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
-curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" \
+curl -sSfL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/xcodegen.zip" \
   https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
 echo "$XCODEGEN_SHA  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
 unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
@@ -18,6 +18,8 @@ if ! xcodebuild build-for-testing -project WalletApp.xcodeproj -scheme WalletApp
   ARCHS=arm64 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > out/build.log 2>&1; then
   grep -E "error:|fatal" out/build.log | sort -u | head -40 || true
   tail -20 out/build.log
+  # 코드가 틀린 것이면 다시 돌려도 똑같다. plan.sh가 이 표시를 보고 다시 돌리지 않는다.
+  if grep -qE "\.swift:[0-9]+:[0-9]+: error:" out/build.log; then touch out/compile_error.txt; fi
   exit 1
 fi
 grep -E "warning:" out/build.log | sort -u | head -20 || true

@@ -1,0 +1,134 @@
+name: Mac 테스트
+
+# screens.yml(iOS 27)과 screens26.yml(iOS 26)이 함께 쓴다.
+# 다섯 묶음을 돌리고, 못 돌렸거나 한 번 실패한 묶음만 같은 실행 안에서 다시 돌린다.
+# 중간에 실패한 것은 실패로 치지 않고(continue-on-error), 마지막에 collect.sh가 통과인지 정한다.
+on:
+  workflow_call:
+    inputs:
+      runner: { type: string, required: true }
+      xcode: { type: string, required: true }
+      simulator: { type: string, required: true }
+      results: { type: string, required: true }
+      lower_to_26: { type: boolean, default: false }
+
+env:
+  DEVELOPER_DIR: ${{ inputs.xcode }}
+  SIM_IOS: ${{ inputs.simulator }}
+  RESULTS: ${{ inputs.results }}
+
+jobs:
+  turn:
+    name: 차례 기다리기
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash App/ci/wait_turn.sh
+
+  first:
+    name: 1차
+    needs: turn
+    strategy:
+      fail-fast: false
+      matrix:
+        # 무엇을 나눠 하는지는 App/ci/capture.sh에 있다.
+        part: [1, 2, 3, 4, 5]
+    runs-on: ${{ inputs.runner }}
+    continue-on-error: true
+    timeout-minutes: 62
+    env: &part
+      PART: ${{ matrix.part }}
+    steps: &mac
+      - *checkout
+      - name: 최소 버전 낮추기
+        if: inputs.lower_to_26
+        run: |
+          sed -i '' 's/iOS: "27.0"/iOS: "26.0"/' App/project.yml
+          sed -i '' 's/\.iOS("27.0")/.iOS("26.0")/' WalletCore/Package.swift
+          grep -q '"26.0"' App/project.yml && grep -q '"26.0"' WalletCore/Package.swift
+      - name: 빌드
+        timeout-minutes: 12
+        run: bash App/ci/build.sh
+      - name: 캡처
+        timeout-minutes: 42
+        env:
+          CHANGED_ONLY: ${{ contains(github.event.head_commit.message, '[고친 것만]') }}
+        run: bash App/ci/capture.sh
+      - name: 결과 올리기
+        if: always()
+        timeout-minutes: 5
+        env:
+          TOKEN: ${{ github.token }}
+          STATUS: ${{ job.status }}
+        run: bash App/ci/publish.sh
+
+  plan2:
+    name: 다시 돌릴 것 고르기
+    needs: first
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: &parts
+      parts: ${{ steps.plan.outputs.parts }}
+    steps: &plan
+      - *checkout
+      - id: plan
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash App/ci/plan.sh
+
+  second:
+    name: 2차
+    needs: plan2
+    if: ${{ !cancelled() && needs.plan2.result == 'success' && needs.plan2.outputs.parts != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan2.outputs.parts) }}
+    runs-on: ${{ inputs.runner }}
+    continue-on-error: true
+    timeout-minutes: 62
+    env: *part
+    steps: *mac
+
+  plan3:
+    name: 또 돌릴 것 고르기
+    needs: second
+    if: ${{ !cancelled() && needs.second.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: *parts
+    steps: *plan
+
+  third:
+    name: 3차
+    needs: plan3
+    if: ${{ !cancelled() && needs.plan3.result == 'success' && needs.plan3.outputs.parts != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan3.outputs.parts) }}
+    runs-on: ${{ inputs.runner }}
+    continue-on-error: true
+    timeout-minutes: 62
+    env: *part
+    steps: *mac
+
+  collect:
+    # 결과를 한 브랜치로 모은다. tools/mac.py가 이 브랜치를 기다린다.
+    name: 모으기
+    needs: [first, second, third]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - env:
+          TOKEN: ${{ github.token }}
+        run: bash App/ci/collect.sh

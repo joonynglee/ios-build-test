@@ -1,6 +1,6 @@
 #!/bin/bash
 # 시뮬레이터에 앱을 넣고 상태마다 화면을 찍고, UI 테스트가 버튼을 누르는 동안 움직임을 녹화한다.
-# 오래 걸려서 Mac 다섯 대가 나눠 한다(screens.yml의 PART). 진짜 저장소를 이어서 쓰는 테스트는 한 대에 둔다.
+# 오래 걸려서 Mac 다섯 대가 나눠 한다(mac-tests.yml의 PART). 진짜 저장소를 이어서 쓰는 테스트는 한 대에 둔다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec > >(tee out/capture.log) 2>&1
@@ -67,7 +67,7 @@ record_when_asked() {
 }
 # UI 테스트에 넘길 것
 ui_tests() {
-  limit 600 xcodebuild test-without-building -xctestrun "$(ls "$RUNNER_TEMP"/derived/Build/Products/*.xctestrun)" \
+  limit 900 xcodebuild test-without-building -xctestrun "$(ls "$RUNNER_TEMP"/derived/Build/Products/*.xctestrun)" \
     -destination "id=$UDID" -parallel-testing-enabled NO "$@" >> out/uitest.log 2>&1 || UI_FAILED=1
   grep -E "^Test Case .*(passed|failed)|error:" out/uitest.log | sort -u || true
   step "UI 테스트"
@@ -201,12 +201,13 @@ motion() {
   limit 60 xcrun simctl spawn "$UDID" defaults delete com.apple.Accessibility ReduceMotionEnabled
 }
 
-# 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
-(sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
+# 어디선가 멈춰도 결과를 볼 수 있게, 30분이 지나면 그때까지 찍은 것만 남기고 끝낸다. mac-tests.yml의 42분보다 짧아야 한다.
+# iOS 27에서는 멀쩡해도 23분쯤 걸린다.
+(sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
 GUARD=$!
 CHANGED=${CHANGED_ONLY:-false}
 WAIT=6
-# 한 번에 10분까지만 돌아서 나눠 부른다. 넘으면 남은 테스트가 말없이 빠진다.
+# 한 번에 15분까지만 돌아서 나눠 부른다. 넘으면 남은 테스트가 말없이 빠진다.
 case "${PART:-4}" in
   1)
     # 진짜 저장소를 이어서 쓰는 것. 순서를 바꾸지 않는다.
