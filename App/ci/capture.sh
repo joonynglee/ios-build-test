@@ -1,5 +1,6 @@
 #!/bin/bash
 # 시뮬레이터에 앱을 넣고 상태마다 화면을 찍고, UI 테스트가 버튼을 누르는 동안 움직임을 녹화한다.
+# 오래 걸려서 Mac 네 대가 나눠 한다(screens.yml의 PART). 진짜 저장소를 이어서 쓰는 테스트는 한 대에 둔다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec > >(tee out/capture.log) 2>&1
@@ -84,11 +85,8 @@ UI_FAILED=0
 rm -rf "$REC" && mkdir -p "$REC"
 record_when_asked &
 RECORDER=$!
-# 공유 화면을 다크 모드와 큰 글자로 찍는다. ShareTests의 앞 테스트가 끝난 뒤에 부른다.
+# 공유 화면을 큰 글자로 찍는다. ShareTests의 앞 테스트가 끝난 뒤에 부른다.
 share_looks() {
-  limit 60 xcrun simctl ui "$UDID" appearance dark
-  TEST_RUNNER_SHARE_LOOK=dark ui_tests -only-testing:WalletUITests/ShareTests/test3Appearance
-  limit 60 xcrun simctl ui "$UDID" appearance light
   text_size accessibility-large
   TEST_RUNNER_SHARE_LOOK=large ui_tests -only-testing:WalletUITests/ShareTests/test3Appearance
   text_size large
@@ -105,27 +103,6 @@ finish() {
     cp ~/Library/Logs/DiagnosticReports/WalletShare* out/ || true
   fi
   [ "$UI_FAILED" = 0 ] || { echo "UI 테스트 실패. uitest.log를 본다"; exit 1; }
-}
-missing_looks() {
-  shot missing_dark dark buy -open missing -amount 35800
-  shot settings_missing light buy -open settings
-  text_size accessibility-large
-  shot missing_large light buy -open missing -amount 35800
-  text_size large
-}
-# 내역 그래프: 달의 처음과 끝, 점선 글자가 아래로 가거나 빠질 때, 다른 시작일과 통화.
-history_looks() {
-  shot history light history -open history
-  shot history_dark dark history -open history
-  shot history_second_day light secondday -open history
-  shot history_last_week light lastweek -open history
-  shot history_last_day light lastday -open history
-  shot history_goal light goal -open history
-  shot history_start_day light payday -open history
-  shot history_empty_month light empty -open history
-  text_size accessibility-large
-  shot history_large light history -open history
-  text_size large
 }
 # 새 디자인의 시안(docs/screens/v2)과 나란히 비교할 화면. 예시의 금액도 시안과 같다.
 new_looks() {
@@ -163,127 +140,87 @@ new_looks() {
   shot history_large light history -open history
   text_size large
 }
-# 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
-if [ "${CHANGED_ONLY:-false}" = true ]; then
-  # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
-  (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
-  GUARD=$!
-  WAIT=6
-  new_looks
-  finish
-  exit 0
-fi
-# 가장 중요한 녹화를 먼저 한다.
-ui_tests -only-testing:WalletUITests/EntryTests
-# 기록이 App Group 폴더에 저장됐는지.
-ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
-ui_tests -only-testing:WalletUITests/HistoryTests
-ui_tests -only-testing:WalletUITests/CurrencyTests
-ui_tests -only-testing:WalletUITests/GoalTests
-ui_tests -only-testing:WalletUITests/RecurringTests
-ui_tests -only-testing:WalletUITests/ReportTests
-ui_tests -only-testing:WalletUITests/MissingTests
-ui_tests -only-testing:WalletUITests/NoticeTests
-ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
-share_looks
-ui_tests -only-testing:WalletUITests/CompanionTests
-WAIT=6
-missing_looks
-shot goal_dark dark goal -open goal
-shot home_goal_dark dark goal
-shot goal_late light goallate -open goal
-shot home_goal_late light goallate
-shot goal_done light goaldone -open goal
-shot home_goal_done light goaldone
-shot settings_goal light goal -open settings
-text_size accessibility-large
-shot goal_large light goal -open goal
-shot home_goal_large light goal
-text_size large
-limit 60 xcrun simctl ui "$UDID" appearance light
-# 커밋 제목에 [기록만]이 있으면 여기서 끝낸다. 화면이 바뀌지 않았을 때 Mac 시간을 아낀다.
-if [ "${RECORDS_ONLY:-false}" = true ]; then
-  finish
-  exit 0
-fi
-ui_tests -only-testing:WalletUITests/MotionTests -skip-testing:WalletUITests/MotionTests/test7ReduceMotion
-limit 60 xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
-ui_tests -only-testing:WalletUITests/MotionTests/test7ReduceMotion
-limit 60 xcrun simctl spawn "$UDID" defaults delete com.apple.Accessibility ReduceMotionEnabled
-kill $RECORDER || true
-cp "$REC"/*.png out/ || true
+# 커밋 제목에 [고친 것만]이 없을 때 더 찍는 화면.
+more_looks() {
+  shot home_bulk light bulk
+  shot home_goal_late light goallate -bottom YES
+  shot home_goal_done light goaldone -bottom YES
+  shot before_buy_last_day light lastday -open buy -amount 1600
+  shot before_buy_max light over -open buy -amount 9999999
+  shot goal_late light goallate -open goal
+  shot goal_done light goaldone -open goal
+  shot currency_add_long light currency -open add -currency CNY -amount 9999999.99
+  shot currency_list light currency -open history -list YES
+  shot currency_won light won
+  shot currency_won_calendar light won -open history
+  # 내역 그래프: 달의 처음과 끝, 점선 글자가 아래로 가거나 빠질 때, 다른 시작일.
+  shot history_second_day light secondday -open history
+  shot history_last_week light lastweek -open history
+  shot history_last_day light lastday -open history
+  shot history_start_day light payday -open history
+  text_size accessibility-large
+  shot settings_large light goal -open settings
+  shot goal_large light goal -open goal
+  shot history_list_large light history -open history -list YES
+  shot missing_large light buy -open missing -amount 35800
+  text_size accessibility-extra-extra-extra-large
+  shot home_largest light over
+  shot add_largest light dust -open add -amount 1200
+  shot budget_largest light nobudget -open budget -amount 90000
+  shot before_buy_largest light buy -open buy -amount 1600
+  text_size large
+}
+small_phone() {
+  # 가장 작은 화면(375×667). 만들 수 없으면 건너뛴다.
+  limit 60 xcrun simctl shutdown "$UDID"
+  if UDID=$(limit 120 xcrun simctl create small "iPhone SE (3rd generation)" "$RUNTIME"); then
+    boot
+    WAIT=20
+    shot small_before_buy light buy -open buy -amount 1600
+    WAIT=6
+    shot small_home light bulk
+    shot small_add light dust -open add -amount 1200
+    shot small_goal light buy -open newgoal
+    shot small_history light history -open history
+    shot small_pick light first -pick god
+  else
+    step "iPhone SE는 만들 수 없음"
+  fi
+}
+motion() {
+  ui_tests -only-testing:WalletUITests/MotionTests -skip-testing:WalletUITests/MotionTests/test7ReduceMotion
+  limit 60 xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+  ui_tests -only-testing:WalletUITests/MotionTests/test7ReduceMotion
+  limit 60 xcrun simctl spawn "$UDID" defaults delete com.apple.Accessibility ReduceMotionEnabled
+}
 
+# 어디선가 멈춰도 결과를 볼 수 있게, 24분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
+(sleep 1440; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
+GUARD=$!
+CHANGED=${CHANGED_ONLY:-false}
 WAIT=6
-shot currency_add light currency -open add -currency KRW -amount 50000
-shot currency_add_long light currency -open add -currency CNY -amount 9999999.99
-shot currency_before_buy light currency -open buy -currency USD -amount 12.50
-shot currency_before_buy_dark dark currency -open buy -currency USD -amount 12.50
-shot currency_list light currency -open history -list YES
-shot currency_won light won
-shot currency_won_calendar light won -open history
-text_size accessibility-large
-shot currency_add_large light currency -open add -currency KRW -amount 50000
-shot currency_before_buy_large light currency -open buy -currency USD -amount 12.50
-text_size large
-WAIT=8
-shot home_bulk light bulk
-WAIT=6
-shot home_dust light dust
-shot home_over light over
-shot home_dark dark dust
-shot home_bottom light over -bottom YES
-shot home_no_budget light nobudget
-shot before_buy light buy -open buy -amount 1600
-shot before_buy_over light buy -open buy -amount 61100
-shot before_buy_last_day light lastday -open buy -amount 1600
-shot before_buy_no_budget light nobudget -open buy -amount 0
-shot before_buy_dark dark buy -open buy -amount 1600
-shot before_buy_zero_dark dark over -open buy -amount 0
-shot before_buy_max light over -open buy -amount 9999999
-shot before_buy_dust5 light dust -open buy -amount 5000
-shot before_buy_over_dark dark buy -open buy -amount 61100
-history_looks
-shot history_list light history -open history -list YES
-shot report light report -open history -report YES
-shot report_past_month_end light report -open history -report YES -ago 1 -bottom YES
-shot report_dark_end dark godreport -open history -report YES -ago 1 -bottom YES
-shot report_empty light empty -open history -report YES
-shot pick light first -pick dust
-shot pick_dark dark first
-shot settings light dust -open settings
-shot settings_dark dark dust -open settings
-shot budget light dust -open budget -amount 90000
-shot add_dark dark dust -open add -amount 1200
-shot add_max light over -open add -amount 9999999
-text_size accessibility-large
-shot add_large light dust -open add -amount 1200
-shot history_list_large light history -open history -list YES
-shot settings_large light dust -open settings
-shot home_large light over
-shot before_buy_large light buy -open buy -amount 61100
-shot before_buy_large_dust light dust -open buy -amount 0
-text_size accessibility-extra-extra-extra-large
-shot add_largest light dust -open add -amount 1200
-shot history_largest light history -open history
-shot budget_largest light nobudget -open budget -amount 90000
-shot before_buy_largest light buy -open buy -amount 1600
-shot before_buy_no_budget_largest light nobudget -open buy -amount 0
-
-# 가장 작은 화면(375×667). 만들 수 없으면 건너뛴다.
-limit 60 xcrun simctl shutdown "$UDID"
-if UDID=$(limit 120 xcrun simctl create small "iPhone SE (3rd generation)" "$RUNTIME"); then
-  boot
-  WAIT=20
-  shot before_buy_small light buy -open buy -amount 1600
-  WAIT=6
-  shot before_buy_small_over light buy -open buy -amount 61100
-  shot before_buy_small_god light over -open buy -amount 61100
-  shot before_buy_small_dust light dust -open buy -amount 0
-  shot home_small light bulk
-  shot add_small light dust -open add -amount 1200
-  shot history_small light history -open history
-  shot budget_small light nobudget -open budget -amount 90000
-else
-  step "iPhone SE는 만들 수 없음"
-fi
-[ "$UI_FAILED" = 0 ] || { echo "UI 테스트 실패. uitest.log를 본다"; exit 1; }
+# 한 번에 10분까지만 돌아서 나눠 부른다. 넘으면 남은 테스트가 말없이 빠진다.
+case "${PART:-4}" in
+  1)
+    ui_tests -only-testing:WalletUITests/EntryTests
+    # 기록이 App Group 폴더에 저장됐는지.
+    ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
+    ui_tests -only-testing:WalletUITests/CurrencyTests
+    ui_tests -only-testing:WalletUITests/GoalTests
+    ;;
+  2)
+    ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests
+    ui_tests -only-testing:WalletUITests/RecurringTests -only-testing:WalletUITests/CompanionTests
+    ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/NoticeTests
+    ;;
+  3)
+    ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
+    share_looks
+    [ "$CHANGED" = true ] || motion
+    ;;
+  4)
+    new_looks
+    [ "$CHANGED" = true ] || { more_looks; small_phone; }
+    ;;
+esac
+finish

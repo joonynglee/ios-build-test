@@ -1,9 +1,10 @@
 #!/bin/bash
-# 캡처와 기록을 captures 브랜치에 덮어쓴다. 이 브랜치에는 최근 결과만 있다.
+# 이 Mac이 찍은 것과 기록을 자기 브랜치에 덮어쓴다. collect.sh가 모은다.
 set -euo pipefail
-BRANCH=${RESULTS:-captures}
+BRANCH=${RESULTS:-captures}-$PART
 cd "$(dirname "$0")/.."
 mkdir -p out && cd out
+for log in *.log; do [ ! -e "$log" ] || mv "$log" "${log%.log}$PART.log"; done
 echo "$GITHUB_SHA" > commit.txt
 git init -q -b "$BRANCH"
 git add -A

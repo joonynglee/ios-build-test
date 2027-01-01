@@ -387,6 +387,7 @@ enum Size {
     static let smallKey: CGFloat = 46
     /// 숫자판 위에 두는 카드의 높이. 숫자판 한 칸의 높이를 정할 때 쓴다.
     static let beforeBuyCards: CGFloat = 229
+    static let noBudgetCards: CGFloat = 268
     static let headlineCard: CGFloat = 122
     static let conversion: CGFloat = 26
     /// 금액 카드와 숫자판 사이에 들어가는 것의 높이. 직접 입력, 안내하는 글, 목표, 정기 결제, 빠진 결제, 긴 안내.
@@ -433,7 +434,7 @@ enum Size {
     /// 내용이 긴 시트가 차지하는 화면의 비율.
     static let tallSheet: CGFloat = 0.66
     /// 하단 메뉴 뒤에서 내용이 흐려지는 높이.
-    static let bottomFade: CGFloat = 130
+    static let bottomFade: CGFloat = 124
     /// 하루하루의 막대.
     static let dayBars: CGFloat = 86
     static let lowBar: CGFloat = 7
@@ -502,6 +503,8 @@ enum SceneMetrics {
     static let bubbleFont = "Galmuri11-Bold"
     static let bubbleFontSize: CGFloat = 24
     static let bubbleTop: CGFloat = 62
+    /// 상태 표시줄의 글자가 끝나는 곳.
+    static let statusBar: CGFloat = 50
     static let bubblePaddingX: CGFloat = 14
     static let bubblePaddingY: CGFloat = 4
     static let bubbleLineSpacing: CGFloat = 2

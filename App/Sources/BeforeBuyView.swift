@@ -63,7 +63,10 @@ struct BeforeBuyView: View {
 
     /// 카드 밑에 남은 자리를 숫자판 네 줄이 나눠 쓴다. 숫자를 누르는 동안에는 바뀌지 않는다.
     private func keyHeight(screen: CGFloat, _ cardTop: CGFloat) -> CGFloat {
-        let cards = Size.beforeBuyCards + (input.currency == model.currency ? 0 : Size.conversion)
+        let cards =
+            model.status == nil
+            ? Size.noBudgetCards
+            : Size.beforeBuyCards + (input.currency == model.currency ? 0 : Size.conversion)
         let left = screen - cardTop - cards - Spacing.keypadBottom
         return min(max(left / 4, Size.keyRange.lowerBound), Size.keyRange.upperBound)
     }

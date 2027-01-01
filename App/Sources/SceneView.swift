@@ -13,6 +13,8 @@ struct SceneView: View {
     var lift: CGFloat = 0
     /// 왼쪽 위에 닫기 버튼이 있으면 벌크의 벽 표지판을 벽으로 덮는다.
     var hidesSign = false
+    /// 말풍선 양옆에 비워 두는 자리. 보통은 위쪽 버튼만큼이다.
+    var bubbleSide = SceneMetrics.buttonSide + SceneMetrics.buttonCircle + Spacing.tight
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -30,10 +32,6 @@ struct SceneView: View {
     /// 그림을 올려서 벌크의 표지판이 말풍선 옆에 오면, 말풍선이 오른쪽으로 비켜 간다.
     private var showsSign: Bool {
         player.companion == .bulk && lift > 0 && !hidesSign && player.picture.hasBulkSign
-    }
-
-    private var bubbleSide: CGFloat {
-        SceneMetrics.buttonSide + SceneMetrics.buttonCircle + Spacing.tight
     }
 
     var body: some View {

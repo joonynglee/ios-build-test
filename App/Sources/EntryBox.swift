@@ -15,7 +15,10 @@ struct TextBox: View {
                 .foregroundStyle(Palette.secondaryText)
                 .frame(minWidth: labelWidth, alignment: .leading)
                 .accessibilityHidden(true)
-            TextField(placeholder, text: $text)
+            TextField(
+                label, text: $text,
+                prompt: Text(placeholder).foregroundStyle(Palette.disabled)
+            )
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Palette.text)
                 .submitLabel(.done)

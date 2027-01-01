@@ -296,7 +296,8 @@ private struct KeptCard: View {
                 detail: "\(monthText)의 \(player.companion.name)는 이런 모습이에요")
             SceneView(
                 player: player, isShown: isVisible,
-                bubbleTop: SceneMetrics.cardTop + SceneMetrics.cardBubbleTop
+                bubbleTop: SceneMetrics.cardTop + SceneMetrics.cardBubbleTop,
+                bubbleSide: Spacing.near
             )
             .croppedToCard()
             .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))

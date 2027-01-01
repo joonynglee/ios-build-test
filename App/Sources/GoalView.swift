@@ -16,15 +16,13 @@ struct GoalView: View {
                     thisCycle: model.cycle.nowText)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .bottomButton {
             Button {
                 isEditing = true
             } label: {
                 SecondaryLabel(title: "목표 고치기", height: Size.bigButton)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, Spacing.screen)
-            .padding(.bottom, Spacing.near)
         }
         .background { PageBackground() }
         .statusBar(isOnBrightScene: false)
@@ -201,6 +199,8 @@ extension View {
         navigationBarTitleDisplayMode(.inline)
             .toolbarVisibility(.visible, for: .navigationBar)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            // 맨 아래에는 그 화면의 버튼을 둔다.
+            .toolbarVisibility(.hidden, for: .tabBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(title)

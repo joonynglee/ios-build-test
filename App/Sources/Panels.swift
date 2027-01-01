@@ -79,18 +79,25 @@ extension View {
 
     /// 떠 있는 하단 메뉴 뒤로 내려가는 내용을 서서히 어둡게 해서 메뉴의 글자와 겹쳐 보이지 않게 한다.
     func fadesUnderTabBar() -> some View {
-        overlay(alignment: .bottom) {
-            LinearGradient(
-                stops: [
-                    .init(color: Palette.pageBottom.opacity(0), location: 0),
-                    .init(color: Palette.pageBottom.opacity(0.92), location: 0.55),
-                    .init(color: Palette.pageBottom, location: 1),
-                ], startPoint: .top, endPoint: .bottom
-            )
-            .frame(height: Size.bottomFade)
+        overlay {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                BottomFade().frame(height: Size.bottomFade)
+            }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+    }
+
+    /// 화면 아래에 늘 보이는 버튼. 그 밑으로 지나가는 내용은 흐려진다.
+    func bottomButton<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            label()
+                .padding(.horizontal, Spacing.screen)
+                .padding(.top, Spacing.sections)
+                .padding(.bottom, Spacing.near)
+                .background { BottomFade().ignoresSafeArea() }
         }
     }
 
@@ -169,5 +176,17 @@ struct SegmentBar<Choice: Hashable>: View {
         .background { PanelBackground(shape: Capsule()) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
+    }
+}
+
+/// 화면 맨 아래로 갈수록 바탕과 같아지는 색.
+private struct BottomFade: View {
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: Palette.pageBottom.opacity(0), location: 0),
+                .init(color: Palette.pageBottom.opacity(0.9), location: 0.4),
+                .init(color: Palette.pageBottom, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
     }
 }

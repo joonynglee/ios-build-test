@@ -184,9 +184,9 @@ struct HistoryView: View {
     private var contentMask: some View {
         VStack(spacing: 0) {
             if isSmall {
-                Color.clear.frame(height: smallCardHeight + Spacing.blocks + Size.segment / 2)
+                Color.clear.frame(height: smallCardHeight + Spacing.blocks + Size.segment)
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                    .frame(height: Size.segment)
+                    .frame(height: Spacing.sections)
             }
             Color.black
         }

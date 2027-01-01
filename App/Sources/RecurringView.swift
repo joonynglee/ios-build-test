@@ -44,10 +44,8 @@ struct RecurringView: View {
             .padding(.horizontal, Spacing.screen)
             .padding(.bottom, Spacing.listEnd)
         }
-        .safeAreaInset(edge: .bottom) {
+        .bottomButton {
             SaveButton(title: "정기 결제 추가", isReady: true) { editing = Editing() }
-                .padding(.horizontal, Spacing.screen)
-                .padding(.bottom, Spacing.near)
         }
         .background { PageBackground() }
         .statusBar(isOnBrightScene: false)

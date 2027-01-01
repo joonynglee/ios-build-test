@@ -15,9 +15,15 @@ concurrency:
 
 jobs:
   screens:
+    strategy:
+      # 한 대가 실패해도 나머지는 끝까지 한다. 무엇을 나눠 하는지는 App/ci/capture.sh에 있다.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: macos-26
     timeout-minutes: 42
     env:
+      PART: ${{ matrix.part }}
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       SIM_IOS: iOS-26-5
       RESULTS: captures26
@@ -37,7 +43,6 @@ jobs:
         timeout-minutes: 27
         env:
           CHANGED_ONLY: ${{ contains(github.event.head_commit.message, '[고친 것만]') }}
-          RECORDS_ONLY: ${{ contains(github.event.head_commit.message, '[기록만]') }}
         run: bash App/ci/capture.sh
       - name: 결과 올리기
         if: always()
@@ -45,3 +50,19 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: bash App/ci/publish.sh
+  collect:
+    # 네 대의 결과를 한 브랜치로 모은다. tools/mac.py가 이 브랜치를 기다린다.
+    needs: screens
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RESULTS: captures26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 모으기
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash App/ci/collect.sh

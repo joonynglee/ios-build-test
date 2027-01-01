@@ -48,11 +48,13 @@ struct Amount: View {
             .font(AppFont.font(size, weight))
             .tracking(size * style.tracking)
             .foregroundStyle(color)
-        // 얇은 빈칸(U+2005)으로 숫자와 단위를 조금 띄운다.
-        let name = Text(verbatim: (isBig ? "\u{2005}" : "") + unit)
+        let name = Text(verbatim: unit)
             .font(AppFont.font(size * (isBig ? 0.52 : 0.84), .medium))
             .foregroundStyle(color.opacity(0.82))
-        return Text("\(digits)\(name)")
+        guard isBig else { return Text("\(digits)\(name)") }
+        // 큰 금액은 숫자와 단위 사이를 글자 크기의 1/15만큼 띄운다.
+        let gap = Text(verbatim: "\u{2005}").font(AppFont.font(size * 0.28, .medium))
+        return Text("\(digits)\(gap)\(name)")
     }
 }
 

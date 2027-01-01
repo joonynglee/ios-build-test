@@ -74,7 +74,7 @@ struct HomeView: View {
         .defaultScrollAnchor(opening.isAtBottom ? .bottom : .top)
         .scrollIndicators(.hidden)
         .onScrollGeometryChange(for: Bool.self) { [layout] in
-            $0.contentOffset.y > layout.height - layout.bubbleTop
+            $0.contentOffset.y > layout.cardTop - SceneMetrics.statusBar
         } action: {
             sceneIsCovered = $1
         }
