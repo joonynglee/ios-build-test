@@ -39,14 +39,15 @@ jobs:
       matrix:
         # 무엇을 나눠 하는지는 App/ci/capture.sh에 있다.
         part: [1, 2, 3, 4, 5]
-    runs-on: ${{ matrix.part == 3 && 'xcode-27' || 'ubuntu-latest' }}
+    runs-on: ${{ 'ubuntu-latest' }}
     continue-on-error: true
-    timeout-minutes: 1
+    timeout-minutes: 10
     env: &part
       PART: ${{ matrix.part }}
     steps: &mac
       - *checkout
       - name: 가짜 시험
+        timeout-minutes: 1
         run: |
           mkdir -p App/out; echo "$PART $GITHUB_JOB" > App/out/uitest.log
           if [ "$PART" = 2 ] && [ "$GITHUB_JOB" = first ]; then exit 1; fi
