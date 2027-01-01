@@ -1,6 +1,6 @@
 #!/bin/bash
 # 시뮬레이터에 앱을 넣고 상태마다 화면을 찍고, UI 테스트가 버튼을 누르는 동안 움직임을 녹화한다.
-# 오래 걸려서 Mac 네 대가 나눠 한다(screens.yml의 PART). 진짜 저장소를 이어서 쓰는 테스트는 한 대에 둔다.
+# 오래 걸려서 Mac 다섯 대가 나눠 한다(screens.yml의 PART). 진짜 저장소를 이어서 쓰는 테스트는 한 대에 둔다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec > >(tee out/capture.log) 2>&1
@@ -24,7 +24,8 @@ boot() {
   limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 || true
 }
 # 이름, 밝기, 예시, 앱에 더 넘길 것. 한 화면이 안 되면 까닭을 남기고 다음으로 넘어간다.
-shot() {
+shot() { take "$@" || { step "$1 다시"; sleep 15; take "$@"; } || UI_FAILED=1; }
+take() {
   local ok=1
   limit 60 xcrun simctl ui "$UDID" appearance "$2" || ok=0
   [ $ok = 0 ] || limit 90 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -sample "$3" "${@:4}" > /dev/null || ok=0
@@ -34,11 +35,10 @@ shot() {
   fi
   if [ $ok = 1 ]; then step "$1"; return 0; fi
   step "$1 실패"
-  UI_FAILED=1
   top -l 1 -n 8 -o cpu -stats pid,command,cpu,mem > "out/stuck_$1_top.txt" || true
   for pid in $(pgrep -x WalletApp); do limit 30 sample "$pid" 2 -file "out/stuck_$1_$pid.txt" > /dev/null 2>&1 || true; done
   pkill -9 -x WalletApp || true
-  sleep 10
+  return 1
 }
 text_size() { limit 60 xcrun simctl ui "$UDID" content_size "$1"; }
 
@@ -194,19 +194,28 @@ motion() {
   limit 60 xcrun simctl spawn "$UDID" defaults delete com.apple.Accessibility ReduceMotionEnabled
 }
 
-# 어디선가 멈춰도 결과를 볼 수 있게, 24분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
-(sleep 1440; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
+# 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
+(sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
 GUARD=$!
 CHANGED=${CHANGED_ONLY:-false}
 WAIT=6
 # 한 번에 10분까지만 돌아서 나눠 부른다. 넘으면 남은 테스트가 말없이 빠진다.
 case "${PART:-4}" in
   1)
-    ui_tests -only-testing:WalletUITests/EntryTests
+    # 진짜 저장소를 이어서 쓰는 것. 순서를 바꾸지 않는다.
+    T=-only-testing:WalletUITests
+    ui_tests $T/EntryTests/test1FirstUse $T/EntryTests/test1RealEditAndDelete $T/EntryTests/test1RealOldRecord
     # 기록이 App Group 폴더에 저장됐는지.
     ls -l "$(limit 60 xcrun simctl get_app_container "$UDID" "$BUNDLE" group.app.wallet)" || UI_FAILED=1
-    ui_tests -only-testing:WalletUITests/CurrencyTests
-    ui_tests -only-testing:WalletUITests/GoalTests
+    ui_tests $T/CurrencyTests/test1Real $T/CurrencyTests/test2RealRate $T/GoalTests/test1Real
+    ;;
+  5)
+    # 예시로 켜는 것.
+    T=-only-testing:WalletUITests
+    ui_tests $T/EntryTests/test2PastDate $T/EntryTests/test3Duplicate $T/EntryTests/test4ChangeBudget \
+      $T/EntryTests/test5BudgetFromBeforeBuy
+    ui_tests $T/CurrencyTests/test3NoInternet $T/CurrencyTests/test4Screens
+    ui_tests $T/GoalTests/test2Make $T/GoalTests/test3Limits $T/GoalTests/test4Screens $T/GoalTests/test5LargeText
     ;;
   2)
     ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests

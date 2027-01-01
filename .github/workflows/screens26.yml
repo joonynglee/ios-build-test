@@ -19,7 +19,7 @@ jobs:
       # 한 대가 실패해도 나머지는 끝까지 한다. 무엇을 나눠 하는지는 App/ci/capture.sh에 있다.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5]
     runs-on: macos-26
     timeout-minutes: 42
     env:
@@ -51,7 +51,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: bash App/ci/publish.sh
   collect:
-    # 네 대의 결과를 한 브랜치로 모은다. tools/mac.py가 이 브랜치를 기다린다.
+    # 다섯 대의 결과를 한 브랜치로 모은다. tools/mac.py가 이 브랜치를 기다린다.
     needs: screens
     if: always()
     runs-on: ubuntu-latest

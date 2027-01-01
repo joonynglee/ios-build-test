@@ -21,7 +21,8 @@ final class NoticeTests: WalletTestCase {
 
         // 닫았을 때. 금액을 알 수 없는 답장이면 다시 묻는다.
         closed.tap()
-        allowNotices(app)
+        // 앞의 테스트에서 이미 허용했으면 묻지 않고 바로 뜬다. 묻는 창을 찾는 동안 배너가 사라지지 않게 먼저 본다.
+        if !banner("방금 결제했어요?").waitForExistence(timeout: 4) { allowNotices(app) }
         reply("우표", to: "방금 결제했어요?", photo: "notice_closed")
         reply("968 우표", to: "금액을 알 수 없어요")
         check(app, row: "우표", has: ["968엔"])

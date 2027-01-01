@@ -185,11 +185,7 @@ final class ShareTests: WalletTestCase {
         let app = start(["-shareMinutesAgo", "60"])
         share("다시 온 가게", in: app)
         let name = ProcessInfo.processInfo.environment["SHARE_LOOK"] ?? "look"
-        let recorded = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS %@", "기록했어요")
-        ).firstMatch
-        XCTAssertTrue(recorded.waitForExistence(timeout: 30))
-        pause(1)
+        check(app, shares: "기록했어요")
         photograph("share_recorded_\(name)")
         app.swipeUp()
         app.buttons["되돌리기"].tap()
