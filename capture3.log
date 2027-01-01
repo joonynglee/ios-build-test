@@ -1,0 +1,20 @@
+[15:50:40] iPhone 16
+[15:50:40] 켜는 중
+[15:56:26] 켜짐
+[15:57:54] 앱 설치
+Test Case '-[WalletUITests.ShareTests test1Share]' passed (174.686 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (78.286 seconds).
+[16:03:12] UI 테스트
+Test Case '-[WalletUITests.ShareTests test1Share]' passed (174.686 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (78.286 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' passed (65.012 seconds).
+[16:04:44] UI 테스트
+Test Case '-[WalletUITests.CurrencyTests test3NoInternet]' passed (75.988 seconds).
+Test Case '-[WalletUITests.CurrencyTests test4Screens]' passed (90.159 seconds).
+Test Case '-[WalletUITests.ShareTests test1Share]' passed (174.686 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (78.286 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' passed (65.012 seconds).
+[16:07:57] UI 테스트
+cp: /private/tmp/wallet-recording/*.txt: No such file or directory
+App/ci/capture.sh: line 96: 14340 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 96: 14341 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1

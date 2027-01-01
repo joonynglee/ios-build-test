@@ -1,0 +1,54 @@
+[16:12:48] iPhone 16
+[16:12:48] 켜는 중
+[16:17:53] 켜짐
+[16:18:26] 앱 설치
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/9_history.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/13_report.mp4
+Test Case '-[WalletUITests.HistoryTests test1Browse]' passed (113.869 seconds).
+Test Case '-[WalletUITests.HistoryTests test2AddOnDay]' passed (34.800 seconds).
+Test Case '-[WalletUITests.HistoryTests test3MoveDate]' passed (35.120 seconds).
+Test Case '-[WalletUITests.HistoryTests test4FillPurpose]' passed (51.904 seconds).
+Test Case '-[WalletUITests.ReportTests test1Report]' passed (61.134 seconds).
+Test Case '-[WalletUITests.ReportTests test2Empty]' passed (24.781 seconds).
+[16:26:02] UI 테스트
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/14_companion.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/12_recurring.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/13_start_day.mp4
+Test Case '-[WalletUITests.CompanionTests test1Change]' passed (68.071 seconds).
+Test Case '-[WalletUITests.HistoryTests test1Browse]' passed (113.869 seconds).
+Test Case '-[WalletUITests.HistoryTests test2AddOnDay]' passed (34.800 seconds).
+Test Case '-[WalletUITests.HistoryTests test3MoveDate]' passed (35.120 seconds).
+Test Case '-[WalletUITests.HistoryTests test4FillPurpose]' passed (51.904 seconds).
+Test Case '-[WalletUITests.RecurringTests test1Add]' passed (80.161 seconds).
+Test Case '-[WalletUITests.RecurringTests test2OutsideBudget]' passed (42.368 seconds).
+Test Case '-[WalletUITests.RecurringTests test3StartDay]' passed (54.572 seconds).
+Test Case '-[WalletUITests.ReportTests test1Report]' passed (61.134 seconds).
+Test Case '-[WalletUITests.ReportTests test2Empty]' passed (24.781 seconds).
+[16:30:38] UI 테스트
+Test Case '-[WalletUITests.CompanionTests test1Change]' passed (68.071 seconds).
+Test Case '-[WalletUITests.HistoryTests test1Browse]' passed (113.869 seconds).
+Test Case '-[WalletUITests.HistoryTests test2AddOnDay]' passed (34.800 seconds).
+Test Case '-[WalletUITests.HistoryTests test3MoveDate]' passed (35.120 seconds).
+Test Case '-[WalletUITests.HistoryTests test4FillPurpose]' passed (51.904 seconds).
+Test Case '-[WalletUITests.MissingTests test1Compare]' passed (106.428 seconds).
+Test Case '-[WalletUITests.MissingTests test2LastMonth]' passed (28.330 seconds).
+Test Case '-[WalletUITests.NoticeTests test1Reply]' passed (74.301 seconds).
+Test Case '-[WalletUITests.RecurringTests test1Add]' passed (80.161 seconds).
+Test Case '-[WalletUITests.RecurringTests test2OutsideBudget]' passed (42.368 seconds).
+Test Case '-[WalletUITests.RecurringTests test3StartDay]' passed (54.572 seconds).
+Test Case '-[WalletUITests.ReportTests test1Report]' passed (61.134 seconds).
+Test Case '-[WalletUITests.ReportTests test2Empty]' passed (24.781 seconds).
+[16:34:38] UI 테스트
+cp: /private/tmp/wallet-recording/*.txt: No such file or directory
+App/ci/capture.sh: line 96: 13011 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 96: 13012 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1

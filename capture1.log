@@ -1,0 +1,47 @@
+[16:12:42] iPhone 16
+[16:12:42] 켜는 중
+[16:16:03] 켜짐
+[16:16:33] 앱 설치
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/0_first_use.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/8_edit_delete.mp4
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:105: error: -[WalletUITests.EntryTests test1RealEditAndDelete] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:76: error: -[WalletUITests.EntryTests test1FirstUse] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:88: error: -[WalletUITests.EntryTests test1FirstUse] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+Test Case '-[WalletUITests.EntryTests test1FirstUse]' failed (169.834 seconds).
+Test Case '-[WalletUITests.EntryTests test1RealEditAndDelete]' failed (83.883 seconds).
+Test Case '-[WalletUITests.EntryTests test1RealOldRecord]' passed (41.733 seconds).
+[16:22:32] UI 테스트
+total 1008
+-rw-r--r--  1 runner  staff       4 Jan  1 16:17 companion.txt
+drwxr-xr-x  4 runner  staff     128 Jan  1 16:16 Library
+-rw-r--r--  1 runner  staff      36 Jan  1 16:21 shown.json
+-rw-------  1 runner  staff       0 Jan  1 16:17 wallet.lock
+-rw-r--r--  1 runner  staff   77824 Jan  1 16:17 wallet.store
+-rw-r--r--  1 runner  staff   32768 Jan  1 16:21 wallet.store-shm
+-rw-r--r--  1 runner  staff  379072 Jan  1 16:21 wallet.store-wal
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/9_currency_add.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/10_currency_base.mp4
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:105: error: -[WalletUITests.EntryTests test1RealEditAndDelete] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:76: error: -[WalletUITests.EntryTests test1FirstUse] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/EntryTests.swift:88: error: -[WalletUITests.EntryTests test1FirstUse] : XCTAssertTrue failed - "1,400엔"이 보이지 않는다
+Test Case '-[WalletUITests.CurrencyTests test1Real]' passed (227.497 seconds).
+Test Case '-[WalletUITests.CurrencyTests test2RealRate]' passed (22.467 seconds).
+Test Case '-[WalletUITests.EntryTests test1FirstUse]' failed (169.834 seconds).
+Test Case '-[WalletUITests.EntryTests test1RealEditAndDelete]' failed (83.883 seconds).
+Test Case '-[WalletUITests.EntryTests test1RealOldRecord]' passed (41.733 seconds).
+Test Case '-[WalletUITests.GoalTests test1Real]' passed (130.734 seconds).
+[16:29:16] UI 테스트
+cp: /private/tmp/wallet-recording/*.txt: No such file or directory
+App/ci/capture.sh: line 96:  9254 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 96:  9256 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1
+getpwuid_r did not find a match for uid 501
+cp: /Users/runner/Library/Logs/DiagnosticReports/WalletShare*: No such file or directory
+UI 테스트 실패. uitest.log를 본다
