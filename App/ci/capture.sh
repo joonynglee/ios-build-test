@@ -212,10 +212,9 @@ case "${PART:-4}" in
   5)
     # 예시로 켜는 것.
     T=-only-testing:WalletUITests
+    ui_tests $T/GoalTests/test2Make $T/GoalTests/test3Limits $T/GoalTests/test4Screens $T/GoalTests/test5LargeText
     ui_tests $T/EntryTests/test2PastDate $T/EntryTests/test3Duplicate $T/EntryTests/test4ChangeBudget \
       $T/EntryTests/test5BudgetFromBeforeBuy
-    ui_tests $T/CurrencyTests/test3NoInternet $T/CurrencyTests/test4Screens
-    ui_tests $T/GoalTests/test2Make $T/GoalTests/test3Limits $T/GoalTests/test4Screens $T/GoalTests/test5LargeText
     ;;
   2)
     ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests
@@ -225,6 +224,7 @@ case "${PART:-4}" in
   3)
     ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
     share_looks
+    ui_tests -only-testing:WalletUITests/CurrencyTests/test3NoInternet -only-testing:WalletUITests/CurrencyTests/test4Screens
     [ "$CHANGED" = true ] || motion
     ;;
   4)

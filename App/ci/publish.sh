@@ -5,9 +5,9 @@ BRANCH=${RESULTS:-captures}-$PART
 cd "$(dirname "$0")/.."
 mkdir -p out && cd out
 for log in *.log; do [ ! -e "$log" ] || mv "$log" "${log%.log}$PART.log"; done
-# 녹화가 중간에 끊기면 아주 큰 파일이 남는다. GitHub은 100MB가 넘으면 전부 거절한다.
+# 아주 큰 녹화가 있으면 올리는 데 시간이 다 가거나(5분), GitHub이 전부 거절한다(100MB).
 find . -name "*.sb-*" -delete
-find . -size +90M -delete
+find . -size +40M -delete
 echo "$GITHUB_SHA" > commit.txt
 git init -q -b "$BRANCH"
 git add -A

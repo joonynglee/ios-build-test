@@ -38,7 +38,7 @@ jobs:
         run: bash App/ci/capture.sh
       - name: 결과 올리기
         if: always()
-        timeout-minutes: 2
+        timeout-minutes: 5
         env:
           TOKEN: ${{ github.token }}
         run: bash App/ci/publish.sh

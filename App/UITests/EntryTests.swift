@@ -239,7 +239,9 @@ final class EntryTests: WalletTestCase {
         app.tabBars.buttons["설정"].tap()
         check(app, shows: "90,000엔")
         // 아직 안 되는 기능은 보이지 않아야 한다. 스위치는 빠진 결제 확인 알림 하나다.
-        XCTAssertEqual(app.switches.count, 1)
+        // 아이폰은 스위치 하나를 줄과 단추 두 개로 센다. 단추에는 이름이 없다.
+        let names = app.switches.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }
+        XCTAssertTrue(names.allSatisfy { $0.hasPrefix("빠진 결제 확인 알림") }, "\(names)")
         app.buttons.matching(NSPredicate(format: "label CONTAINS '한 달 생활비'")).firstMatch.tap()
         keypadIsReady(app)
         pause(1)
