@@ -33,7 +33,8 @@ struct Amount: View {
         HStack(spacing: Spacing.near) {
             words
                 .amountFits()
-                .frame(minHeight: line)
+                // 금액이 길어서 글자가 줄어도 높이는 그대로 둔다. 안 그러면 누르는 도중에 카드가 움찔한다.
+                .frame(minHeight: max(line, size * AppFont.lineRatio))
                 // Manrope는 위아래 빈자리가 넓어서, 큰 금액은 정한 줄 높이보다 커진 만큼 줄인다.
                 .padding(.vertical, min(0, (line - size * AppFont.lineRatio) / 2))
             if isOver {
