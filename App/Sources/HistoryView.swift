@@ -236,10 +236,10 @@ struct HistoryView: View {
             .map { (day: $0, payments: model.payments(on: $0)) }
             .filter { !$0.payments.isEmpty }
         let dayUnknown = model.dayUnknownPayments(in: cycle)
-        if days.isEmpty && dayUnknown.isEmpty {
+        if days.isEmpty, dayUnknown.isEmpty {
             EmptyMonth(
-                title: isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요", detail: nil,
-                add: isNow ? addPayment : nil)
+                title: isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요",
+                detail: nil, add: isNow ? { addPayment() } : nil)
         }
         LazyVStack(spacing: Spacing.cards) {
             if !dayUnknown.isEmpty {

@@ -27,7 +27,7 @@ struct ReportView: View {
                     ? "예산에 넣은 기록이 아직 없어요"
                     : isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요",
                 detail: isNow && !hasPayments ? "돈을 쓰면 어디에 썼는지 정리해 드려요" : nil,
-                add: isNow && !hasPayments ? addPayment : nil)
+                add: isNow && !hasPayments ? { addPayment() } : nil)
         } else {
             VStack(alignment: .leading, spacing: Spacing.blocks) {
                 if let comparison = analysis.comparison { compare(comparison) }
