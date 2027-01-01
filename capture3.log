@@ -1,0 +1,82 @@
+[14:29:27] iPhone 16
+[14:29:27] 켜는 중
+[14:30:37] 켜짐
+[14:32:35] 앱 설치
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/Support.swift:109: error: -[WalletUITests.ShareTests test1Share] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("카페")")
+Test Case '-[WalletUITests.ShareTests test1Share]' failed (99.054 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (103.709 seconds).
+[14:41:50] UI 테스트
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/ShareTests.swift:66: error: -[WalletUITests.ShareTests test3Appearance] : failed - 공유 화면에 "기록했어요"이 없다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/Support.swift:109: error: -[WalletUITests.ShareTests test1Share] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("카페")")
+Test Case '-[WalletUITests.ShareTests test1Share]' failed (99.054 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (103.709 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' failed (78.909 seconds).
+[14:44:37] UI 테스트
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/ShareTests.swift:66: error: -[WalletUITests.ShareTests test3Appearance] : failed - 공유 화면에 "기록했어요"이 없다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/Support.swift:109: error: -[WalletUITests.ShareTests test1Share] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("카페")")
+Test Case '-[WalletUITests.CurrencyTests test3NoInternet]' passed (86.604 seconds).
+Test Case '-[WalletUITests.CurrencyTests test4Screens]' passed (98.460 seconds).
+Test Case '-[WalletUITests.ShareTests test1Share]' failed (99.054 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (103.709 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' failed (78.909 seconds).
+[14:48:07] UI 테스트
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/1_dust.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/2_bulk.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/3_bulk_stage5.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/4_god_stage5.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/5_close.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/6_large_text.mp4
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/8_launch.mp4
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/ShareTests.swift:66: error: -[WalletUITests.ShareTests test3Appearance] : failed - 공유 화면에 "기록했어요"이 없다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/Support.swift:109: error: -[WalletUITests.ShareTests test1Share] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("카페")")
+Test Case '-[WalletUITests.CurrencyTests test3NoInternet]' passed (86.604 seconds).
+Test Case '-[WalletUITests.CurrencyTests test4Screens]' passed (98.460 seconds).
+Test Case '-[WalletUITests.MotionTests test1Dust]' passed (50.524 seconds).
+Test Case '-[WalletUITests.MotionTests test2Bulk]' passed (41.732 seconds).
+Test Case '-[WalletUITests.MotionTests test3BulkToStage5]' passed (72.923 seconds).
+Test Case '-[WalletUITests.MotionTests test4GodToStage5]' passed (72.553 seconds).
+Test Case '-[WalletUITests.MotionTests test5Close]' passed (36.370 seconds).
+Test Case '-[WalletUITests.MotionTests test6LargeText]' passed (45.591 seconds).
+Test Case '-[WalletUITests.MotionTests test8Launch]' passed (25.296 seconds).
+Test Case '-[WalletUITests.ShareTests test1Share]' failed (99.054 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (103.709 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' failed (78.909 seconds).
+[14:54:12] UI 테스트
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/ios-build-test/ios-build-test/App/out/7_reduce_motion.mp4
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/ShareTests.swift:66: error: -[WalletUITests.ShareTests test3Appearance] : failed - 공유 화면에 "기록했어요"이 없다
+/Users/runner/work/ios-build-test/ios-build-test/App/UITests/Support.swift:109: error: -[WalletUITests.ShareTests test1Share] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("카페")")
+Test Case '-[WalletUITests.CurrencyTests test3NoInternet]' passed (86.604 seconds).
+Test Case '-[WalletUITests.CurrencyTests test4Screens]' passed (98.460 seconds).
+Test Case '-[WalletUITests.MotionTests test1Dust]' passed (50.524 seconds).
+Test Case '-[WalletUITests.MotionTests test2Bulk]' passed (41.732 seconds).
+Test Case '-[WalletUITests.MotionTests test3BulkToStage5]' passed (72.923 seconds).
+Test Case '-[WalletUITests.MotionTests test4GodToStage5]' passed (72.553 seconds).
+Test Case '-[WalletUITests.MotionTests test5Close]' passed (36.370 seconds).
+Test Case '-[WalletUITests.MotionTests test6LargeText]' passed (45.591 seconds).
+Test Case '-[WalletUITests.MotionTests test7ReduceMotion]' passed (43.700 seconds).
+Test Case '-[WalletUITests.MotionTests test8Launch]' passed (25.296 seconds).
+Test Case '-[WalletUITests.ShareTests test1Share]' failed (99.054 seconds).
+Test Case '-[WalletUITests.ShareTests test2Questions]' passed (103.709 seconds).
+Test Case '-[WalletUITests.ShareTests test3Appearance]' failed (78.909 seconds).
+[14:55:25] UI 테스트
+App/ci/capture.sh: line 95:  4741 Terminated: 15          record_when_asked
+App/ci/capture.sh: line 95:  4742 Terminated: 15          ( sleep 1800; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$ ) > /dev/null 2>&1
+getpwuid_r did not find a match for uid 501
+cp: /Users/runner/Library/Logs/DiagnosticReports/WalletShare*: No such file or directory
+UI 테스트 실패. uitest.log를 본다
