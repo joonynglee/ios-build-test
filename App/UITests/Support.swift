@@ -100,10 +100,15 @@ class WalletTestCase: XCTestCase {
         let opensAll = label == "용도" && more.exists && more.isHittable
         if opensAll { more.tap() }
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
-        pause(1)
-        field.typeText(purpose)
-        pause(1)
+        // 가상 Mac이 느리면 누른 것이 먹히지 않아 글자가 하나도 안 들어간다. 그때만 한 번 더 한다.
+        for again in [false, true] {
+            if again { print("글자가 안 들어가서 칸을 다시 눌렀다: \(purpose)") }
+            field.tap()
+            pause(1)
+            field.typeText(purpose)
+            pause(1)
+            if (field.value as? String)?.contains(purpose) == true { break }
+        }
         field.typeText("\n")
         pause(1)
         XCTAssertEqual(field.value as? String, purpose)
