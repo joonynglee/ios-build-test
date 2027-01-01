@@ -39,7 +39,7 @@ jobs:
       matrix:
         # 무엇을 나눠 하는지는 App/ci/capture.sh에 있다.
         part: [1, 2, 3, 4, 5]
-    runs-on: ${{ matrix.part == 3 && 'macos-27' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.part == 3 && 'xcode-27' || 'ubuntu-latest' }}
     continue-on-error: true
     timeout-minutes: 1
     env: &part
