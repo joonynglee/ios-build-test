@@ -3,7 +3,7 @@ import WalletCore
 
 /// 금액을 넣는 숫자판. 시스템 키보드를 쓰지 않는 이유는 docs/design.md 6장.
 struct Keypad: View {
-    var keyHeight = Size.key
+    let keyHeight: CGFloat
     /// 달러와 위안은 "00" 자리에 "."이 온다.
     let currency: Currency
     let press: (AmountInput.Key) -> Void
@@ -61,8 +61,8 @@ private struct KeyStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(
-                configuration.isPressed ? Palette.softSurface : .clear,
-                in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
+                configuration.isPressed ? Palette.pressedKey : .clear,
+                in: RoundedRectangle(cornerRadius: Radius.key, style: .continuous))
             .contentShape(Rectangle())
     }
 }

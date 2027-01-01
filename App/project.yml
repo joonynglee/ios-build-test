@@ -37,8 +37,10 @@ targets:
         CFBundleDisplayName: 지갑
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
-        UIAppFonts: [Galmuri11-Bold.ttf]
+        UILaunchScreen: {UIColorName: LaunchBackground}
+        # 첫 버전은 어두운 화면만 있다. 공유 시트와 글자판도 어둡게 나온다.
+        UIUserInterfaceStyle: Dark
+        UIAppFonts: [Galmuri11-Bold.ttf, Manrope-Medium.ttf, Manrope-SemiBold.ttf, Manrope-Bold.ttf, SUIT-Medium.ttf, SUIT-SemiBold.ttf, SUIT-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     # 공유 화면, 위젯, 단축어가 같은 저장소를 쓴다. 이름은 WalletStore.appGroup과 같아야 한다.
     entitlements:
@@ -55,14 +57,19 @@ targets:
       - path: Sources
         includes:
           - AddPaymentView.swift
+          - Amount.swift
           - AmountHeadline.swift
           - AmountScreen.swift
+          - Cards.swift
           - Companion.swift
           - DesignTokens.swift
           - EntryBox.swift
           - Formatting.swift
           - Keypad.swift
+          - Panels.swift
+          - PurposeIcon.swift
           - PurposePicker.swift
+          - PurposeTiles.swift
           - RateService.swift
           - SecondaryLabel.swift
           - SpeechBubble.swift
@@ -84,7 +91,8 @@ targets:
         CFBundleDisplayName: 지갑
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UIAppFonts: [Galmuri11-Bold.ttf]
+        UIUserInterfaceStyle: Dark
+        UIAppFonts: [Galmuri11-Bold.ttf, Manrope-Medium.ttf, Manrope-SemiBold.ttf, Manrope-Bold.ttf, SUIT-Medium.ttf, SUIT-SemiBold.ttf, SUIT-Bold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: ShareViewController

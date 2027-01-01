@@ -93,10 +93,10 @@ struct RootView: View {
                     }
                 }
             }
-            Tab("내역", systemImage: "list.bullet.rectangle.portrait.fill", value: .history) {
+            Tab("내역", systemImage: "calendar", value: .history) {
                 HistoryView(model: model, player: player, opening: opening)
             }
-            Tab("설정", systemImage: "slider.horizontal.3", value: .settings) {
+            Tab("설정", systemImage: "gearshape.fill", value: .settings) {
                 NavigationStack {
                     SettingsView(model: model, opening: opening) {
                         picksCompanion = true
@@ -107,6 +107,7 @@ struct RootView: View {
             }
         }
         .tint(Palette.text)
+        .toolbarColorScheme(.dark, for: .tabBar)
         .onChange(of: Notices.shared.wasReminderTapped, initial: true) {
             guard Notices.shared.wasReminderTapped else { return }
             Notices.shared.wasReminderTapped = false

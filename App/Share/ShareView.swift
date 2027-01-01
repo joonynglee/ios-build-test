@@ -39,11 +39,12 @@ struct ShareView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(maxHeight: height)
-            .background(Palette.background)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.shareCard, style: .circular))
+            .background { PageBackground() }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.shareCard, style: .continuous))
             .padding(Spacing.shareCard)
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        .preferredColorScheme(.dark)
         .task { await model.start() }
         .fullScreenCover(item: $cover) { cover in
             if let wallet = model.wallet {

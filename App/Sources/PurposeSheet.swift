@@ -68,7 +68,7 @@ struct PurposeSheet: View {
                 purpose: $purpose, suggestions: model.ledger.purposeSuggestions(for: entry.id),
                 isTyping: $isTyping
             )
-            .padding(.top, Spacing.aboveButtons)
+            .padding(.top, Spacing.sections)
             VStack(spacing: 0) {
                 if model.ledger.canSetActualAmount(for: current) {
                     line(bookedText, button: "금액 고치기") { isFixing = true }
@@ -84,7 +84,7 @@ struct PurposeSheet: View {
             }
             .padding(.top, Spacing.box)
             SaveButton(
-                title: "용도 저장", companion: model.companion,
+                title: "용도 저장",
                 isReady: !purpose.isBlank,
                 action: save
             )

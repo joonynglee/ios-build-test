@@ -65,6 +65,7 @@ struct WalletApp: App {
                 ContentUnavailableView(
                     "기록을 열 수 없어요", systemImage: "exclamationmark.triangle",
                     description: Text("앱을 완전히 껐다가 다시 켜 주세요. 저장된 기록은 지우지 않았어요."))
+                .preferredColorScheme(.dark)
             }
         }
     }

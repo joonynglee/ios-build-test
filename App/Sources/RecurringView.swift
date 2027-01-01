@@ -15,50 +15,81 @@ struct RecurringView: View {
 
     private var payments: [RecurringPayment] { model.plan.recurring }
 
-    /// 한 달에 모두 얼마인지. 환율을 몰라 더할 수 없는 것이 있으면 `nil`.
-    private var total: Int? {
+    /// 모두 더하면 얼마인지. 환율을 몰라 더할 수 없는 것이 있으면 `nil`.
+    private func total(_ payments: [RecurringPayment]) -> Int? {
         let amounts = payments.map { model.inLedgerCurrency($0.money) }
         return amounts.contains(nil) ? nil : amounts.compactMap(\.self).reduce(0, +)
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("정기 결제")
-                    .typeStyle(.title)
-                    .foregroundStyle(Palette.text)
-                    .accessibilityAddTraits(.isHeader)
-                Text.sentence(
-                    payments.isEmpty
-                        ? "구독료처럼 매달 같은 날 나가는 돈을 등록하면, 그날 기록에 알아서 넣어요."
-                        : total.map { "한 달에 모두 \($0.text(model.currency))" } ?? "그날 기록에 알아서 넣어요"
-                )
-                .typeStyle(.note)
-                .foregroundStyle(Palette.secondaryText)
-                .padding(.top, Spacing.tight)
-                VStack(spacing: 0) {
-                    ForEach(payments) { payment in
-                        RecurringRow(payment: payment, today: model.today) {
-                            editing = Editing(payment: payment)
+            VStack(alignment: .leading, spacing: Spacing.sections) {
+                if payments.isEmpty {
+                    EmptyMonth(
+                        title: "아직 정기 결제가 없어요",
+                        detail: "구독료처럼 매달 같은 날 나가는 돈을 등록하면,\n그날 기록에 알아서 넣어요.", add: nil)
+                } else {
+                    cards
+                    PanelRows {
+                        ForEach(payments) { payment in
+                            if payment.id != payments.first?.id { PanelLine() }
+                            RecurringRow(payment: payment, today: model.today) {
+                                editing = Editing(payment: payment)
+                            }
                         }
                     }
                 }
-                .padding(.top, Spacing.box)
-                Button {
-                    editing = Editing()
-                } label: {
-                    SecondaryLabel(title: "정기 결제 추가")
-                }
-                .buttonStyle(.plain)
-                .padding(.top, Spacing.box)
             }
+            .padding(.top, Spacing.near)
             .padding(.horizontal, Spacing.screen)
             .padding(.bottom, Spacing.listEnd)
         }
-        .background(Palette.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.visible, for: .navigationBar)
+        .safeAreaInset(edge: .bottom) {
+            SaveButton(title: "정기 결제 추가", isReady: true) { editing = Editing() }
+                .padding(.horizontal, Spacing.screen)
+                .padding(.bottom, Spacing.near)
+        }
+        .background { PageBackground() }
+        .statusBar(isOnBrightScene: false)
+        .pageTitle("정기 결제")
         .fullScreenCover(item: $editing) { RecurringEditView(model: model, editing: $0.payment) }
+    }
+
+    private var cards: some View {
+        CardStack {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Spacing.near) {
+                    Text("한 달 정기 결제")
+                        .typeStyle(.label)
+                        .foregroundStyle(Palette.cardText)
+                    Spacer(minLength: 0)
+                    Text("\(payments.count)개")
+                        .typeStyle(.cardDetail)
+                        .foregroundStyle(Palette.text)
+                        .padding(.horizontal, Spacing.chip)
+                        .padding(.vertical, Spacing.tight)
+                        .background(Palette.cardPill, in: Capsule())
+                }
+                if let all = total(payments) {
+                    Amount(all.text(model.currency), style: .hero)
+                } else {
+                    Text("환율 기다리는 중")
+                        .typeStyle(.sheetTitle)
+                        .foregroundStyle(Palette.text)
+                }
+            }
+            .waveCard()
+            .accessibilityElement(children: .combine)
+        } back: {
+            BackCardRow(title: "그중 생활비에서 나가는 돈") {
+                Amount(
+                    total(payments.filter(\.isInBudget))?.text(model.currency) ?? "환율 기다리는 중",
+                    style: .rowAmount)
+            }
+            .frame(minHeight: Size.backRow)
+            .backCard()
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -67,29 +98,35 @@ private struct RecurringRow: View {
     let today: Day
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var detail: String {
+        "매달 \(monthlyDayText(payment.day)), \(payment.isInBudget ? "생활비에서" : "생활비와 따로")"
+    }
+
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.near) {
-                VStack(alignment: .leading, spacing: Spacing.lines) {
+            HStack(spacing: Spacing.rows) {
+                if !typeSize.isAccessibilitySize {
+                    IconView(icon: PurposeIcon(payment.name), size: Size.rowIcon)
+                }
+                VStack(alignment: .leading, spacing: 0) {
                     Text(payment.name)
                         .typeStyle(.rowTitle)
                         .foregroundStyle(Palette.text)
-                    Text(
-                        "매달 \(monthlyDayText(payment.day)), \(payment.isInBudget ? "생활비에서" : "생활비와 따로")"
-                    )
-                    .typeStyle(.caption)
-                    .foregroundStyle(Palette.caption)
+                    Text(detail)
+                        .typeStyle(.caption)
+                        .foregroundStyle(Palette.secondaryText)
                 }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Text(payment.money.text)
-                    .typeStyle(.rowAmount)
-                    .amountFits()
-                    .foregroundStyle(Palette.text)
+                Amount(payment.money.text, style: .rowAmount)
             }
-            .padding(.vertical, Spacing.rowPadding)
+            .padding(.vertical, Spacing.rows)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(payment.name), \(detail), \(payment.money.text)")
         .accessibilityHint("다음은 \(payment.nextDay.text(today: today))")
     }
 }
@@ -148,7 +185,7 @@ struct RecurringEditView: View {
     var body: some View {
         AmountScreen(
             title: old == nil ? "정기 결제 추가" : "정기 결제 고치기", label: "매달 나가는 돈",
-            saveTitle: "정기 결제 저장", companion: model.companion, input: $input,
+            saveTitle: "정기 결제 저장", icon: PurposeIcon(name), input: $input,
             save: {
                 isTyping = false
                 if isNewInBudget { asksBudget = true } else { save(raisesBudget: false) }
@@ -161,18 +198,22 @@ struct RecurringEditView: View {
                 },
             conversion: model.conversion(
                 of: input, on: model.today, verb: "적어요", withoutRate: "저장해 두면 받은 뒤에 넣어요"),
-            pickCurrency: { input.change(to: $0) }, canSave: draft != nil
+            canSave: draft != nil, detailsHeight: Size.recurringDetails
         ) {
             VStack(alignment: .leading, spacing: Spacing.near) {
                 TextBox(
                     label: "이름", placeholder: "영상 구독, 음악, 헬스장", text: $name, isTyping: $isTyping)
-                DayBox(day: $day)
-                ChoiceBox(
+                HStack(spacing: Spacing.near) {
+                    DayBox(day: $day)
+                    CurrencyMenu(currency: input.currency) { input.change(to: $0) }
+                }
+                SegmentBar(
                     name: "생활비에서 나가는지", picked: $isInBudget, choices: [false, true],
                     title: { $0 ? "생활비에서" : "생활비와 따로" })
                 Text(note)
                     .typeStyle(.caption)
-                    .foregroundStyle(Palette.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .padding(.horizontal, Spacing.textSide)
             }
         }
         .task(id: model.rateRequest(for: input, on: model.today)) {
@@ -228,35 +269,21 @@ private struct DayBox: View {
     @Binding var day: Int
 
     var body: some View {
-        HStack(spacing: Spacing.near) {
-            Text("날짜")
-                .typeStyle(.body)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
-            Spacer(minLength: 0)
-            Menu {
-                Picker("날짜", selection: $day) {
-                    ForEach(1...RecurringPayment.lastDay, id: \.self) {
-                        Text(monthlyDayText($0)).tag($0)
-                    }
+        Menu {
+            Picker("날짜", selection: $day) {
+                ForEach(1...RecurringPayment.lastDay, id: \.self) {
+                    Text(monthlyDayText($0)).tag($0)
                 }
-            } label: {
-                Text("매달 \(monthlyDayText(day))")
-                    .typeStyle(.body)
-                    .amountFits()
-                    .foregroundStyle(Palette.text)
-                    .padding(.horizontal, Spacing.blocks)
-                    .padding(.vertical, Spacing.pillPadding)
-                    .background(Palette.pill, in: Capsule())
-                    .frame(minHeight: Size.touch)
-                    .contentShape(Rectangle())
             }
-            .menuOrder(.fixed)
-            .buttonStyle(.plain)
-            .accessibilityLabel("날짜, 매달 \(monthlyDayText(day))")
+        } label: {
+            HStack(spacing: 0) {
+                MenuLabel(title: "매달 \(monthlyDayText(day))")
+                Spacer(minLength: 0)
+            }
+            .chip()
         }
-        .padding(.leading, Spacing.box)
-        .padding(.trailing, Spacing.pillSide)
-        .entryBox()
+        .menuOrder(.fixed)
+        .buttonStyle(.plain)
+        .accessibilityLabel("날짜, 매달 \(monthlyDayText(day))")
     }
 }

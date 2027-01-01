@@ -28,7 +28,7 @@ struct ShareDraftView: View {
     var body: some View {
         AmountScreen(
             title: "결제 고치기", label: "\(dayText)\(dayText == "오늘" ? "" : "에") 쓴 돈",
-            saveTitle: "지출 저장", companion: wallet.companion, input: $input,
+            saveTitle: "지출 저장", input: $input,
             save: {
                 do {
                     try save(input.amount, date)
@@ -36,12 +36,11 @@ struct ShareDraftView: View {
                 } catch {
                     saveFailed = true
                 }
-            }
+            }, detailsHeight: Size.notes
         ) {
             DateBox(
                 date: Binding(get: { date }, set: { date = min($0, wallet.now) }),
-                dayText: dayText, latest: wallet.now, timeZone: wallet.timeZone,
-                companion: wallet.companion, willOpen: {})
+                dayText: dayText, latest: wallet.now, timeZone: wallet.timeZone)
         }
         .saveFailedAlert(isPresented: $saveFailed)
     }

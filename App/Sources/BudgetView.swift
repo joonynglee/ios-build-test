@@ -78,16 +78,17 @@ struct BudgetView: View {
 
     var body: some View {
         AmountScreen(
-            title: "한 달 생활비", label: label, saveTitle: asksFirstMonthNext ? "다음" : "생활비 저장",
-            companion: model.companion, input: $input, save: save
+            title: "생활비 정하기", label: label, saveTitle: asksFirstMonthNext ? "다음" : "생활비 저장",
+            icon: .coins, input: $input, save: save, detailsHeight: Size.notes
         ) {
             VStack(alignment: .leading, spacing: Spacing.near) {
                 ForEach(notes, id: \.self) {
                     Text.sentence($0)
                         .typeStyle(.note)
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(Palette.value)
                 }
             }
+            .padding(.horizontal, Spacing.textSide)
         }
         .saveFailedAlert(isPresented: $saveFailed)
     }
@@ -113,25 +114,15 @@ struct BudgetView: View {
 
 /// 생활비를 아직 정하지 않았을 때의 안내.
 struct SetBudgetPrompt: View {
-    let companion: Companion
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.blocks) {
+        VStack(alignment: .leading, spacing: Spacing.box) {
             Text("한 달 생활비를 먼저 정해 주세요")
-                .typeStyle(.rowTitle)
+                .typeStyle(.section)
                 .foregroundStyle(Palette.text)
-            Button(action: action) {
-                Text("생활비 정하기")
-                    .typeStyle(.button)
-                    .foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, Spacing.smallButton)
-                    .frame(minHeight: Size.touch)
-                    .background(
-                        companion.accent,
-                        in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
-            }
-            .buttonStyle(.plain)
+            Button(action: action) { PrimaryLabel(title: "생활비 정하기") }
+                .buttonStyle(.plain)
         }
     }
 }

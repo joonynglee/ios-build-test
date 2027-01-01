@@ -69,7 +69,7 @@ final class EntryTests: WalletTestCase {
             pause(1)
             Keypad(app).type("1600")
             type("커피", in: app)
-            app.buttons["현금"].tap()
+            pickMethod("현금", in: app)
             pause(1.5)
             app.buttons["지출 저장"].tap()
             // 3,000엔 중 1,400엔이 남아 1단계에서 3단계가 된다.
@@ -184,8 +184,7 @@ final class EntryTests: WalletTestCase {
         XCTAssertFalse(app.buttons["지출 저장"].isEnabled, "0엔인데 저장할 수 있다")
         Keypad(app).type("1200")
         type("마트", in: app)
-        app.buttons["현금"].tap()
-        XCTAssertTrue(app.buttons["현금"].isSelected)
+        pickMethod("현금", in: app)
         check(app, shows: "오늘 쓴 돈")
         pause(1)
         photograph("add")
@@ -239,8 +238,8 @@ final class EntryTests: WalletTestCase {
         let app = launch("dust")
         app.tabBars.buttons["설정"].tap()
         check(app, shows: "90,000엔")
-        // 아직 안 되는 기능은 보이지 않아야 한다.
-        XCTAssertEqual(app.switches.count, 0)
+        // 아직 안 되는 기능은 보이지 않아야 한다. 스위치는 빠진 결제 확인 알림 하나다.
+        XCTAssertEqual(app.switches.count, 1)
         app.buttons.matching(NSPredicate(format: "label CONTAINS '한 달 생활비'")).firstMatch.tap()
         keypadIsReady(app)
         pause(1)

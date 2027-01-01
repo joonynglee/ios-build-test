@@ -7,67 +7,88 @@ struct AmountScreen<Details: View>: View {
     /// 금액 위의 말.
     let label: String
     let saveTitle: String
-    let companion: Companion
+    /// 카드 오른쪽의 그림.
+    var icon: PurposeIcon?
     @Binding var input: AmountInput
     let save: () -> Void
     /// 있으면 오른쪽 위에 "삭제"를 둔다.
     var delete: (() -> Void)?
     /// 다른 통화로 넣었을 때 금액 아래에 둘 말.
     var conversion: Conversion?
-    /// 있으면 금액 오른쪽에 통화 버튼을 둔다.
-    var pickCurrency: ((Currency) -> Void)?
     /// 금액 말고 다른 것도 다 정했는지.
     var canSave = true
     /// 0도 저장할 수 있는지.
     var allowsZero = false
+    /// 카드와 숫자판 사이에 들어갈 것의 높이. 남는 자리는 숫자판이 쓴다.
+    let detailsHeight: CGFloat
     @ViewBuilder let details: Details
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { proxy in
             let safeArea = proxy.safeAreaInsets
-            let isTight =
-                typeSize.isAccessibilitySize
-                || proxy.size.height + safeArea.top + safeArea.bottom < SceneMetrics.keypadScreen
+            let screen = proxy.size.height + safeArea.top + safeArea.bottom
+            let top = Spacing.aboveTitleBar(safeAreaTop: safeArea.top)
+            let isTight = typeSize.isAccessibilitySize || screen < SceneMetrics.keypadScreen
 
             VStack(alignment: .leading, spacing: 0) {
-                titleBar
-                AmountHeadline(
-                    label: label, input: input, style: .hero, longStyle: .longHero,
-                    spacing: Spacing.tight, conversion: conversion, pickCurrency: pickCurrency
-                )
-                .padding(.top, Spacing.underTitleBar)
-                .padding(.horizontal, Spacing.screen)
+                TitleBar(title: title, delete: delete)
+                AmountHeadline(label: label, input: input, conversion: conversion, icon: icon)
+                    .waveCard()
+                    .padding(.top, Spacing.near)
+                    .padding(.horizontal, Spacing.screen)
                 // 금액, 숫자판, 저장 버튼은 늘 보이고, 글자가 커서 넘치는 가운데만 위아래로 민다.
                 ScrollView {
                     details
-                        .padding(.top, Spacing.aboveButtons)
+                        .padding(.top, Spacing.blocks)
                         .padding(.horizontal, Spacing.screen)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicatorsFlash(onAppear: true)
                 Keypad(
-                    keyHeight: isTight ? Size.smallKey : Size.key, currency: input.currency,
-                    press: { input.press($0) })
-                saveButton
-                    .padding(.top, Spacing.blocks)
-                    .padding(.horizontal, Spacing.screen)
+                    keyHeight: isTight ? Size.smallKey : keyHeight(screen: screen, top: top),
+                    currency: input.currency, press: { input.press($0) })
+                SaveButton(
+                    title: saveTitle, isReady: (input.amount > 0 || allowsZero) && canSave,
+                    action: save
+                )
+                .padding(.top, Spacing.near)
+                .padding(.horizontal, Spacing.screen)
             }
-            .padding(.top, Spacing.aboveTitleBar(safeAreaTop: safeArea.top))
+            .padding(.top, top)
             .padding(.bottom, Spacing.keypadBottom)
             .ignoresSafeArea()
         }
         // 용도를 적는 시스템 키보드는 숫자판을 밀어 올리지 않고 덮는다.
         .ignoresSafeArea(.keyboard)
-        .background(Palette.background)
+        .background { PageBackground() }
+        .statusBar(isOnBrightScene: false)
     }
 
-    private var titleBar: some View {
+    /// 화면에서 정해진 것을 뺀 자리를 네 줄이 나눠 쓴다. 숫자를 누르는 동안에는 바뀌지 않는다.
+    private func keyHeight(screen: CGFloat, top: CGFloat) -> CGFloat {
+        let card = Size.headlineCard + (conversion == nil ? 0 : Size.conversion)
+        let fixed =
+            top + Size.touch + Spacing.near + card + Spacing.blocks + detailsHeight
+            + Spacing.near * 2 + Size.bigButton + Spacing.keypadBottom
+        return min(
+            max((screen - fixed) / 4, Size.keyRange.lowerBound), Size.keyRange.upperBound)
+    }
+}
+
+/// 가운데 제목과 왼쪽의 닫기. 화면을 통째로 덮는 곳에서 쓴다.
+struct TitleBar: View {
+    let title: String
+    /// 있으면 오른쪽에 "삭제"를 둔다.
+    var delete: (() -> Void)?
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
         Text(title)
-            .typeStyle(.rowAmount)
+            .typeStyle(.bar)
             .amountFits()
             .foregroundStyle(Palette.text)
             .accessibilityAddTraits(.isHeader)
@@ -79,7 +100,7 @@ struct AmountScreen<Details: View>: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: Size.closeIcon, weight: .semibold))
-                        .foregroundStyle(Palette.text)
+                        .foregroundStyle(Palette.backCardText)
                         .frame(width: Size.touch, height: Size.touch)
                         .contentShape(Rectangle())
                 }
@@ -90,7 +111,7 @@ struct AmountScreen<Details: View>: View {
                 if let delete {
                     Button(action: delete) {
                         Text("삭제")
-                            .typeStyle(.button)
+                            .typeStyle(.rowTitle)
                             .amountFits()
                             .foregroundStyle(Palette.delete)
                             .padding(.horizontal, Spacing.near)
@@ -100,36 +121,7 @@ struct AmountScreen<Details: View>: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, Spacing.keypadSide)
-    }
-
-    private var saveButton: some View {
-        SaveButton(
-            title: saveTitle, companion: companion, isReady: (input.amount > 0 || allowsZero) && canSave,
-            action: save)
-    }
-}
-
-/// 화면 맨 아래의 저장 버튼.
-struct SaveButton: View {
-    let title: String
-    let companion: Companion
-    let isReady: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .typeStyle(.rowAmount)
-                .amountFits()
-                .foregroundStyle(isReady ? Palette.onAccent : Palette.caption)
-                .frame(maxWidth: .infinity, minHeight: Size.saveButton)
-                .background(
-                    isReady ? companion.accent : Palette.softSurface,
-                    in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
-        }
-        .buttonStyle(.plain)
-        .disabled(!isReady)
+            .padding(.horizontal, Spacing.near)
     }
 }
 

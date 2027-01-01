@@ -23,6 +23,7 @@ private struct FittedSheet: ViewModifier {
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([isTall ? .fraction(Size.tallSheet) : .medium])
         .presentationCornerRadius(Radius.sheet)
-        .presentationBackground(Palette.background)
+        .presentationBackground { PageBackground() }
+        .preferredColorScheme(.dark)
     }
 }

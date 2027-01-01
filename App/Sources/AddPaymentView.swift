@@ -17,7 +17,7 @@ struct AddPaymentView: View {
     @State private var original: Ledger.Entry?
     @State private var saveFailed = false
     @State private var asksDelete = false
-    @FocusState private var isTyping: Bool
+    @State private var showsPurposes = false
     @Environment(\.dismiss) private var dismiss
 
     /// 새로 적는다. `day`를 넘기면 그날로 시작한다.
@@ -66,37 +66,38 @@ struct AddPaymentView: View {
             of: input, on: day, verb: "기록해요", withoutRate: "저장해 두면 받은 뒤에 예산에 넣어요")
     }
 
+    /// 시각. 끼니를 정할 때 쓴다.
+    private var hour: Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = model.timeZone
+        return calendar.component(.hour, from: date)
+    }
+
     var body: some View {
         AmountScreen(
-            title: entry == nil ? "직접 입력" : "기록 고치기", label: day == model.today ? "오늘 쓴 돈" : "\(dayText)에 쓴 돈",
-            saveTitle: entry == nil ? "지출 저장" : "기록 저장", companion: model.companion,
+            title: entry == nil ? "직접 입력" : "기록 고치기",
+            label: day == model.today ? "오늘 쓴 돈" : "\(dayText)에 쓴 돈",
+            saveTitle: entry == nil ? "지출 저장" : "기록 저장", icon: PurposeIcon(purpose),
             input: $input, save: { save(isSeparate: false) },
-            delete: entry == nil
-                ? nil
-                : {
-                    isTyping = false
-                    asksDelete = true
-                },
-            conversion: conversion, pickCurrency: pick
+            delete: entry == nil ? nil : { asksDelete = true }, conversion: conversion,
+            detailsHeight: Size.addDetails
         ) {
-            VStack(alignment: .leading, spacing: Spacing.near) {
-                DateBox(
-                    date: Binding(get: { date }, set: { pickedDate = min($0, model.now) }),
-                    dayText: dayText, latest: model.now, timeZone: model.timeZone,
-                    companion: model.companion, willOpen: { isTyping = false })
+            VStack(alignment: .leading, spacing: Spacing.blocks) {
+                PurposeTiles(
+                    purpose: $purpose,
+                    choices: model.quickPurposes(hour: hour, picked: purpose)
+                ) {
+                    showsPurposes = true
+                }
+                chips
                 if isBeforeStart {
                     Text("생활비를 정하기 전에 쓴 돈이라 예산에서는 빼지 않아요")
                         .typeStyle(.caption)
-                        .foregroundStyle(Palette.caption)
+                        .foregroundStyle(Palette.secondaryText)
                 }
-                TextBox(
-                    label: "용도", placeholder: "카페, 점심, 마트", text: $purpose, isTyping: $isTyping)
-                ChoiceBox(
-                    name: "결제 방법", picked: $method,
-                    choices: WalletCore.Transaction.Method.choices(for: input.currency),
-                    title: \.title)
             }
         }
+        .fullScreenCover(isPresented: $showsPurposes) { PurposeGrid(purpose: $purpose) }
         .task(id: model.rateRequest(for: input, on: day)) {
             if let request = model.rateRequest(for: input, on: day) {
                 await model.receiveRate(request)
@@ -129,6 +130,32 @@ struct AddPaymentView: View {
             }
         }
         .saveFailedAlert(isPresented: $saveFailed)
+    }
+
+    /// 날짜와 시각, 결제 방법, 통화. 글자가 커서 한 줄에 안 들어가면 위아래로 놓는다.
+    private var chips: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.near) {
+                dateChip
+                methodAndCurrency
+            }
+            VStack(alignment: .leading, spacing: Spacing.near) {
+                dateChip
+                HStack(spacing: Spacing.near) { methodAndCurrency }
+            }
+        }
+    }
+
+    private var dateChip: some View {
+        DateBox(
+            date: Binding(get: { date }, set: { pickedDate = min($0, model.now) }),
+            dayText: dayText, latest: model.now, timeZone: model.timeZone)
+    }
+
+    @ViewBuilder private var methodAndCurrency: some View {
+        MethodMenu(
+            picked: $method, choices: WalletCore.Transaction.Method.choices(for: input.currency))
+        CurrencyMenu(currency: input.currency, pick: pick)
     }
 
     private func pick(_ currency: Currency) {
@@ -175,8 +202,30 @@ struct AddPaymentView: View {
     }
 }
 
+// MARK: 결제 방법
+
+private struct MethodMenu: View {
+    @Binding var picked: WalletCore.Transaction.Method
+    let choices: [WalletCore.Transaction.Method]
+
+    var body: some View {
+        Menu {
+            Picker("결제 방법", selection: $picked) {
+                ForEach(choices, id: \.self) { Text($0.title).tag($0) }
+            }
+        } label: {
+            MenuLabel(title: picked.title).chip()
+        }
+        .menuOrder(.fixed)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel("결제 방법, 지금은 \(picked.title)")
+    }
+}
+
 // MARK: 날짜와 시각
 
+/// 날짜와 시각이 든 알약. 각각 누르면 고른다.
 struct DateBox: View {
     private enum Part { case day, time }
 
@@ -185,8 +234,6 @@ struct DateBox: View {
     /// 이보다 나중은 고를 수 없다.
     let latest: Date
     let timeZone: TimeZone
-    let companion: Companion
-    let willOpen: () -> Void
 
     @State private var opened: Part?
 
@@ -210,51 +257,26 @@ struct DateBox: View {
     }
 
     var body: some View {
-        // 한 줄에 다 들어가지 않으면 알약을 아랫줄로 내린다.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.near) {
-                label
-                Spacer(minLength: 0)
-                pills
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                label
-                pills
-            }
-            .padding(.vertical, Spacing.near)
+        HStack(spacing: 0) {
+            part(.day, text: dayText, name: "날짜")
+            part(.time, text: timeText, name: "시각")
+            Spacer(minLength: 0)
         }
-        .padding(.leading, Spacing.box)
-        .padding(.trailing, Spacing.pillSide)
-        .entryBox()
+        .padding(.horizontal, Spacing.near)
+        .frame(maxWidth: .infinity)
+        .chip()
     }
 
-    private var label: some View {
-        Text("날짜")
-            .typeStyle(.body)
-            .foregroundStyle(Palette.secondaryText)
-            .accessibilityHidden(true)
-    }
-
-    private var pills: some View {
-        HStack(spacing: Spacing.near) {
-            pill(.day, text: dayText, name: "날짜")
-            pill(.time, text: timeText, name: "시각")
-        }
-    }
-
-    private func pill(_ part: Part, text: String, name: String) -> some View {
+    private func part(_ part: Part, text: String, name: String) -> some View {
         Button {
-            willOpen()
             opened = part
         } label: {
             Text(text)
-                .typeStyle(.body)
-                .amountFits()
-                .foregroundStyle(opened == part ? companion.accentText : Palette.text)
-                .padding(.horizontal, Spacing.blocks)
-                .padding(.vertical, Spacing.pillPadding)
-                .background(Palette.pill, in: Capsule())
-                .frame(minHeight: Size.touch)
+                .typeStyle(.rowTitle)
+                .lineLimit(1)
+                .foregroundStyle(opened == part ? Palette.link : Palette.text)
+                .padding(.horizontal, Spacing.near)
+                .frame(minWidth: Size.touch, minHeight: Size.chip)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -266,7 +288,7 @@ struct DateBox: View {
         ) {
             picker(part)
                 .labelsHidden()
-                .tint(companion.accent)
+                .tint(Palette.accent)
                 .environment(\.calendar, calendar)
                 .environment(\.locale, locale)
                 .environment(\.timeZone, timeZone)

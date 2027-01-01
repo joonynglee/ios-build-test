@@ -8,17 +8,17 @@ struct PurposePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.blocks) {
-            TextField("카페, 점심, 마트", text: $purpose)
+            TextField(
+                "용도", text: $purpose,
+                prompt: Text("카페, 점심, 마트").foregroundStyle(Palette.secondaryText)
+            )
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Palette.text)
                 .submitLabel(.done)
                 .focused(isTyping)
                 .accessibilityLabel("용도")
-                .padding(.horizontal, Spacing.box)
-                .frame(minHeight: Size.entryBox)
-                .background(
-                    Palette.softSurface,
-                    in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
+                .padding(.horizontal, Spacing.panelSide)
+                .entryBox()
             if !suggestions.isEmpty {
                 FlowLayout(spacing: Spacing.near) { ForEach(suggestions, id: \.self, content: chip) }
             }
@@ -30,13 +30,18 @@ struct PurposePicker: View {
         return Button {
             purpose = suggestion
         } label: {
-            Text(suggestion)
-                .typeStyle(.body)
-                .lineLimit(1)
-                .foregroundStyle(isOn ? Palette.background : Palette.text)
-                .padding(.horizontal, Spacing.box)
-                .frame(minHeight: Size.touch)
-                .background(isOn ? Palette.text : Palette.softSurface, in: Capsule())
+            HStack(spacing: Spacing.near) {
+                IconView(icon: PurposeIcon(suggestion), size: Size.chipIcon)
+                Text(suggestion)
+                    .typeStyle(.label)
+                    .lineLimit(1)
+                    .foregroundStyle(Palette.text)
+            }
+            .padding(.leading, Spacing.blocks)
+            .padding(.trailing, Spacing.box)
+            .frame(minHeight: Size.touch)
+            .background { PanelBackground(shape: Capsule(), isPicked: isOn) }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

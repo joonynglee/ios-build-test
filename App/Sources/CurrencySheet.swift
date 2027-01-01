@@ -36,8 +36,11 @@ struct CurrencySheet: View {
                 .typeStyle(.note)
                 .foregroundStyle(Palette.secondaryText)
                 .padding(.top, Spacing.tight)
-            VStack(spacing: 0) {
-                ForEach(Currency.allCases, id: \.self) { row($0) }
+            PanelRows {
+                ForEach(Currency.allCases, id: \.self) {
+                    if $0 != Currency.allCases.first { PanelLine() }
+                    row($0)
+                }
             }
             .padding(.top, Spacing.blocks)
             .disabled(isChanging)
@@ -50,7 +53,7 @@ struct CurrencySheet: View {
             .foregroundStyle(Palette.secondaryText)
             .padding(.top, Spacing.near)
             SaveButton(
-                title: buttonTitle, companion: model.companion, isReady: !isSame && !isChanging,
+                title: buttonTitle, isReady: !isSame && !isChanging,
                 action: change
             )
             .padding(.top, Spacing.box)
@@ -71,11 +74,11 @@ struct CurrencySheet: View {
         } label: {
             HStack(spacing: Spacing.near) {
                 Text(choice.name)
-                    .typeStyle(choice == picked ? .rowAmount : .rowTitle)
+                    .typeStyle(choice == picked ? .rowTitle : .label)
                     .foregroundStyle(Palette.text)
                 Text(choice.country)
                     .typeStyle(.caption)
-                    .foregroundStyle(Palette.caption)
+                    .foregroundStyle(Palette.secondaryText)
                 Spacer(minLength: 0)
                 if choice == picked {
                     Image(systemName: "checkmark")
@@ -84,7 +87,7 @@ struct CurrencySheet: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(minHeight: Size.entryBox)
+            .frame(minHeight: Size.settingRow)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

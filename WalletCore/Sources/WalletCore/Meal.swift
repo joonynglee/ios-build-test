@@ -7,7 +7,7 @@ enum Meal: String, CaseIterable {
 
     private static let stored = "식사"
 
-    private init(hour: Int) {
+    fileprivate init(hour: Int) {
         switch hour {
         case 4..<10: self = .breakfast
         case 10..<16: self = .lunch
@@ -26,10 +26,11 @@ enum Meal: String, CaseIterable {
     /// 저장할 용도. 결제에 끼니로 답했으면 "식사", 아니면 답 그대로.
     static func purpose(for answer: String, in transaction: Transaction) -> String {
         guard hasMealTime(transaction) else { return answer }
-        let isMeal =
-            answer == stored
-            || allCases.contains { answer == $0.rawValue || answer == $0.label }
-        return isMeal ? stored : answer
+        return isMeal(answer) ? stored : answer
+    }
+
+    fileprivate static func isMeal(_ answer: String) -> Bool {
+        answer == stored || allCases.contains { answer == $0.rawValue || answer == $0.label }
     }
 
     /// 화면에 보여줄 말. 결제의 "식사"만 시각에 맞춰 바꾼다.
@@ -37,4 +38,13 @@ enum Meal: String, CaseIterable {
         guard hasMealTime(transaction), purpose == stored else { return purpose }
         return Meal(hour: transaction.hour).label
     }
+}
+
+/// 화면에서 끼니를 고를 때 쓰는 말.
+public enum MealName {
+    /// 그 시각의 끼니. "점심"
+    public static func at(hour: Int) -> String { Meal(hour: hour).rawValue }
+
+    /// "식사", "점심", "점심 식사"처럼 끼니를 적은 말인지.
+    public static func matches(_ purpose: String) -> Bool { Meal.isMeal(purpose) }
 }

@@ -51,29 +51,35 @@ struct CompanionPickView: View {
     var body: some View {
         GeometryReader { proxy in
             let safeArea = proxy.safeAreaInsets
-            let bubbleTop = SceneMetrics.bubbleTop(safeAreaTop: safeArea.top)
+            let bubbleTop = SceneMetrics.bubbleTop(
+                SceneMetrics.bubbleTop, safeAreaTop: safeArea.top)
             let isTight =
                 typeSize.isAccessibilitySize
                 || proxy.size.height + safeArea.top + safeArea.bottom < SceneMetrics.keypadScreen
-            let lift = isTight ? SceneMetrics.maxLift(bubbleTop: bubbleTop) : 0
+            let shift = SceneMetrics.sheetShift
+            let lift = isTight ? SceneMetrics.maxLift(bubbleTop: bubbleTop, shift: shift) : 0
 
             ZStack(alignment: .top) {
                 if let player = players[picked] {
-                    SceneView(player: player, bubbleTop: bubbleTop, lift: lift)
-                        .overlay(alignment: .topLeading) {
-                            if !isFirst {
-                                SceneButton("닫기", systemImage: "xmark", top: bubbleTop) {
-                                    dismiss()
-                                }
+                    SceneView(
+                        player: player, height: SceneMetrics.height - shift - lift,
+                        bubbleTop: bubbleTop, lift: shift + lift, hidesSign: true
+                    )
+                    .overlay(alignment: .topLeading) {
+                        if !isFirst {
+                            SceneButton("닫기", systemImage: "xmark", top: bubbleTop) {
+                                dismiss()
                             }
                         }
+                    }
                 }
                 sheet
                     .padding(.top, SceneMetrics.sheetStart - lift)
             }
             .ignoresSafeArea()
         }
-        .background(Palette.background)
+        .background { PageBackground(isUnderScene: true) }
+        .statusBar(isOnBrightScene: true)
         .saveFailedAlert(isPresented: $saveFailed)
     }
 
@@ -89,17 +95,18 @@ struct CompanionPickView: View {
                     HStack(alignment: .top, spacing: Spacing.blocks) {
                         ForEach(Companion.allCases, id: \.self) { face($0) }
                     }
-                    .padding(.top, Spacing.aboveButtons)
+                    .padding(.top, Spacing.sections)
                     VStack(alignment: .leading, spacing: Spacing.tight) {
                         Text(picked.introduction)
                             .typeStyle(.section)
                             .foregroundStyle(Palette.text)
                         Text(picked.explanation)
-                            .typeStyle(.about)
+                            .typeStyle(.note)
                             .lineSpacing(Spacing.tight)
                             .foregroundStyle(Palette.secondaryText)
                     }
-                    .padding(.top, Spacing.aboveSave)
+                    .panel()
+                    .padding(.top, Spacing.sections)
                     .accessibilityElement(children: .combine)
                 }
                 .padding(.horizontal, Spacing.screen)
@@ -107,7 +114,7 @@ struct CompanionPickView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicatorsFlash(onAppear: true)
-            SaveButton(title: buttonTitle, companion: picked, isReady: !isSame, action: save)
+            SaveButton(title: buttonTitle, isReady: !isSame, action: save)
                 .padding(.horizontal, Spacing.screen)
         }
         .padding(.top, Spacing.sheetInside)
@@ -121,23 +128,23 @@ struct CompanionPickView: View {
             if players[companion] == nil { players[companion] = Self.greeting(companion) }
             picked = companion
         } label: {
-            VStack(spacing: Spacing.rowPadding) {
+            VStack(spacing: Spacing.underFace) {
                 Image(decorative: companion.faceName)
                     .interpolation(.none)
                     .resizable()
                     .frame(width: Size.faceWidth, height: Size.faceHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.face, style: .circular))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.face, style: .continuous))
                     .overlay {
                         if isOn {
                             RoundedRectangle(
-                                cornerRadius: Radius.face + Size.faceRing * 2, style: .circular
+                                cornerRadius: Radius.face + Size.faceRing * 2, style: .continuous
                             )
-                            .strokeBorder(companion.accentText, lineWidth: Size.faceRing)
+                            .strokeBorder(.white, lineWidth: Size.faceRing)
                             .padding(-Size.faceRing * 2)
                         }
                     }
                 Text(companion.name)
-                    .typeStyle(isOn ? .button : .body)
+                    .typeStyle(isOn ? .rowTitle : .label)
                     .amountFits()
                     .foregroundStyle(isOn ? Palette.text : Palette.secondaryText)
             }

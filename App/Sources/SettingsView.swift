@@ -50,55 +50,83 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Spacing.blocks) {
                 Text("설정")
                     .typeStyle(.title)
                     .foregroundStyle(Palette.text)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, Spacing.aboveButtons)
-                SettingRow(
-                    title: "한 달 생활비",
-                    value: model.plan.monthlyAmount(on: model.today)?.text(currency)
-                        ?? "아직 안 정했어요"
-                ) {
-                    editBudget(.monthly)
+                    .padding(.horizontal, Spacing.textSide)
+                CardStack {
+                    Button {
+                        editBudget(.monthly)
+                    } label: {
+                        BudgetCard(
+                            amount: model.plan.monthlyAmount(on: model.today)?.text(currency))
+                    }
+                    .buttonStyle(.plain)
+                } back: {
+                    Button {
+                        picksStartDay = true
+                    } label: {
+                        BackCardRow(title: "생활비 시작일") {
+                            Text("매달 \(monthlyDayText(model.plan.startDay))")
+                                .typeStyle(.rowAmount)
+                                .amountFits()
+                        }
+                        .frame(minHeight: Size.backRow)
+                        .backCard()
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                if let first = model.plan.firstMonth(on: model.today) {
+                PanelRows {
+                    if let first = model.plan.firstMonth(on: model.today) {
+                        SettingRow(
+                            title: "\(model.cycle.endText)까지 쓸 돈",
+                            value: first.amount.text(currency)
+                        ) {
+                            editBudget(.firstMonth)
+                        }
+                        PanelLine()
+                    }
                     SettingRow(
-                        title: "\(model.cycle.endText)까지 쓸 돈",
-                        value: first.amount.text(currency)
+                        title: "정기 결제",
+                        value: model.plan.recurring.isEmpty
+                            ? "없음" : "\(model.plan.recurring.count)개"
                     ) {
-                        editBudget(.firstMonth)
+                        showsRecurring = true
                     }
-                }
-                SettingRow(title: "생활비 시작일", value: "매달 \(monthlyDayText(model.plan.startDay))") {
-                    picksStartDay = true
-                }
-                SettingRow(
-                    title: "정기 결제",
-                    value: model.plan.recurring.isEmpty ? "없음" : "\(model.plan.recurring.count)개"
-                ) {
-                    showsRecurring = true
-                }
-                SettingRow(title: "빠진 결제 찾기", value: "PayPay") {
-                    model.refreshNow()
-                    findsMissing = true
-                }
-                reminderRow
-                SettingRow(title: "가계부 통화", value: currency.name) { picksCurrency = true }
-                // 생활비를 정하기 전에는 목표를 계산할 수 없다.
-                if model.status != nil {
-                    SettingRow(title: "목표", value: model.plan.goal?.name ?? "없음") {
-                        if model.plan.goal == nil { createsGoal = true } else { showsGoal = true }
+                    PanelLine()
+                    // 생활비를 정하기 전에는 목표를 계산할 수 없다.
+                    if model.status != nil {
+                        SettingRow(title: "목표", value: model.plan.goal?.name ?? "없음") {
+                            if model.plan.goal == nil {
+                                createsGoal = true
+                            } else {
+                                showsGoal = true
+                            }
+                        }
+                        PanelLine()
                     }
+                    SettingRow(title: "캐릭터", value: model.companion.name, action: pickCompanion)
+                    PanelLine()
+                    SettingRow(title: "가계부 통화", value: currency.name) { picksCurrency = true }
                 }
-                SettingRow(title: "캐릭터", value: model.companion.name, action: pickCompanion)
+                PanelRows {
+                    SettingRow(title: "빠진 결제 찾기", value: "PayPay") {
+                        model.refreshNow()
+                        findsMissing = true
+                    }
+                    PanelLine()
+                    reminderRow
+                }
             }
-            .padding(.top, Spacing.aboveTitle)
+            .padding(.top, Spacing.near)
             .padding(.horizontal, Spacing.screen)
             .padding(.bottom, Spacing.listEnd)
         }
-        .background(Palette.background)
+        .background { PageBackground() }
+        .statusBar(isOnBrightScene: false)
         .goalScreens(model: model, isCreating: $createsGoal, isShown: $showsGoal)
         .navigationDestination(isPresented: $showsRecurring) { RecurringView(model: model) }
         .fullScreenCover(isPresented: $findsMissing) {
@@ -151,20 +179,63 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: Spacing.lines) {
                 Text("빠진 결제 확인 알림")
-                    .typeStyle(.rowTitle)
+                    .typeStyle(.label)
                     .foregroundStyle(Palette.text)
                 Text("매주 일요일 저녁 8시")
                     .typeStyle(.caption)
-                    .foregroundStyle(Palette.caption)
+                    .foregroundStyle(Palette.secondaryText)
             }
         }
-        .tint(model.companion.accent)
+        .tint(Palette.accent)
         .padding(.vertical, Spacing.near)
         .frame(minHeight: Size.settingRow)
     }
 
     private func turnOnReminder() {
         Task { isReminderBlocked = await !reminder.turnOn() }
+    }
+}
+
+/// 한 달 생활비가 든 물결 카드.
+private struct BudgetCard: View {
+    /// 아직 정하지 않았으면 `nil`.
+    let amount: String?
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: Spacing.blocks) {
+            VStack(alignment: .leading, spacing: Spacing.lines) {
+                Text("한 달 생활비")
+                    .typeStyle(.label)
+                    .foregroundStyle(Palette.cardText)
+                if let amount {
+                    Amount(amount, style: .amount)
+                } else {
+                    Text("아직 안 정했어요")
+                        .typeStyle(.sheetTitle)
+                        .foregroundStyle(Palette.text)
+                }
+            }
+            Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize {
+                IconView(icon: .coins, size: Size.cardIcon, isOnCard: true)
+            }
+        }
+        .waveCard()
+        .contentShape(Rectangle())
+    }
+}
+
+/// 줄 여러 개가 든 상자.
+struct PanelRows<Rows: View>: View {
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        VStack(spacing: 0) { rows }
+            .padding(.vertical, Spacing.tight)
+            .padding(.horizontal, Spacing.panelSide)
+            .panelBackground()
     }
 }
 
@@ -184,7 +255,7 @@ struct SettingRow: View {
     }
 
     private var row: some View {
-        HStack(spacing: Spacing.rowPadding) {
+        HStack(spacing: Spacing.near) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Spacing.near) {
                     titleText
@@ -211,14 +282,14 @@ struct SettingRow: View {
 
     private var titleText: some View {
         Text(title)
-            .typeStyle(.rowTitle)
+            .typeStyle(.label)
             .foregroundStyle(Palette.text)
     }
 
     private var valueText: some View {
         Text(value)
-            .typeStyle(.rowLabel)
+            .typeStyle(.label)
             .amountFits()
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(Palette.value)
     }
 }

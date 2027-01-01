@@ -8,7 +8,7 @@ struct ReadingCard: View {
         HStack(spacing: Spacing.blocks) {
             ProgressView()
             Text("이미지를 읽고 있어요")
-                .typeStyle(.body)
+                .typeStyle(.label)
                 .foregroundStyle(Palette.text)
         }
         .cardInside()
@@ -29,7 +29,7 @@ struct RecordedCard: View {
         guard let status = wallet.status else { return nil }
         if entry.booked == nil { return .sentence("환율을 받으면 예산에 넣어요") }
         if status.overspentToday > 0 {
-            return Text("오늘 \(Text.over(status.overspentToday.text(wallet.currency)))")
+            return .sentence("오늘 \(status.overspentToday.text(wallet.currency)) 초과")
         }
         return .sentence("오늘 \(status.leftToday.text(wallet.currency)) 남았어요")
     }
@@ -57,11 +57,11 @@ struct RecordedCard: View {
                 .buttonStyle(.plain)
                 .padding(.top, Spacing.aboveSave)
                 SaveButton(
-                    title: "확인", companion: wallet.companion, isReady: true, action: close
+                    title: "확인", isReady: true, action: close
                 )
                 .padding(.top, Spacing.near)
             }
-            .cardInside(top: Spacing.aboveButtons)
+            .cardInside(top: Spacing.sections)
         }
     }
 }
@@ -88,12 +88,13 @@ struct AskPurposeCard: View {
                     fix()
                 } label: {
                     Text("고치기")
-                        .typeStyle(.button)
+                        .typeStyle(.rowTitle)
                         .lineLimit(1)
                         .foregroundStyle(Palette.text)
                         .padding(.horizontal, Spacing.box)
                         .frame(minHeight: Size.touch)
-                        .background(Palette.softSurface, in: Capsule())
+                        .background { PanelBackground(shape: Capsule()) }
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
@@ -102,22 +103,22 @@ struct AskPurposeCard: View {
                 .typeStyle(.sheetTitle)
                 .foregroundStyle(Palette.text)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, Spacing.aboveButtons)
+                .padding(.top, Spacing.sections)
             PurposePicker(
                 purpose: $purpose, suggestions: wallet.ledger.purposeSuggestions(for: entry.id),
                 isTyping: $isTyping
             )
             .padding(.top, Spacing.box)
             SaveButton(
-                title: "용도 저장", companion: wallet.companion, isReady: !purpose.isBlank
+                title: "용도 저장", isReady: !purpose.isBlank
             ) {
                 isTyping = false
                 save(purpose)
             }
-            .padding(.top, Spacing.aboveButtons)
+            .padding(.top, Spacing.sections)
             Text("고르지 않고 닫으면 미정으로 저장해요")
                 .typeStyle(.caption)
-                .foregroundStyle(Palette.caption)
+                .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, Spacing.blocks)
@@ -166,26 +167,26 @@ struct CheckCard: View {
             CardTitle(title: title, detail: detail)
             if let amount = draft.amount {
                 AmountText(money: Money(amount, .yen))
-                    .padding(.top, Spacing.aboveButtons)
+                    .padding(.top, Spacing.sections)
             }
             if let place {
                 Text.sentence(place)
                     .typeStyle(.note)
                     .foregroundStyle(Palette.secondaryText)
-                    .padding(.top, draft.amount == nil ? Spacing.aboveButtons : 0)
+                    .padding(.top, draft.amount == nil ? Spacing.sections : 0)
             }
             HStack(spacing: Spacing.near) {
                 if let amount = draft.amount, let date = draft.occurredAt {
                     Button(action: fix) {
-                        SecondaryLabel(title: "고치기", height: Size.saveButton)
+                        SecondaryLabel(title: "고치기", height: Size.bigButton)
                     }
                     .buttonStyle(.plain)
-                    SaveButton(title: "맞아요", companion: wallet.companion, isReady: true) {
+                    SaveButton(title: "맞아요", isReady: true) {
                         accept(amount, date)
                     }
                 } else {
                     SaveButton(
-                        title: "적기", companion: wallet.companion, isReady: true, action: fix)
+                        title: "적기", isReady: true, action: fix)
                 }
             }
             .padding(.top, Spacing.aboveSave)
@@ -223,7 +224,7 @@ struct DuplicateCard: View {
         VStack(alignment: .leading, spacing: 0) {
             CardTitle(title: "중복인가요?", detail: detail)
             AmountText(money: entry.transaction.money)
-                .padding(.top, Spacing.aboveButtons)
+                .padding(.top, Spacing.sections)
             PlaceText(wallet: wallet, transaction: entry.transaction)
             buttons {
                 Button { answer(false) } label: { SecondaryLabel(title: "중복이에요") }
@@ -245,7 +246,7 @@ struct NoticeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             CardTitle(title: title, detail: detail)
-            Button(action: close) { SecondaryLabel(title: "닫기", height: Size.saveButton) }
+            Button(action: close) { SecondaryLabel(title: "닫기", height: Size.bigButton) }
                 .buttonStyle(.plain)
                 .padding(.top, Spacing.aboveSave)
         }
@@ -315,10 +316,7 @@ private struct AmountText: View {
     let money: Money
 
     var body: some View {
-        Text(money.text)
-            .typeStyle(.amount)
-            .amountFits()
-            .foregroundStyle(Palette.text)
+        Amount(money.text, style: .amount)
     }
 }
 
@@ -345,13 +343,13 @@ private struct CancelButton: View {
     var body: some View {
         Button(action: action) {
             Text("취소")
-                .typeStyle(.body)
+                .typeStyle(.label)
                 .foregroundStyle(Palette.text)
                 .frame(minWidth: Size.touch, minHeight: Size.touch, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.bottom, Spacing.aboveCaption)
+        .padding(.bottom, Spacing.tight)
     }
 }
 

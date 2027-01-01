@@ -26,9 +26,9 @@ struct HomeView: View {
     @State private var record: Ledger.Entry?
     /// 내역이나 설정을 보는 동안에는 `false`.
     @State private var isOnScreen = false
-    /// 시트가 장면을 덮고 상태 표시줄까지 올라왔는지.
+    /// 카드가 상태 표시줄까지 올라왔는지.
     @State private var sceneIsCovered = false
-    /// 시트가 장면을 하나도 안 보이게 다 덮었는지.
+    /// 장면이 화면 밖으로 다 나갔는지.
     @State private var sceneIsGone = false
     /// 지금 보여주는 "오늘 쓸 수 있는 돈". 다른 화면이 덮고 있는 동안에는 바꾸지 않아서, 닫은 뒤에 굴러가는 것이 보인다.
     @State private var money: ShownMoney?
@@ -55,34 +55,41 @@ struct HomeView: View {
         ScrollView {
             ZStack(alignment: .top) {
                 scene
-                    // 장면은 제자리에 있고, 시트가 위로 올라와 덮는다.
+                    // 아래로 당기면 장면이 늘어나서 위쪽에 빈틈이 생기지 않는다.
                     .visualEffect { content, proxy in
-                        content.offset(y: -proxy.frame(in: .scrollView).minY)
+                        let pull = max(0, proxy.frame(in: .scrollView).minY)
+                        return
+                            content
+                            .scaleEffect(1 + pull / max(1, proxy.size.height), anchor: .top)
+                            .offset(y: -pull)
                     }
                 VStack(spacing: 0) {
                     Color.clear
-                        .frame(height: SceneMetrics.sheetStart)
+                        .frame(height: layout.cardTop)
                         .allowsHitTesting(false)
-                    sheet
+                    cards
                 }
             }
         }
         .defaultScrollAnchor(opening.isAtBottom ? .bottom : .top)
         .scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Bool.self) {
-            $0.contentOffset.y > SceneMetrics.sheetStart - SceneMetrics.bubbleTop
+        .onScrollGeometryChange(for: Bool.self) { [layout] in
+            $0.contentOffset.y > layout.height - layout.bubbleTop
         } action: {
             sceneIsCovered = $1
         }
-        .onScrollGeometryChange(for: Bool.self) {
-            $0.contentOffset.y >= SceneMetrics.sheetStart + Radius.sheet
+        .onScrollGeometryChange(for: Bool.self) { [layout] in
+            $0.contentOffset.y >= layout.height
         } action: {
             sceneIsGone = $1
         }
         // iOS가 위쪽에 넣는 흐림 효과는 도트를 뭉갠다. 글자가 상태 표시줄 밑을 지날 때만 켠다.
         .scrollEdgeEffectHidden(!sceneIsCovered, for: .top)
         .ignoresSafeArea(edges: .top)
-        .background(Palette.background)
+        .background { PageBackground(isUnderScene: true) }
+        .statusBar(
+            isOnBrightScene: isOnScreen && !sceneIsCovered
+                && model.companion.isSceneBright(player.shape))
         .fullScreenCover(item: $cover) {
             if opensBudgetNext {
                 opensBudgetNext = false
@@ -146,66 +153,65 @@ struct HomeView: View {
         withAnimation(rolls ? roll : nil) { money = next }
     }
 
+    private var layout: SceneLayout { model.companion.scene }
+
     private var scene: some View {
         SceneView(
             player: player,
-            isShown: cover == nil && !createsGoal && !isCovered && !sceneIsGone
+            isShown: cover == nil && !createsGoal && !isCovered && !sceneIsGone,
+            height: layout.height, bubbleTop: layout.bubbleTop, lift: layout.shift
         )
         .overlay(alignment: .topTrailing) {
             SceneButton(
-                "캐릭터 바꾸기", systemImage: "arrow.right.arrow.left", action: pickCompanion)
+                "캐릭터 바꾸기", systemImage: "arrow.right.arrow.left", top: layout.bubbleTop,
+                action: pickCompanion)
         }
     }
 
-    private var sheet: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private var cards: some View {
+        VStack(alignment: .leading, spacing: Spacing.blocks) {
             if let money = money ?? ShownMoney(model) {
-                TodayMoney(money: money)
+                CardStack {
+                    TodayMoney(money: money)
+                } back: {
+                    MonthBudget(
+                        status: money.status, currency: money.currency,
+                        title: "\(model.cycle.text(today: model.today)) 생활비",
+                        daysLeft: model.daysLeft, tone: money.tone)
+                }
             } else {
-                SetBudgetPrompt(companion: model.companion, action: setBudget)
+                SetBudgetPrompt(action: setBudget).waveCard()
             }
-            HStack(spacing: Spacing.near) {
-                // 생활비를 정하기 전에는 "생활비 정하기"가 가장 눈에 띄어야 한다.
+            HStack(spacing: Spacing.cards) {
                 HomeButton(
-                    "사기 전에 확인", style: model.status == nil ? .secondary : .main(model.companion)
+                    // 생활비를 정하기 전에는 "생활비 정하기"가 가장 눈에 띄어야 한다.
+                    title: "사기 전에 확인", isMain: model.status != nil
                 ) {
                     model.refreshNow()
                     cover = .beforeBuy
                 }
-                HomeButton("직접 입력", style: .secondary) {
+                HomeButton(title: "직접 입력", isMain: false) {
                     model.refreshNow()
                     cover = .addPayment
                 }
             }
-            .padding(.top, Spacing.aboveButtons)
-            if let status = model.status {
-                MonthBudget(
-                    status: status, currency: model.currency,
-                    title: "\(model.cycle.text(today: model.today)) 생활비", daysLeft: model.daysLeft,
-                    goal: model.goalProgress
-                ) {
+            TodayRecords(payments: model.payments(on: model.today), currency: model.currency) {
+                record = $0
+            }
+            if model.status != nil {
+                GoalLine(goal: model.goalProgress, currency: model.currency) {
                     if model.plan.goal == nil { createsGoal = true } else { showsGoal = true }
                 }
-                .padding(.top, Spacing.blocks)
             }
-            daySection("오늘", model.today)
-            daySection("어제", model.today.yesterday)
+            DaySection(
+                title: "어제", total: model.ledger.spent(on: model.today.yesterday),
+                payments: model.payments(on: model.today.yesterday), currency: model.currency
+            ) {
+                record = $0
+            }
         }
-        .padding(.top, Spacing.sheetTop)
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.listEnd)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sceneSheet()
-    }
-
-    private func daySection(_ title: String, _ day: Day) -> some View {
-        DaySection(
-            title: title, total: model.ledger.spent(on: day), payments: model.payments(on: day),
-            currency: model.currency, companion: model.companion
-        ) {
-            record = $0
-        }
-        .padding(.top, Spacing.sections)
     }
 }
 
@@ -215,105 +221,80 @@ struct HomeView: View {
 private struct ShownMoney: Equatable {
     let status: BudgetStatus
     let currency: Currency
-    let isLastDay: Bool
 
     /// 생활비를 아직 정하지 않았으면 `nil`.
     @MainActor init?(_ model: WalletModel) {
         guard let status = model.status else { return nil }
         self.status = status
         currency = model.currency
-        isLastDay = model.daysLeft == 1
     }
+
+    var tone: CardTone { CardTone(status.walletShape) }
 }
 
 private struct TodayMoney: View {
     let money: ShownMoney
 
-    @Environment(\.legibilityWeight) private var legibilityWeight
-
     private var status: BudgetStatus { money.status }
     private var currency: Currency { money.currency }
     private var isOver: Bool { status.overspentToday > 0 }
 
-    /// 많이 남았을수록 굵다. 아이폰에서 "볼드체 텍스트"를 켰으면 가늘게 하지 않는다.
-    private var weight: Font.Weight {
-        let weight = status.walletShape.amountWeight
-        return legibilityWeight == .bold && weight != .heavy ? .bold : weight
+    private var title: String { isOver ? "오늘 몫을 넘었어요" : "오늘 쓸 수 있는 돈" }
+
+    private var amount: String {
+        (isOver ? status.overspentToday : status.leftToday).text(currency)
     }
 
-    private var amount: Text {
-        isOver ? .over(status.overspentToday.text(currency)) : Text(status.leftToday.text(currency))
-    }
-
-    private var explanation: String {
-        guard isOver else {
-            return
-                "오늘 몫 \(status.todayShare.text(currency))에서 \(status.spentToday.text(currency)) 썼어요"
-        }
-        return money.isLastDay ? "내일 새 생활비로 다시 시작해요" : "내일 아침에 남은 생활비를 다시 나눠요"
+    /// 남은 비율. 보여줄 때만 쓴다.
+    private var percent: Int {
+        guard status.todayShare > 0 else { return 0 }
+        return max(0, status.leftToday * 100 / status.todayShare)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.tight) {
-            Text(isOver ? "오늘 몫을 넘었어요" : "오늘 쓸 수 있는 돈")
-                .typeStyle(.body)
-                .foregroundStyle(Palette.secondaryText)
-            amount
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Spacing.near) {
+                Text(title)
+                    .typeStyle(.label)
+                    .foregroundStyle(Palette.cardText)
+                Spacer(minLength: 0)
+                if !isOver {
+                    Text("\(percent)% 남음")
+                        .typeStyle(.cardDetail)
+                        .lineLimit(1)
+                        .foregroundStyle(Palette.cardDetail)
+                }
+            }
+            Amount(amount, style: .hero, isOver: isOver)
                 // 숫자가 굴러갈 방향을 정할 때만 쓴다. 금액 계산에는 쓰지 않는다.
                 .contentTransition(.numericText(value: Double(status.leftToday)))
-                .typeStyle(TypeStyle.hero.with(weight))
-                .amountFits()
-                .foregroundStyle(Palette.text)
-            Text.sentence(explanation)
-                .typeStyle(.note)
-                .foregroundStyle(Palette.secondaryText)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: 버튼
-
-private struct HomeButton: View {
-    enum Style {
-        case main(Companion), secondary
-
-        var background: Color {
-            switch self {
-            case .main(let companion): companion.accent
-            case .secondary: Palette.softSurface
+            RatioBar(ratio: CGFloat(percent) / 100)
+                .padding(.top, Spacing.aboveBar)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.near) {
+                    spent
+                    Spacer(minLength: 0)
+                    share
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    spent
+                    share
+                }
             }
+            .typeStyle(.cardDetail)
+            .foregroundStyle(Palette.cardDetail)
+            .padding(.top, Spacing.underBar)
         }
-
-        var text: Color {
-            switch self {
-            case .main: Palette.onAccent
-            case .secondary: Palette.text
-            }
-        }
+        .waveCard(money.tone)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(title) \(amount)\(isOver ? " 초과" : ""). 오늘 몫 \(status.todayShare.text(currency))에서 \(status.spentToday.text(currency)) 썼어요"
+        )
     }
 
-    let title: String
-    let style: Style
-    let action: () -> Void
-
-    init(_ title: String, style: Style, action: @escaping () -> Void) {
-        self.title = title
-        self.style = style
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .typeStyle(.button)
-                .amountFits()
-                .foregroundStyle(style.text)
-                .padding(.horizontal, Spacing.near)
-                .frame(maxWidth: .infinity, minHeight: Size.homeButton)
-                .background(style.background, in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
-        }
-        .buttonStyle(.plain)
+    private var spent: some View { Text("\(status.spentToday.text(currency)) 썼어요").lineLimit(1) }
+    private var share: some View {
+        Text("오늘 몫 \(status.todayShare.text(currency))").lineLimit(1)
     }
 }
 
@@ -325,15 +306,10 @@ private struct MonthBudget: View {
     /// "12월 생활비"
     let title: String
     let daysLeft: Int
-    let goal: GoalProgress?
-    /// 목표가 있으면 목표 화면을, 없으면 만드는 화면을 연다.
-    let openGoal: () -> Void
+    let tone: CardTone
 
-    private var left: Text {
-        status.leftThisMonth < 0
-            ? .over((-status.leftThisMonth).text(currency))
-            : Text(verbatim: "\(status.leftThisMonth.text(currency)) 남음")
-    }
+    private var isOver: Bool { status.leftThisMonth < 0 }
+    private var left: String { abs(status.leftThisMonth).text(currency) }
 
     /// 막대 길이. 그릴 때만 쓰는 비율이고 금액 계산에는 쓰지 않는다.
     private var leftRatio: CGFloat {
@@ -342,44 +318,37 @@ private struct MonthBudget: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.near) {
-            // 목표 줄의 여백을 줄인 만큼 설명이 잘리지 않게 한다.
-            budget.fixedSize(horizontal: false, vertical: true)
-            GoalLine(goal: goal, currency: currency, open: openGoal)
-                // 누르는 자리는 넓히고, 글자는 상자의 여백에 맞춘다.
-                .padding(.bottom, -Spacing.near)
-        }
-        .padding(Spacing.box)
-        .background(Palette.softSurface, in: RoundedRectangle(cornerRadius: Radius.box, style: .circular))
-    }
-
-    private var budget: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(title)
-                    .typeStyle(.note)
-                    .amountFits()
-                    .foregroundStyle(Palette.secondaryText)
-                Spacer(minLength: Spacing.near)
-                left
-                    .typeStyle(.rowAmount)
-                    .amountFits()
-                    .foregroundStyle(Palette.text)
+        VStack(alignment: .leading, spacing: Spacing.tight) {
+            BackCardRow(title: title) {
+                Amount(isOver ? left : "\(left) 남음", style: .rowAmount, isOver: isOver)
             }
-            RatioBar(ratio: leftRatio)
-                .padding(.top, Spacing.aboveBar)
-            Text.sentence(
-                "\(status.monthlyBudget.text(currency)) 중 \(status.spentThisMonth.text(currency)) 썼고, 오늘 포함 \(daysLeft)일 남았어요"
-            )
-            .typeStyle(.caption)
-            .foregroundStyle(Palette.caption)
-            .padding(.top, Spacing.near)
+            RatioBar(
+                ratio: leftRatio, height: Size.thinBar, fill: Fill.bar, track: Palette.backTrack)
         }
-        .accessibilityElement(children: .combine)
+        .backCard(tone)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(title) \(left) \(isOver ? "초과" : "남음"). \(status.monthlyBudget.text(currency)) 중 \(status.spentThisMonth.text(currency)) 썼고, 오늘 포함 \(daysLeft)일 남았어요"
+        )
     }
 }
 
-/// 생활비 상자 맨 아래의 목표 한 줄.
+// MARK: 버튼과 목표
+
+private struct HomeButton: View {
+    let title: String
+    let isMain: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            if isMain { PrimaryLabel(title: title) } else { SecondaryLabel(title: title) }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 목표 한 줄. 아직 없으면 만들 수 있다.
 private struct GoalLine: View {
     let goal: GoalProgress?
     let currency: Currency
@@ -396,7 +365,7 @@ private struct GoalLine: View {
                         value
                     }
                 } else {
-                    HStack(spacing: Spacing.box) {
+                    HStack(spacing: Spacing.near) {
                         title.lineLimit(1)
                         Spacer(minLength: 0)
                         // 이름이 길면 이름을 줄이고 금액은 다 보여준다.
@@ -404,7 +373,9 @@ private struct GoalLine: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: Size.touch, alignment: .leading)
+            .padding(.horizontal, Spacing.panelSide)
+            .frame(maxWidth: .infinity, minHeight: Size.field, alignment: .leading)
+            .panelBackground(Radius.tile)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -412,20 +383,20 @@ private struct GoalLine: View {
 
     private var title: some View {
         Text(goal?.goal.name ?? "돈을 모으고 있나요?")
-            .typeStyle(.small)
-            .foregroundStyle(Palette.secondaryText)
+            .typeStyle(.label)
+            .foregroundStyle(Palette.text)
     }
 
     private var value: some View {
         HStack(spacing: Spacing.tight) {
             if let goal, !goal.isLate, goal.left > 0 {
                 Text("\(goal.goal.amount.text(currency)) 중")
-                    .typeStyle(.note)
-                    .foregroundStyle(Palette.caption)
+                    .typeStyle(.caption)
+                    .foregroundStyle(Palette.secondaryText)
             }
             Text(strong)
                 .typeStyle(.smallStrong)
-                .foregroundStyle(Palette.text)
+                .foregroundStyle(goal == nil ? Palette.link : Palette.text)
         }
         .amountFits()
     }

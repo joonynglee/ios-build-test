@@ -1,64 +1,55 @@
 import SwiftUI
 import WalletCore
 
-/// 크게 보여주는 금액. 통화를 고를 수 있으면 오른쪽에 버튼이, 바꾼 금액이 있으면 바로 아래에 나온다.
+/// 물결 카드 안의 큰 금액. 바꾼 금액이 있으면 바로 아래에 나온다.
 struct AmountHeadline: View {
     /// 금액 위의 말.
     let label: String
     let input: AmountInput
-    let style: TypeStyle
-    /// 금액이 길어서 `style`로는 다 들어가지 않을 때.
-    let longStyle: TypeStyle
-    /// 말과 금액 사이.
-    let spacing: CGFloat
-    /// 속이 빈 숫자로 보여줄지. 사기 전에 확인에서 오늘 몫을 넘을 때만 쓴다.
-    var isHollow = false
     var conversion: Conversion?
-    /// 없으면 통화 버튼을 두지 않는다.
+    /// 오른쪽에 둘 그림.
+    var icon: PurposeIcon?
+    /// 있으면 금액 오른쪽에 통화 버튼을 둔다.
     var pickCurrency: ((Currency) -> Void)?
 
-    /// "대비 증가"를 켰으면 속을 비우지 않는다.
-    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label)
-                .typeStyle(.body)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
-            HStack(spacing: Spacing.blocks) {
-                ViewThatFits(in: .horizontal) {
-                    amount(style)
-                    amount(longStyle)
+        HStack(alignment: .center, spacing: Spacing.blocks) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(label)
+                    .typeStyle(.label)
+                    .foregroundStyle(Palette.cardText)
+                    .accessibilityHidden(true)
+                HStack(spacing: Spacing.blocks) {
+                    Amount(
+                        input.text, style: .hero,
+                        color: input.amount == 0 ? Palette.placeholder : Palette.text
+                    )
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(label) \(input.text)")
+                    Spacer(minLength: 0)
+                    if let pickCurrency {
+                        CurrencyMenu(currency: input.currency, isOnCard: true, pick: pickCurrency)
+                    }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(label) \(input.text)")
-                Spacer(minLength: 0)
-                if let pickCurrency {
-                    CurrencyMenu(currency: input.currency, pick: pickCurrency)
-                }
+                if let conversion { ConversionLine(conversion: conversion) }
             }
-            .padding(.top, spacing)
-            if let conversion {
-                ConversionLine(conversion: conversion)
-                    .padding(.top, Spacing.tight)
+            // 아주 큰 글자에서는 금액에 자리를 다 준다.
+            if let icon, !typeSize.isAccessibilitySize {
+                IconView(icon: icon, size: Size.cardIcon, isOnCard: true)
+                    .contentTransition(.opacity)
             }
         }
-    }
-
-    private func amount(_ style: TypeStyle) -> some View {
-        Text(input.text)
-            .typeStyle(style)
-            .amountFits()
-            .foregroundStyle(input.amount == 0 ? Palette.placeholder : Palette.text)
-            .hollow(isHollow && contrast == .standard)
     }
 }
 
 // MARK: 통화 고르기
 
-private struct CurrencyMenu: View {
+struct CurrencyMenu: View {
     let currency: Currency
+    /// 파란 카드 위면 `true`, 다른 알약과 나란히 두면 `false`.
+    var isOnCard = false
     let pick: (Currency) -> Void
 
     var body: some View {
@@ -70,23 +61,37 @@ private struct CurrencyMenu: View {
                 }
             }
         } label: {
-            HStack(spacing: Spacing.aboveCaption) {
-                Text(currency.name)
-                    .typeStyle(.button)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: Size.menuChevron, weight: .bold))
+            if isOnCard {
+                MenuLabel(title: currency.name)
+                    .frame(minHeight: Size.touch)
+                    .background(Palette.cardPill, in: Capsule())
+                    .contentShape(Capsule())
+            } else {
+                MenuLabel(title: currency.name).chip()
             }
-            .foregroundStyle(Palette.text)
-            .padding(.leading, Spacing.box)
-            .padding(.trailing, Spacing.blocks)
-            .frame(minHeight: Size.touch)
-            .background(Palette.softSurface, in: Capsule())
-            .contentShape(Capsule())
         }
         .menuOrder(.fixed)
         .buttonStyle(.plain)
         .fixedSize()
         .accessibilityLabel("통화 바꾸기, 지금은 \(currency.name)")
+    }
+}
+
+/// 누르면 고를 것이 나오는 알약 안의 말과 화살표.
+struct MenuLabel: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: Spacing.near) {
+            Text(title)
+                .typeStyle(.rowTitle)
+                .lineLimit(1)
+            Image(systemName: "chevron.down")
+                .font(.system(size: Size.menuChevron, weight: .bold))
+                .foregroundStyle(Palette.value)
+        }
+        .foregroundStyle(Palette.text)
+        .padding(.horizontal, Spacing.chip)
     }
 }
 
@@ -119,7 +124,7 @@ private struct ConversionLine: View {
         if let detail = conversion.detail {
             Text.sentence(detail)
                 .typeStyle(.caption)
-                .foregroundStyle(Palette.caption)
+                .foregroundStyle(Palette.cardDetail)
         }
     }
 }

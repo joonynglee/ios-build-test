@@ -49,18 +49,18 @@ struct GoalEditView: View {
     var body: some View {
         AmountScreen(
             title: goal == nil ? "목표 만들기" : "목표 고치기", label: "모을 돈", saveTitle: "목표 저장",
-            companion: model.companion, input: $input, save: { save(draft) },
+            icon: .suitcase, input: $input, save: { save(draft) },
             delete: goal == nil
                 ? nil
                 : {
                     isTyping = false
                     asksDelete = true
                 },
-            canSave: canSave
+            canSave: canSave, detailsHeight: Size.goalDetails
         ) {
             VStack(alignment: .leading, spacing: Spacing.near) {
                 TextBox(
-                    label: "이름", placeholder: "여행, 노트북, 비상금", labelWidth: Size.goalLabel,
+                    label: "이름", placeholder: "여행, 노트북, 비상금", labelWidth: Size.fieldLabel,
                     text: $name, isTyping: $isTyping)
                 untilBox
                 if let draft { result(draft) }
@@ -91,14 +91,14 @@ struct GoalEditView: View {
             }
             .padding(.vertical, Spacing.near)
         }
-        .padding(.leading, Spacing.box)
+        .padding(.leading, Spacing.panelSide)
         .padding(.trailing, Spacing.tight)
         .entryBox()
     }
 
     private var untilLabel: some View {
         Text("언제까지")
-            .typeStyle(.body)
+            .typeStyle(.label)
             .foregroundStyle(Palette.secondaryText)
             .accessibilityHidden(true)
     }
@@ -111,7 +111,7 @@ struct GoalEditView: View {
                 icon: "chevron.left", name: "한 달 앞으로",
                 action: until > thisMonth ? { until = until.previousMonth } : nil)
             Text(until.yearMonthText)
-                .typeStyle(.body)
+                .typeStyle(.rowTitle)
                 // "2026년 12월"처럼 긴 달이 잘리지 않게 한다.
                 .fixedSize()
                 .foregroundStyle(Palette.text)
@@ -146,7 +146,8 @@ struct GoalEditView: View {
                     }
                 }
             }
-            .padding(.top, Spacing.blocks)
+            .padding(.top, Spacing.near)
+            .padding(.horizontal, Spacing.textSide)
             .accessibilityElement(children: .combine)
         }
     }

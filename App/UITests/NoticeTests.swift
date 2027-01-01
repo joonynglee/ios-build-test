@@ -21,9 +21,7 @@ final class NoticeTests: WalletTestCase {
 
         // 닫았을 때. 금액을 알 수 없는 답장이면 다시 묻는다.
         closed.tap()
-        if system.alerts.firstMatch.waitForExistence(timeout: 5) {
-            system.alerts.buttons.element(boundBy: 1).tap()
-        }
+        allowNotices(app)
         reply("우표", to: "방금 결제했어요?", photo: "notice_closed")
         reply("968 우표", to: "금액을 알 수 없어요")
         check(app, row: "우표", has: ["968엔"])

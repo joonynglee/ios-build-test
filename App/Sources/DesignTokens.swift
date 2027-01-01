@@ -1,164 +1,288 @@
+import CoreText
 import SwiftUI
+import UIKit
 import WalletCore
 
-// docs/design.md 3~5장과 10장의 값. 화면 코드에는 색이나 숫자를 직접 쓰지 않고 여기 것을 쓴다.
+// docs/design-v2.md의 값. 화면 코드에는 색이나 숫자를 직접 쓰지 않고 여기 것을 쓴다.
+// 첫 버전은 어두운 화면만 있다. 아이폰이 밝은 모드여도 색이 바뀌지 않는다.
 
 // MARK: 색
 
 enum Palette {
-    static let background = Color(light: 0xffffff, dark: 0x141415)
-    /// 보조 버튼, 입력 칸, 생활비 상자.
-    static let softSurface = Color(light: 0xf3f3f5, dark: 0x242426)
-    static let track = Color(light: 0xdedee3, dark: 0x3b3b3e)
-    static let text = Color(light: 0x17171a, dark: 0xf2f2f4)
-    static let secondaryText = Color(light: 0x55555b, dark: 0xb4b4b9)
-    static let caption = Color(light: 0x6a6a70, dark: 0x97979c)
+    /// 화면 배경은 위에서 아래로 번진다.
+    static let pageTop = Color(hex: 0x0b1538)
+    static let pageBottom = Color(hex: 0x060b20)
+    static let pageGlow = Color(hex: 0x3e68ff).opacity(0.42)
+    /// 장면 위로 올라오는 둥근 시트.
+    static let sheetTop = Color(hex: 0x101c4a)
 
+    static let text = Color(hex: 0xf3f6ff)
+    static let secondaryText = Color(hex: 0xa9b6e0)
+    /// 상자 안에서 이름 옆에 오는 값.
+    static let value = Color(hex: 0xc9d3f6)
     /// 아직 넣지 않은 금액 "0엔".
-    static let placeholder = Color(light: 0xc4c4cb, dark: 0x4a4a4f)
-
-    static let onAccent = Color.white
-
-    /// 직접 입력의 날짜와 시각 알약, 고른 결제 방법.
-    static let pill = Color(light: 0xe3e3e7, dark: 0x3b3b3e)
-    static let segment = Color(light: 0xffffff, dark: 0x48484c)
-    static let softShadow = Color.black.opacity(0.08)
-    static let chevron = Color(hex: 0x8d8d92)
-
-    /// 내역의 막대. 하루 몫을 넘긴 날이나 고른 날만 글자색으로 진하게 한다.
-    static let bar = Color(light: 0xcfcfd6, dark: 0x4a4a4f)
+    static let placeholder = Color.white.opacity(0.45)
     /// 달력의 앞으로 올 날, 더 갈 수 없는 달 화살표.
-    static let disabled = Color(light: 0xc4c4cb, dark: 0x4a4a4f)
+    static let disabled = Color(hex: 0x7f8dc4)
+    static let chevron = Color(hex: 0x8f9ed6)
+    /// "용도 적기"처럼 눌러서 이어 가는 말.
+    static let link = Color(hex: 0x9db7ff)
+
+    /// 파란 카드 위의 글자.
+    static let cardText = Color(hex: 0xf1f4ff)
+    static let cardDetail = Color(hex: 0xe4eaff)
+    /// 뒤에 겹친 카드의 이름.
+    static let backCardText = Color(hex: 0xdce4ff)
+
+    /// 흰 버튼 안의 글자.
+    static let onLight = Color(hex: 0x0f1c52)
+    /// 켜진 스위치와 날짜 고르기.
+    static let accent = Color(hex: 0x4c76ff)
     /// 되돌릴 수 없는 "삭제". 늘 글자와 함께 쓴다.
-    static let delete = Color(light: 0xc8281e, dark: 0xff8078)
-    /// "초과"라는 글자. 금액은 글자색으로 둔다.
-    static let over = delete
+    static let delete = Color(hex: 0xff8f88)
+    /// 흰 알약 안의 "초과". 금액은 흰색으로 둔다.
+    static let over = Color(hex: 0xc8281e)
+
+    static let line = Color(hex: 0xaabeff).opacity(0.13)
+    static let cardLine = Color.white.opacity(0.2)
+    static let track = Color(hex: 0xa0b6ff).opacity(0.14)
+    static let cardTrack = Color(hex: 0x081046).opacity(0.38)
+    static let backTrack = Color(hex: 0xc8d6ff).opacity(0.18)
+    /// 파란 카드 안의 통화 버튼과 개수.
+    static let cardPill = Color(hex: 0x081046).opacity(0.34)
+    static let pressedKey = Color(hex: 0xa0b6ff).opacity(0.16)
+    static let barGlow = Color(hex: 0xdde6ff).opacity(0.6)
+    static let cardShadow = Color(hex: 0x020518).opacity(0.5)
 
     /// 공유 화면의 카드 뒤를 어둡게 한다.
-    static let dim = Color.black.opacity(0.4)
+    static let dim = Color.black.opacity(0.5)
 
-    /// 도트 장면 위의 것은 다크 모드에서도 그대로다.
+    /// 도트 장면 위의 것.
     static let sceneInk = Color(hex: 0x1a1230)
     static let scenePaper = Color.white
-    static let sceneIcon = Color(hex: 0x17171a)
+    static let sceneButton = Color(hex: 0x0b1538).opacity(0.72)
 }
 
-extension Companion {
-    /// 주 버튼 바탕.
-    var accent: Color { Color(hex: accentHex.light) }
-    /// 강조 글자와 선택 테두리.
-    var accentText: Color { Color(light: accentHex.light, dark: accentHex.dark) }
+/// 번지는 색.
+enum Fill {
+    static let panel = LinearGradient(
+        stops: [
+            .init(color: Color(hex: 0x688cff).opacity(0.3), location: 0),
+            .init(color: Color(hex: 0x3a5ae1).opacity(0.13), location: 0.6),
+            .init(color: Color(hex: 0x3a5ae1).opacity(0.09), location: 1),
+        ], startPoint: UnitPoint(x: 0.36, y: 0), endPoint: UnitPoint(x: 0.64, y: 1))
+    /// 고른 칸.
+    static let picked = LinearGradient(
+        colors: [Color(hex: 0x789cff).opacity(0.55), Color(hex: 0x3e60eb).opacity(0.35)],
+        startPoint: .top, endPoint: .bottom)
+    /// 상자 위쪽의 밝은 선. 아래로 갈수록 사라진다.
+    static let panelEdge = LinearGradient(
+        stops: [
+            .init(color: Color(hex: 0xcdd9ff).opacity(0.26), location: 0),
+            .init(color: Color(hex: 0xa5baff).opacity(0.12), location: 0.25),
+            .init(color: Color(hex: 0xa5baff).opacity(0.09), location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+    static let cardEdge = LinearGradient(
+        stops: [
+            .init(color: .white.opacity(0.4), location: 0),
+            .init(color: .white.opacity(0.15), location: 0.25),
+            .init(color: .white.opacity(0.14), location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+    /// 주 버튼과 고른 탭.
+    static let light = LinearGradient(
+        colors: [.white, Color(hex: 0xe3eaff)], startPoint: .top, endPoint: .bottom)
+    static let bar = LinearGradient(
+        colors: [Color(hex: 0xc9d6ff), .white], startPoint: .leading, endPoint: .trailing)
+    static let quietBar = LinearGradient(
+        colors: [Color(hex: 0x8faaff), .white], startPoint: .leading, endPoint: .trailing)
+    static let pastBar = LinearGradient(
+        colors: [Color(hex: 0x96acf5).opacity(0.55)], startPoint: .leading, endPoint: .trailing)
+    /// 하루하루의 막대. 하루 몫을 넘긴 날과 나머지.
+    static let strongDay = LinearGradient(
+        colors: [.white, Color(hex: 0x9db5ff)], startPoint: .top, endPoint: .bottom)
+    static let quietDay = LinearGradient(
+        colors: [.white.opacity(0.46), .white.opacity(0.16)], startPoint: .top, endPoint: .bottom)
+}
 
-    private var accentHex: (light: UInt32, dark: UInt32) {
+/// 겹친 카드 두 장의 색. 오늘 남은 돈을 보여준다. 카드 말고는 어디에도 쓰지 않는다.
+enum CardTone: Equatable {
+    case cobalt, violet, wine
+
+    init(_ shape: WalletShape) {
+        switch shape {
+        case .plump, .normal, .slim: self = .cobalt
+        case .thin: self = .violet
+        case .skinny: self = .wine
+        }
+    }
+
+    var front: LinearGradient {
+        let colors: [UInt32] =
+            switch self {
+            case .cobalt: [0x3b66f2, 0x2546d8, 0x1c31a8]
+            case .violet: [0x6a50f0, 0x5234d0, 0x3b2199]
+            case .wine: [0xc4365f, 0x9a2150, 0x661238]
+            }
+        return LinearGradient(
+            stops: [
+                .init(color: Color(hex: colors[0]), location: 0),
+                .init(color: Color(hex: colors[1]), location: 0.48),
+                .init(color: Color(hex: colors[2]), location: 1),
+            ], startPoint: UnitPoint(x: 0.04, y: -0.12), endPoint: UnitPoint(x: 0.96, y: 1.12))
+    }
+
+    var back: LinearGradient {
+        let colors: [UInt32] =
+            switch self {
+            case .cobalt: [0x1e34a2, 0x182a80]
+            case .violet: [0x3a249a, 0x2c1c78]
+            case .wine: [0x6b1740, 0x501030]
+            }
+        return LinearGradient(
+            colors: colors.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
+    }
+
+    /// 내역에서 두 달 전의 카드.
+    static let far = LinearGradient(
+        colors: [Color(hex: 0x17276f), Color(hex: 0x121e58)], startPoint: .top, endPoint: .bottom)
+
+    /// 앞 카드 오른쪽 아래의 은은한 빛.
+    var glow: Color {
         switch self {
-        case .bulk: (0x1f5fe0, 0x8fc0ff)
-        case .dust: (0x17805a, 0x36c98f)
-        case .god: (0xcf1f5f, 0xff86b1)
+        case .cobalt: Color(hex: 0x68a0ff).opacity(0.55)
+        case .violet: Color(hex: 0xc47cff).opacity(0.5)
+        case .wine: Color(hex: 0xff7a70).opacity(0.42)
         }
     }
 }
 
-extension UIColor {
-    fileprivate convenience init(hex: UInt32) {
-        self.init(
-            red: CGFloat(hex >> 16 & 0xff) / 255, green: CGFloat(hex >> 8 & 0xff) / 255,
-            blue: CGFloat(hex & 0xff) / 255, alpha: 1)
-    }
-}
-
 extension Color {
-    fileprivate init(hex: UInt32) { self.init(uiColor: UIColor(hex: hex)) }
-
-    fileprivate init(light: UInt32, dark: UInt32) {
+    fileprivate init(hex: UInt32) {
         self.init(
-            uiColor: UIColor { UIColor(hex: $0.userInterfaceStyle == .dark ? dark : light) })
+            red: Double(hex >> 16 & 0xff) / 255, green: Double(hex >> 8 & 0xff) / 255,
+            blue: Double(hex & 0xff) / 255)
     }
 }
 
 // MARK: 글자
 
+/// 숫자와 영어는 Manrope, 한글은 SUIT. 둘 다 없는 글자(일본어)는 아이폰의 글꼴로 나온다.
+enum AppFont {
+    enum Weight {
+        case medium, semibold, bold
+
+        /// "볼드체 텍스트"를 켰을 때.
+        var heavier: Weight { self == .medium ? .semibold : .bold }
+
+        fileprivate var name: String {
+            switch self {
+            case .medium: "Medium"
+            case .semibold: "SemiBold"
+            case .bold: "Bold"
+            }
+        }
+    }
+
+    /// 작은 글자에서는 숫자의 폭이 모두 같다. 큰 금액은 빈틈이 생겨서 그대로 둔다.
+    static func font(_ size: CGFloat, _ weight: Weight) -> Font {
+        let hangul = UIFontDescriptor(name: "SUIT-\(weight.name)", size: size)
+        var attributes: [UIFontDescriptor.AttributeName: Any] = [.cascadeList: [hangul]]
+        if size < 30 {
+            attributes[.featureSettings] = [
+                [
+                    UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+                    UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
+                ]
+            ]
+        }
+        let latin = UIFontDescriptor(name: "Manrope-\(weight.name)", size: size)
+            .addingAttributes(attributes)
+        return Font(UIFont(descriptor: latin, size: size) as CTFont)
+    }
+}
+
 /// 크기와 줄 높이는 아이폰의 글자 크기 설정을 따라 커진다.
 struct TypeStyle {
     let size: CGFloat
     let line: CGFloat
-    let weight: Font.Weight
+    let weight: AppFont.Weight
     let relativeTo: Font.TextStyle
+    /// 글자 사이. 글자 크기에 대한 비율이다.
+    var tracking: CGFloat = 0
 
-    /// 오늘 쓸 수 있는 돈, 직접 입력의 금액.
-    static let hero = TypeStyle(size: 46, line: 54, weight: .bold, relativeTo: .largeTitle)
-    /// 통화 버튼 옆에 다 들어가지 않는 긴 금액.
-    static let longHero = TypeStyle(size: 36, line: 54, weight: .bold, relativeTo: .largeTitle)
-    static let longAmount = TypeStyle(size: 36, line: 48, weight: .bold, relativeTo: .largeTitle)
-    /// 사기 전에 확인의 금액.
-    static let amount = TypeStyle(size: 40, line: 48, weight: .bold, relativeTo: .largeTitle)
+    /// 카드의 가장 큰 금액.
+    static let hero = TypeStyle(
+        size: 50, line: 58, weight: .semibold, relativeTo: .largeTitle, tracking: -0.045)
+    /// 내역의 합계, 설정의 생활비.
+    static let amount = TypeStyle(
+        size: 44, line: 52, weight: .semibold, relativeTo: .largeTitle, tracking: -0.045)
+    /// 한 줄로 줄어든 카드의 금액.
+    static let smallAmount = TypeStyle(
+        size: 24, line: 28, weight: .bold, relativeTo: .title2, tracking: -0.03)
     /// 아래에서 올라오는 시트의 제목.
     static let sheetTitle = TypeStyle(size: 24, line: 32, weight: .bold, relativeTo: .title2)
     /// 화면 제목.
     static let title = TypeStyle(size: 26, line: 34, weight: .bold, relativeTo: .title)
+    /// 가운데 있는 제목줄.
+    static let bar = TypeStyle(size: 17, line: 24, weight: .bold, relativeTo: .body)
     /// 숫자판.
-    static let key = TypeStyle(size: 26, line: 32, weight: .medium, relativeTo: .title)
-    static let keyIcon = TypeStyle(size: 20, line: 32, weight: .medium, relativeTo: .title)
-    /// 날짜 제목.
-    static let section = TypeStyle(size: 18, line: 26, weight: .semibold, relativeTo: .headline)
-    /// 거래의 용도.
-    static let rowTitle = TypeStyle(size: 17, line: 24, weight: .medium, relativeTo: .body)
-    /// 금액 왼쪽의 설명.
-    static let rowLabel = TypeStyle(size: 17, line: 24, weight: .regular, relativeTo: .body)
-    /// 거래 금액.
-    static let rowAmount = TypeStyle(size: 17, line: 24, weight: .semibold, relativeTo: .body)
-    static let body = TypeStyle(size: 16, line: 22, weight: .medium, relativeTo: .callout)
-    /// 캐릭터의 설명.
-    static let about = TypeStyle(size: 16, line: 24, weight: .regular, relativeTo: .callout)
-    static let button = TypeStyle(size: 16, line: 22, weight: .semibold, relativeTo: .callout)
-    /// 큰 금액 아래 설명, 하루 합계.
-    static let note = TypeStyle(size: 15, line: 22, weight: .regular, relativeTo: .subheadline)
-    static let caption = TypeStyle(size: 14, line: 20, weight: .regular, relativeTo: .footnote)
-    /// 시트의 날짜, 달력과 목록을 바꾸는 버튼, "용도 적기".
-    static let small = TypeStyle(size: 15, line: 22, weight: .medium, relativeTo: .subheadline)
-    static let smallStrong = TypeStyle(
-        size: 15, line: 22, weight: .semibold, relativeTo: .subheadline)
+    static let key = TypeStyle(size: 29, line: 36, weight: .medium, relativeTo: .title)
+    static let keyIcon = TypeStyle(size: 22, line: 36, weight: .medium, relativeTo: .title)
+    /// 상자 안의 제목.
+    static let section = TypeStyle(size: 18, line: 26, weight: .bold, relativeTo: .headline)
+    /// 큰 금액 위의 말, 상자 안의 이름.
+    static let label = TypeStyle(size: 16, line: 22, weight: .semibold, relativeTo: .callout)
+    /// 거래의 용도, 날짜 제목, 버튼.
+    static let rowTitle = TypeStyle(size: 16, line: 22, weight: .bold, relativeTo: .callout)
+    /// 거래 금액, 가장 큰 버튼.
+    static let rowAmount = TypeStyle(
+        size: 17, line: 24, weight: .bold, relativeTo: .body, tracking: -0.02)
+    /// 사기 전에 확인의 결과, 홈의 작은 카드.
+    static let result = TypeStyle(
+        size: 19, line: 24, weight: .bold, relativeTo: .title3, tracking: -0.025)
+    /// 카드 안의 작은 말.
+    static let cardDetail = TypeStyle(
+        size: 15, line: 20, weight: .semibold, relativeTo: .subheadline)
+    /// 안내하는 말.
+    static let note = TypeStyle(size: 15, line: 22, weight: .medium, relativeTo: .subheadline)
+    /// 가게 이름과 시각, 작은 설명.
+    static let caption = TypeStyle(size: 13.5, line: 19, weight: .medium, relativeTo: .footnote)
+    static let small = TypeStyle(size: 15, line: 22, weight: .semibold, relativeTo: .subheadline)
+    static let smallStrong = TypeStyle(size: 15, line: 22, weight: .bold, relativeTo: .subheadline)
+    /// 그림 아래의 용도.
+    static let tile = TypeStyle(size: 14, line: 19, weight: .semibold, relativeTo: .footnote)
     /// 막대그래프의 "1일", 요일.
-    static let axis = TypeStyle(size: 13, line: 18, weight: .regular, relativeTo: .caption)
-    /// 달력의 날짜와 그날 쓴 돈.
-    static let calendarDay = TypeStyle(size: 16, line: 28, weight: .medium, relativeTo: .callout)
-    static let calendarAmount = TypeStyle(size: 12, line: 16, weight: .regular, relativeTo: .caption2)
-    /// 막대그래프의 "오늘".
-    static let axisStrong = TypeStyle(size: 13, line: 18, weight: .semibold, relativeTo: .caption)
-    /// 달력에서 하루 몫을 넘긴 날.
+    static let axis = TypeStyle(size: 12.5, line: 18, weight: .semibold, relativeTo: .caption)
+    static let axisStrong = TypeStyle(size: 12.5, line: 18, weight: .bold, relativeTo: .caption)
+    /// 달력의 날짜와 그날 쓴 돈. 하루 몫을 넘긴 날은 굵게.
+    static let calendarDay = TypeStyle(size: 15.5, line: 22, weight: .semibold, relativeTo: .callout)
+    static let calendarAmount = TypeStyle(
+        size: 12, line: 15, weight: .medium, relativeTo: .caption2, tracking: -0.03)
     static let calendarOverAmount = TypeStyle(
-        size: 12, line: 16, weight: .bold, relativeTo: .caption2)
-
-    func with(_ newWeight: Font.Weight) -> TypeStyle {
-        TypeStyle(size: size, line: line, weight: newWeight, relativeTo: relativeTo)
-    }
-}
-
-extension WalletShape {
-    /// 오늘 쓸 수 있는 돈의 굵기. 많이 남았을수록 굵다.
-    var amountWeight: Font.Weight {
-        switch self {
-        case .plump: .heavy
-        case .normal: .bold
-        case .slim: .medium
-        case .thin, .skinny: .light
-        }
-    }
+        size: 12, line: 15, weight: .bold, relativeTo: .caption2, tracking: -0.03)
+    /// 흰 알약 안의 "초과".
+    static let over = TypeStyle(size: 15, line: 28, weight: .bold, relativeTo: .subheadline)
+    static let smallOver = TypeStyle(size: 13, line: 22, weight: .bold, relativeTo: .footnote)
 }
 
 private struct TypeStyleModifier: ViewModifier {
     @ScaledMetric private var size: CGFloat
     @ScaledMetric private var line: CGFloat
-    private let weight: Font.Weight
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    private let style: TypeStyle
 
     init(_ style: TypeStyle) {
+        self.style = style
         _size = ScaledMetric(wrappedValue: style.size, relativeTo: style.relativeTo)
         _line = ScaledMetric(wrappedValue: style.line, relativeTo: style.relativeTo)
-        weight = style.weight
     }
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: size, weight: weight))
+            .font(
+                AppFont.font(size, legibilityWeight == .bold ? style.weight.heavier : style.weight)
+            )
+            .tracking(size * style.tracking)
             .frame(minHeight: line)
     }
 }
@@ -168,32 +292,6 @@ extension View {
 
     /// 긴 금액은 줄을 바꾸지 않고 크기를 줄인다.
     func amountFits() -> some View { lineLimit(1).minimumScaleFactor(0.5) }
-
-    /// 글자의 속을 비우고 테두리만 남긴다.
-    func hollow(_ isHollow: Bool) -> some View { modifier(Hollow(isHollow: isHollow)) }
-}
-
-/// SwiftUI의 `Text`에는 테두리만 그리는 방법이 없다. 여덟 방향으로 조금씩 옮긴 글자를 겹친 뒤 가운데를 파낸다.
-private struct Hollow: ViewModifier {
-    let isHollow: Bool
-
-    func body(content: Content) -> some View {
-        if isHollow {
-            ZStack {
-                ForEach(0..<8, id: \.self) { index in
-                    let angle = CGFloat(index) * .pi / 4
-                    content.offset(x: cos(angle) * Size.outline, y: sin(angle) * Size.outline)
-                }
-                content.blendMode(.destinationOut)
-            }
-            // 테두리가 바깥으로 나간 만큼 글자 사이를 벌린다.
-            .tracking(Size.outline * 2)
-            // 겹친 것끼리만 파내고 뒤의 배경은 건드리지 않는다.
-            .compositingGroup()
-        } else {
-            content
-        }
-    }
 }
 
 extension Text {
@@ -201,132 +299,180 @@ extension Text {
     static func sentence(_ text: String) -> Text {
         Text(verbatim: text.keepingAmountsWhole).accessibilityLabel(Text(verbatim: text))
     }
-
-    /// "180엔 초과". 금액은 그대로 두고 "초과"만 빨갛게 한다.
-    static func over(_ amount: String) -> Text {
-        Text("\(Text(verbatim: amount)) \(Text(verbatim: "초과").foregroundStyle(Palette.over))")
-    }
 }
 
 // MARK: 여백과 모양
 
 enum Spacing {
-    static let screen: CGFloat = 20
-    static let box: CGFloat = 16
-    static let sections: CGFloat = 32
+    static let screen: CGFloat = 16
+    /// 카드와 상자의 안쪽.
+    static let cardSide: CGFloat = 22
+    static let cardTop: CGFloat = 20
+    static let cardBottom: CGFloat = 20
+    static let panelSide: CGFloat = 18
+    static let panelTop: CGFloat = 15
+    static let panelBottom: CGFloat = 17
+    /// 상자 밖에 두는 글.
+    static let textSide: CGFloat = 8
+    /// 카드, 버튼, 상자 사이.
+    static let blocks: CGFloat = 12
+    static let cards: CGFloat = 10
     static let near: CGFloat = 8
     static let tight: CGFloat = 4
-    /// 용도와 가게 이름 사이.
     static let lines: CGFloat = 2
-    static let blocks: CGFloat = 12
-    static let aboveBar: CGFloat = 11
-    static let rowPadding: CGFloat = 10
-    static let sheetTop: CGFloat = 25
-    static let aboveButtons: CGFloat = 20
-    static let aboveCaption: CGFloat = 6
-    static let aboveResults: CGFloat = 14
-    static let smallButton: CGFloat = 18
-    /// 숫자판이 있는 시트의 위와 아래, 숫자판의 양옆.
-    static let keypadSheetTop: CGFloat = 22
-    static let keypadBottom: CGFloat = 26
-    static let keypadSide: CGFloat = 12
-    /// 제목줄과 금액 사이, 날짜 알약의 안쪽과 오른쪽.
-    static let underTitleBar: CGFloat = 28
-    static let pillPadding: CGFloat = 7
-    static let pillSide: CGFloat = 10
-    /// 상태 표시줄과 화면 제목 사이.
-    static let aboveTitle: CGFloat = 7
-    /// 내역의 달 이동 줄은 상태 표시줄에 조금 붙이고, 화살표가 글자 줄에 맞게 왼쪽으로 뺀다.
-    static let monthTop: CGFloat = -6
-    static let monthSide: CGFloat = -15
-    /// 막대 사이, 달력이 양옆으로 나가는 만큼.
-    static let bars: CGFloat = 3
-    static let aboveBars: CGFloat = 24
-    static let calendarSide: CGFloat = -4
+    static let rows: CGFloat = 14
+    static let box: CGFloat = 16
+    static let sections: CGFloat = 20
+    /// 뒤 카드에서 보이는 줄의 위와 아래.
+    static let backTop: CGFloat = 8
+    static let backBottom: CGFloat = 14
+    /// 카드 안에서 금액과 막대, 막대와 설명 사이.
+    static let aboveBar: CGFloat = 12
+    static let underBar: CGFloat = 9
+    /// 버튼과 알약의 안쪽.
+    static let button: CGFloat = 18
+    static let chip: CGFloat = 14
+    /// 막대 사이.
+    static let dayGap: CGFloat = 4
     /// 아래에서 올라오는 시트의 위.
     static let sheetInside: CGFloat = 28
-    static let aboveSave: CGFloat = 24
+    static let aboveSave: CGFloat = 20
     /// 떠 있는 하단 메뉴에 마지막 줄이 가려지지 않게 두는 자리.
     static let listEnd: CGFloat = 32
-    /// 목표 화면의 묶음 사이.
-    static let goalSections: CGFloat = 40
-    /// 캐릭터 고르기의 버튼 아래.
-    static let pickBottom: CGFloat = 34
-    /// 분석의 묶음 사이, 기록이 없을 때의 위.
-    static let reportSections: CGFloat = 36
-    static let emptyReport: CGFloat = 56
+    static let keypadSide: CGFloat = 12
+    static let keypadBottom: CGFloat = 40
+    /// 캐릭터 고르기의 버튼 아래, 얼굴과 이름 사이.
+    static let pickBottom: CGFloat = 40
+    static let underFace: CGFloat = 10
+    /// 기록이 없을 때의 위.
+    static let empty: CGFloat = 40
     /// 공유 화면의 카드와 화면 끝 사이.
     static let shareCard: CGFloat = 8
 
-    /// 화면 맨 위에서 직접 입력의 제목줄까지. 홈 버튼이 있는 아이폰은 상태 표시줄 바로 밑이다.
+    /// 화면 맨 위에서 제목줄까지. 홈 버튼이 있는 아이폰은 상태 표시줄 바로 밑이다.
     static func aboveTitleBar(safeAreaTop: CGFloat) -> CGFloat {
         safeAreaTop < 40 ? safeAreaTop : safeAreaTop - 6
     }
 }
 
 enum Radius {
-    static let sheet: CGFloat = 28
-    static let box: CGFloat = 16
+    static let card: CGFloat = 26
+    static let panel: CGFloat = 24
+    static let tile: CGFloat = 22
+    static let sheet: CGFloat = 30
+    static let key: CGFloat = 20
+    static let day: CGFloat = 14
     /// 공유 화면의 카드.
     static let shareCard: CGFloat = 36
-    static let segment: CGFloat = 12
-    /// 내역의 달력과 목록을 바꾸는 버튼.
-    static let views: CGFloat = 14
-    static let view: CGFloat = 10
-    static let bar: CGFloat = 2
     /// 캐릭터 얼굴.
-    static let face: CGFloat = 20
+    static let face: CGFloat = 22
 }
 
 enum Size {
-    static let homeButton: CGFloat = 52
+    static let button: CGFloat = 52
+    static let bigButton: CGFloat = 58
     static let touch: CGFloat = 44
-    static let budgetBar: CGFloat = 6
-    /// 숫자판 한 칸의 높이.
-    static let key: CGFloat = 56
-    /// 작은 화면이나 큰 글자에서 결과를 보여줄 자리를 더 남긴다.
+    static let chip: CGFloat = 50
+    static let field: CGFloat = 56
+    static let hairline: CGFloat = 1
+    static let bar: CGFloat = 7
+    static let thinBar: CGFloat = 4
+    /// 뒤 카드가 앞 카드 밑으로 들어가는 만큼.
+    static let overlap: CGFloat = 60
+    /// 숫자판 한 칸의 높이. 화면이 크면 커진다.
+    static let keyRange: ClosedRange<CGFloat> = 46...92
     static let smallKey: CGFloat = 46
-    static let saveButton: CGFloat = 56
-    static let closeIcon: CGFloat = 15
-    /// 직접 입력의 칸 하나, 고른 결제 방법, "용도"라는 말의 폭, 달력의 폭.
-    static let entryBox: CGFloat = 56
-    static let segment: CGFloat = 48
-    static let purposeLabel: CGFloat = 60
-    /// 목표의 "이름"이라는 말과 고른 달의 폭.
-    static let goalLabel: CGFloat = 68
-    static let goalMonth: CGFloat = 88
+    /// 숫자판 위에 두는 카드의 높이. 숫자판 한 칸의 높이를 정할 때 쓴다.
+    static let beforeBuyCards: CGFloat = 220
+    static let headlineCard: CGFloat = 122
+    static let conversion: CGFloat = 26
+    /// 금액 카드와 숫자판 사이에 들어가는 것의 높이. 직접 입력, 안내하는 글, 목표, 정기 결제, 빠진 결제, 긴 안내.
+    static let addDetails: CGFloat = 154
+    static let notes: CGFloat = 84
+    static let goalDetails: CGFloat = 196
+    static let recurringDetails: CGFloat = 212
+    static let reportDetails: CGFloat = 156
+    static let longNotes: CGFloat = 120
+    /// 뒤 카드의 한 줄.
+    static let backRow: CGFloat = 34
+    /// 아이콘. docs/design-v2.md 5장.
+    static let homeIcon: CGFloat = 55
+    static let rowIcon: CGFloat = 40
+    static let pickIcon: CGFloat = 42
+    static let gridIcon: CGFloat = 52
+    static let cardIcon: CGFloat = 74
+    static let chipIcon: CGFloat = 24
+    static let emptyIcon: CGFloat = 46
+    /// 홈의 작은 카드, 직접 입력과 전체 용도의 칸.
+    static let recordTile: CGFloat = 126
+    static let recordTileWidth: CGFloat = 151
+    static let pickTile: CGFloat = 92
+    static let morePicks: CGFloat = 44
+    static let gridTile: CGFloat = 118
+    static let segment: CGFloat = 38
+    /// 내역에서 뒤에 겹친 카드가 보이는 높이와, 한 줄로 줄어든 카드.
+    static let peek: CGFloat = 38
+    static let smallCard: CGFloat = 60
+    static let settingRow: CGFloat = 52
+    static let resultRow: CGFloat = 56
+    /// 달력의 폭(날짜 고르기)과 칸.
     static let calendar: CGFloat = 320
+    static let calendarCell: CGFloat = 48
+    static let calendarToday: CGFloat = 30
+    /// 입력 칸의 이름과 고른 달의 폭.
+    static let fieldLabel: CGFloat = 60
+    static let goalMonth: CGFloat = 88
+    static let closeIcon: CGFloat = 17
+    static let chevron: CGFloat = 13
+    static let menuChevron: CGFloat = 12
+    static let monthChevron: CGFloat = 18
+    static let checkmark: CGFloat = 16
+    /// 내용이 긴 시트가 차지하는 화면의 비율.
+    static let tallSheet: CGFloat = 0.66
+    /// 하루하루의 막대.
+    static let dayBars: CGFloat = 86
+    static let lowBar: CGFloat = 7
+    static let emptyBar: CGFloat = 3
+    /// 남은 날의 점선. 점의 굵기와 간격, 그 위에 글자를 둘 때 있어야 하는 높이.
+    static let paceDot: CGFloat = 1.7
+    static let paceGap: CGFloat = 6
+    static let paceText: CGFloat = 50
+    /// 남은 날이 이보다 적으면 글자가 막대와 겹친다.
+    static let paceTextDays = 10
+    /// 분석의 가장 짧은 막대. 가장 긴 막대에 대한 비율.
+    static let lowRatio: CGFloat = 0.02
+    static let comparisonName: CGFloat = 88
+    static let comparisonAmount: CGFloat = 76
     /// 캐릭터 얼굴(52×44의 두 배)과, 고른 얼굴의 테두리. 얼굴과 테두리 사이도 같은 만큼 띄운다.
     static let faceWidth: CGFloat = 104
     static let faceHeight: CGFloat = 88
     static let faceRing: CGFloat = 3
-    /// 설정 한 줄.
-    static let settingRow: CGFloat = 60
-    static let chevron: CGFloat = 14
-    /// 통화 버튼의 화살표, 고른 통화의 표시.
-    static let menuChevron: CGFloat = 11
-    static let checkmark: CGFloat = 16
-    /// 내용이 긴 시트가 차지하는 화면의 비율.
-    static let tallSheet: CGFloat = 0.62
-    /// 내역.
-    static let monthName: CGFloat = 104
-    static let monthChevron: CGFloat = 18
-    static let bars: CGFloat = 132
-    /// 남은 날의 점선. 점의 굵기와 간격, 그 위에 글자를 둘 때 있어야 하는 높이.
-    static let paceDot: CGFloat = 1.5
-    static let paceGap: CGFloat = 6
-    static let paceText: CGFloat = 56
-    /// 남은 날이 이보다 적으면 글자가 막대와 겹친다.
-    static let paceTextDays = 10
-    static let lowBar: CGFloat = 4
-    static let emptyBar: CGFloat = 3
-    /// 분석의 가장 짧은 막대. 가장 긴 막대에 대한 비율.
-    static let lowRatio: CGFloat = 0.02
-    static let view: CGFloat = 36
-    static let calendarCell: CGFloat = 56
-    static let calendarToday: CGFloat = 28
-    /// 속이 빈 금액의 테두리.
-    static let outline: CGFloat = 1.25
+    static let pickedRing: CGFloat = 2
+}
+
+/// 장면이 있는 화면에서 카드와 그림을 두는 자리. 캐릭터마다 머리와 발의 높이가 다르다.
+struct SceneLayout {
+    /// 앞 카드의 위쪽 끝.
+    let cardTop: CGFloat
+    /// 그림을 위로 올리는 만큼.
+    let shift: CGFloat
+    let bubbleTop: CGFloat
+
+    /// 장면의 아래쪽 끝. 카드 뒤에 가려진다.
+    var height: CGFloat { cardTop + SceneMetrics.underCard }
+}
+
+extension Companion {
+    var scene: SceneLayout {
+        switch self {
+        case .bulk: SceneLayout(cardTop: 292, shift: 30, bubbleTop: 66)
+        case .dust: SceneLayout(cardTop: 322, shift: 8, bubbleTop: 51)
+        case .god: SceneLayout(cardTop: 292, shift: 44, bubbleTop: 62)
+        }
+    }
+
+    /// 장면의 위쪽이 밝아서 상태 표시줄의 글자가 어두워야 하는지.
+    func isSceneBright(_ shape: WalletShape) -> Bool { !(self == .bulk && shape == .skinny) }
 }
 
 /// 도트 장면. 도트 한 점은 화면의 2다.
@@ -337,14 +483,20 @@ enum SceneMetrics {
     static let dotsHigh = 180
     static let width = CGFloat(dotsWide) * dot
     static let height = CGFloat(dotsHigh) * dot
-    static let sheetStart: CGFloat = 332
+    /// 카드 뒤로 장면이 더 내려가는 만큼.
+    static let underCard: CGFloat = 24
+    /// 캐릭터 고르기의 시트가 시작하는 곳과, 그때 그림을 올리는 만큼.
+    static let sheetStart: CGFloat = 320
+    static let sheetShift: CGFloat = 22
     /// 홈의 금액이 굴러가는 시간과, 덮고 있던 화면이 내려가기를 기다리는 시간(초).
     static let amountRoll = 0.6
     static let amountWait = 0.3
+    /// 카드 색이 바뀌는 시간(초).
+    static let toneChange = 0.3
 
     static let bubbleFont = "Galmuri11-Bold"
     static let bubbleFontSize: CGFloat = 24
-    static let bubbleTop: CGFloat = 57
+    static let bubbleTop: CGFloat = 62
     static let bubblePaddingX: CGFloat = 14
     static let bubblePaddingY: CGFloat = 4
     static let bubbleLineSpacing: CGFloat = 2
@@ -364,6 +516,8 @@ enum SceneMetrics {
     static let bulkWallRepeat: CGFloat = 40 * dot
     /// 벌크 4→5단계 동작에서 표지판이 벽에서 떨어지기 시작하는 그림.
     static let bulkSignFallFrame = 11
+    /// 표지판을 보여줄 때 말풍선이 비켜 가는 왼쪽 자리.
+    static let bulkSignEnd: CGFloat = 100
 
     /// 분석에서 장면의 가운데만 보여줄 때 위에서 자르는 만큼, 높이, 그 안의 말풍선.
     static let cardTop: CGFloat = 45
@@ -378,12 +532,12 @@ enum SceneMetrics {
     static let stripBubbleTop: CGFloat = 7
 
     /// 홈 버튼이 있는 아이폰은 상태 표시줄이 낮아서 말풍선도 올린다.
-    static func bubbleTop(safeAreaTop: CGFloat) -> CGFloat {
-        safeAreaTop < 40 ? safeAreaTop : bubbleTop
+    static func bubbleTop(_ usual: CGFloat, safeAreaTop: CGFloat) -> CGFloat {
+        safeAreaTop < 40 ? safeAreaTop : usual
     }
 
-    /// 캐릭터가 말풍선에 가려지지 않게 장면을 올릴 수 있는 만큼.
-    static func maxLift(bubbleTop: CGFloat) -> CGFloat {
-        characterTop - bubbleTop - buttonCircle
+    /// 캐릭터가 말풍선에 가려지지 않게 장면을 더 올릴 수 있는 만큼.
+    static func maxLift(bubbleTop: CGFloat, shift: CGFloat) -> CGFloat {
+        max(0, characterTop - shift - bubbleTop - buttonCircle)
     }
 }

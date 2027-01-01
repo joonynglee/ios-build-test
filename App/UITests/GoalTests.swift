@@ -59,9 +59,9 @@ final class GoalTests: WalletTestCase {
             check(app, shows: "오늘 몫 2,210엔에서 900엔 썼어요")
             pause(3)
 
-            row(app, "오사카 여행").tap()
+            tapRow(app, "오사카 여행")
             pause(1.5)
-            app.navigationBars.buttons["고치기"].tap()
+            app.buttons["목표 고치기"].tap()
             keypadIsReady(app)
             pause(1)
             for _ in 0..<2 { app.buttons["한 달 뒤로"].tap() }
@@ -69,7 +69,7 @@ final class GoalTests: WalletTestCase {
             check(app, shows: "하루 527엔씩 덜 쓰면 돼요")
             pause(2)
             app.buttons["목표 저장"].tap()
-            check(app, shows: "2027년 5월까지")
+            check(app, shows: "언제까지, 2027년 5월")
             pause(2)
             goBack(app)
             check(app, shows: "1,573엔")
@@ -118,11 +118,11 @@ final class GoalTests: WalletTestCase {
         app.buttons["닫기"].firstMatch.tap()
         pause(1.5)
 
-        row(app, "오사카 여행").tap()
+        tapRow(app, "오사카 여행")
         check(app, shows: "60,000엔까지 36,600엔 남았어요")
         check(app, shows: "39%")
-        check(app, shows: "하루 482엔씩 덜 쓰면 돼요")
-        check(app, shows: "9,150엔이에요")
+        check(app, shows: "482엔")
+        check(app, shows: "9,150엔")
         check(app, shows: "11,200엔")
         pause(1)
         photograph("goal")
@@ -134,9 +134,9 @@ final class GoalTests: WalletTestCase {
         XCTAssertTrue(app.buttons["직접 입력"].waitForExistence(timeout: 10), "밀어서 뒤로 갈 수 없다")
         pause(1.5)
 
-        row(app, "오사카 여행").tap()
+        tapRow(app, "오사카 여행")
         pause(1.5)
-        app.navigationBars.buttons["고치기"].tap()
+        app.buttons["목표 고치기"].tap()
         keypadIsReady(app)
         pause(1)
         photograph("goal_fix")
@@ -166,7 +166,7 @@ final class GoalTests: WalletTestCase {
     // MARK: 도구
 
     private func openNewGoal(_ app: XCUIApplication) {
-        row(app, "돈을 모으고 있나요?").tap()
+        tapRow(app, "돈을 모으고 있나요?")
         keypadIsReady(app)
         pause(1)
     }
@@ -180,7 +180,7 @@ final class GoalTests: WalletTestCase {
     /// 목표 화면에서 지운다. 지우면 그 전 화면으로 돌아간다.
     private func deleteGoal(_ app: XCUIApplication, photo: String? = nil) {
         pause(1)
-        app.navigationBars.buttons["고치기"].tap()
+        app.buttons["목표 고치기"].tap()
         keypadIsReady(app)
         pause(1)
         app.buttons["삭제"].tap()

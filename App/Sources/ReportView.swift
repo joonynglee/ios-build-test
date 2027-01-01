@@ -22,41 +22,40 @@ struct ReportView: View {
     var body: some View {
         let analysis = model.analysis(of: cycle)
         if analysis.uses.isEmpty {
-            empty
+            EmptyMonth(
+                title: hasPayments
+                    ? "예산에 넣은 기록이 아직 없어요"
+                    : isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요",
+                detail: isNow && !hasPayments ? "돈을 쓰면 어디에 썼는지 정리해 드려요" : nil,
+                add: isNow && !hasPayments ? addPayment : nil)
         } else {
-            VStack(alignment: .leading, spacing: 0) {
-                if let comparison = analysis.comparison {
-                    Note(
-                        title: title(of: comparison), detail: detail(of: comparison),
-                        style: .section
-                    )
-                    .padding(.top, Spacing.underTitleBar)
+            VStack(alignment: .leading, spacing: Spacing.blocks) {
+                if let comparison = analysis.comparison { compare(comparison) }
+                VStack(alignment: .leading, spacing: Spacing.rows) {
+                    header("어디에 썼나")
+                    UseBars(uses: analysis.uses, rest: analysis.rest, currency: model.currency)
                 }
-                header("어디에 썼나")
-                    .padding(.top, Spacing.reportSections)
-                UseBars(uses: analysis.uses, rest: analysis.rest, currency: model.currency)
-                    .padding(.top, Spacing.blocks)
+                .panel()
                 if analysis.growth != nil || analysis.shop != nil {
-                    header("눈에 띄는 점")
-                        .padding(.top, Spacing.reportSections)
-                    VStack(alignment: .leading, spacing: Spacing.aboveResults) {
+                    VStack(alignment: .leading, spacing: Spacing.rows) {
+                        header("눈에 띄는 점")
                         if let growth = analysis.growth, let comparison = analysis.comparison {
                             Note(
+                                icon: PurposeIcon(growth.use.name ?? ""),
                                 title: title(of: growth, since: comparison),
                                 detail: "\(name) \(growth.use.count)번, "
                                     + growth.use.amount.text(model.currency))
                         }
                         if let shop = analysis.shop {
                             Note(
-                                title: "\(shop.name)에 \(shop.count)번 갔어요",
+                                icon: .store, title: "\(shop.name)에 \(shop.count)번 갔어요",
                                 detail: "모두 \(shop.amount.text(model.currency))")
                         }
                     }
-                    .padding(.top, Spacing.blocks)
+                    .panel()
                 }
                 if let kept = analysis.kept {
                     KeptCard(kept: kept, monthText: cycleText, player: player)
-                        .padding(.top, Spacing.reportSections)
                         // 기간을 옮기거나 지난 기록을 고치면 그에 맞는 모습으로 새로 시작한다.
                         .id([cycle.start.year, cycle.start.month, cycle.start.day, kept.days, kept.total])
                         .id(ObjectIdentifier(player))
@@ -70,6 +69,36 @@ struct ReportView: View {
             .typeStyle(.section)
             .foregroundStyle(Palette.text)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 지난번과 비교한 한 문장과 막대 두 개.
+    private func compare(_ comparison: MonthAnalysis.Comparison) -> some View {
+        let most = CGFloat(max(comparison.spent, comparison.previousSpent, 1))
+        return VStack(alignment: .leading, spacing: Spacing.near) {
+            Text.sentence(title(of: comparison))
+                .typeStyle(.section)
+                .foregroundStyle(Palette.text)
+            VStack(spacing: Spacing.tight) {
+                ComparisonBar(
+                    name: span(comparison.day), amount: comparison.spent.text(model.currency),
+                    ratio: CGFloat(comparison.spent) / most, fill: Fill.quietBar)
+                ComparisonBar(
+                    name: span(comparison.previousDay),
+                    amount: comparison.previousSpent.text(model.currency),
+                    ratio: CGFloat(comparison.previousSpent) / most, fill: Fill.pastBar)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(detail(of: comparison))
+        }
+        .panel()
+    }
+
+    /// "12월 1~13일". 한 달 전체면 "11월".
+    private func span(_ day: Day) -> String {
+        let cycle = model.plan.cycle(on: day)
+        if !isNow, cycle.isCalendarMonth { return day.monthText(today: model.today) }
+        return cycle.isCalendarMonth
+            ? "\(day.month)월 1~\(day.day)일" : "\(day.month)월 \(day.day)일까지"
     }
 
     // MARK: 문장
@@ -114,45 +143,68 @@ struct ReportView: View {
             $0.transaction.kind == .payment && cycle.contains($0.transaction.day)
         }
     }
+}
 
-    private var empty: some View {
-        VStack(spacing: Spacing.tight) {
-            Text(
-                hasPayments
-                    ? "예산에 넣은 기록이 아직 없어요"
-                    : isNow ? "\(cycleText) 기록이 아직 없어요" : "\(cycleText) 기록이 없어요"
-            )
-            .typeStyle(.section)
-            .foregroundStyle(Palette.text)
-            if isNow, !hasPayments {
-                Text("돈을 쓰면 어디에 썼는지 정리해 드려요")
-                    .typeStyle(.note)
-                    .foregroundStyle(Palette.secondaryText)
-                Button(action: addPayment) { SecondaryLabel(title: "직접 입력", isWide: false) }
-                    .buttonStyle(.plain)
-                    .padding(.top, Spacing.box)
+/// 비교하는 막대 한 줄.
+private struct ComparisonBar: View {
+    let name: String
+    let amount: String
+    let ratio: CGFloat
+    let fill: LinearGradient
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.tight) {
+                title
+                value
+                bar
+            }
+        } else {
+            HStack(spacing: Spacing.cards) {
+                title.frame(width: Size.comparisonName, alignment: .leading)
+                bar
+                value.frame(width: Size.comparisonAmount, alignment: .trailing)
             }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.emptyReport)
+    }
+
+    private var title: some View {
+        Text(name)
+            .typeStyle(.caption)
+            .amountFits()
+            .foregroundStyle(Palette.secondaryText)
+    }
+
+    private var value: some View { Amount(amount, style: .rowAmount) }
+
+    private var bar: some View {
+        RatioBar(ratio: max(Size.lowRatio, ratio), fill: fill, track: Palette.track)
     }
 }
 
-/// 한 문장과 그 아래의 작은 설명.
+/// 그림, 한 문장, 그 아래의 작은 설명.
 private struct Note: View {
+    var icon: PurposeIcon?
     let title: String
     let detail: String
-    var style = TypeStyle.rowTitle
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lines) {
-            Text.sentence(title)
-                .typeStyle(style)
-                .foregroundStyle(Palette.text)
-            Text.sentence(detail)
-                .typeStyle(.caption)
-                .foregroundStyle(Palette.caption)
+        HStack(spacing: Spacing.rows) {
+            if let icon, !typeSize.isAccessibilitySize {
+                IconView(icon: icon, size: Size.rowIcon)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text.sentence(title)
+                    .typeStyle(icon == nil ? .section : .rowTitle)
+                    .foregroundStyle(Palette.text)
+                Text.sentence(detail)
+                    .typeStyle(.caption)
+                    .foregroundStyle(Palette.secondaryText)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -165,43 +217,46 @@ private struct UseBars: View {
     let rest: MonthAnalysis.Rest?
     let currency: Currency
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var most: Int { max(uses.first?.amount ?? 0, rest?.amount ?? 0) }
 
     var body: some View {
-        VStack(spacing: Spacing.box) {
-            ForEach(Array(uses.enumerated()), id: \.offset) { index, use in
-                row(use.name ?? "미정", count: use.count, amount: use.amount, isFirst: index == 0)
+        VStack(spacing: Spacing.sections) {
+            ForEach(Array(uses.enumerated()), id: \.offset) { _, use in
+                row(
+                    use.name ?? "미정", icon: PurposeIcon(use.name ?? ""), count: use.count,
+                    amount: use.amount)
             }
             if let rest {
-                row("나머지 \(rest.kinds)가지", count: nil, amount: rest.amount, isFirst: false)
+                row("나머지 \(rest.kinds)가지", icon: .coins, count: nil, amount: rest.amount)
             }
         }
     }
 
-    private func row(_ name: String, count: Int?, amount: Int, isFirst: Bool) -> some View {
-        VStack(spacing: Spacing.aboveCaption) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.near) {
-                Text(name)
-                    .typeStyle(.rowTitle)
-                    .foregroundStyle(Palette.text)
-                if let count {
-                    Text("\(count)번")
-                        .typeStyle(.caption)
-                        .foregroundStyle(Palette.caption)
-                        .fixedSize()
+    private func row(_ name: String, icon: PurposeIcon, count: Int?, amount: Int) -> some View {
+        HStack(spacing: Spacing.rows) {
+            if !typeSize.isAccessibilitySize { IconView(icon: icon, size: Size.rowIcon) }
+            VStack(spacing: Spacing.near) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.near) {
+                    Text(name)
+                        .typeStyle(.rowTitle)
+                        .foregroundStyle(Palette.text)
+                    if let count {
+                        Text("\(count)번")
+                            .typeStyle(.caption)
+                            .foregroundStyle(Palette.secondaryText)
+                            .fixedSize()
+                    }
+                    Spacer(minLength: 0)
+                    Amount(amount.text(currency), style: .rowAmount)
+                        .layoutPriority(1)
                 }
-                Spacer(minLength: Spacing.near)
-                Text(amount.text(currency))
-                    .typeStyle(.rowAmount)
-                    .monospacedDigit()
-                    .amountFits()
-                    .foregroundStyle(Palette.text)
-                    .layoutPriority(1)
+                // 그릴 때만 쓰는 비율이고 금액 계산에는 쓰지 않는다. 아주 적어도 조금은 보이게 한다.
+                RatioBar(
+                    ratio: max(Size.lowRatio, CGFloat(amount) / CGFloat(max(most, 1))),
+                    fill: Fill.quietBar, track: Palette.track)
             }
-            // 그릴 때만 쓰는 비율이고 금액 계산에는 쓰지 않는다. 아주 적어도 조금은 보이게 한다.
-            RatioBar(
-                ratio: max(Size.lowRatio, CGFloat(amount) / CGFloat(most)),
-                fill: isFirst ? Palette.text : Palette.bar, track: .clear)
         }
         .accessibilityElement(children: .combine)
     }
@@ -238,13 +293,13 @@ private struct KeptCard: View {
         VStack(alignment: .leading, spacing: Spacing.blocks) {
             Note(
                 title: kept.text,
-                detail: "\(monthText)의 \(player.companion.name)는 이런 모습이에요", style: .section)
+                detail: "\(monthText)의 \(player.companion.name)는 이런 모습이에요")
             SceneView(
                 player: player, isShown: isVisible,
                 bubbleTop: SceneMetrics.cardTop + SceneMetrics.cardBubbleTop
             )
             .croppedToCard()
-            .padding(.horizontal, -Spacing.screen)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
             ShareLink(
                 item: shared,
@@ -256,6 +311,7 @@ private struct KeptCard: View {
             }
             .buttonStyle(.plain)
         }
+        .panel()
         #if DEBUG
             .task { SampleData.save(shared) }
         #endif

@@ -101,7 +101,7 @@ final class ShareTests: WalletTestCase {
         openAddPayment(app)
         Keypad(app).type("300")
         type("간식", in: app)
-        app.buttons["현금"].tap()
+        pickMethod("현금", in: app)
         app.buttons["지출 저장"].tap()
         XCTAssertTrue(app.buttons["다른 사진"].waitForExistence(timeout: 10))
         check(app, row: "카페", has: ["480엔"])

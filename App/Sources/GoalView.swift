@@ -13,20 +13,22 @@ struct GoalView: View {
             if let progress = model.goalProgress {
                 GoalDetails(
                     progress: progress, currency: model.currency, today: model.today,
-                    thisCycle: model.cycle.nowText
-                ) {
-                    isEditing = true
-                }
+                    thisCycle: model.cycle.nowText)
             }
         }
-        .background(Palette.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.visible, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("고치기") { isEditing = true }
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                isEditing = true
+            } label: {
+                SecondaryLabel(title: "목표 고치기", height: Size.bigButton)
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Spacing.screen)
+            .padding(.bottom, Spacing.near)
         }
+        .background { PageBackground() }
+        .statusBar(isOnBrightScene: false)
+        .pageTitle("목표")
         .fullScreenCover(isPresented: $isEditing) {
             // 목표를 지웠으면 보여줄 것이 없다.
             if model.plan.goal == nil { dismiss() }
@@ -42,7 +44,8 @@ private struct GoalDetails: View {
     let today: Day
     /// "이번 달", "이번 기간"
     let thisCycle: String
-    let edit: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var goal: Goal { progress.goal }
 
@@ -53,7 +56,7 @@ private struct GoalDetails: View {
             : "\(amount)까지 \(progress.left.text(currency)) 남았어요"
     }
 
-    /// 이번 달에 어떻게 하면 되는지. 다 모았으면 할 말이 없다.
+    /// 늦었거나 생활비로 모자랄 때, 어떻게 하면 되는지.
     private var advice: (title: String, note: String)? {
         if progress.isLate {
             return (
@@ -61,45 +64,22 @@ private struct GoalDetails: View {
                 "지금은 오늘 쓸 수 있는 돈에서 빼지 않아요.\n날짜를 늦추면 다시 나눠서 모을 수 있어요."
             )
         }
-        guard progress.left > 0 else { return nil }
-        let share =
-            "\(thisCycle)에 모을 돈은 \(progress.toSaveThisMonth.text(currency))\(currency.particle("이에요", "예요"))."
-        return (
-            progress.paceText(currency),
-            progress.exceedsBudget
-                ? "\(share)\n금액을 줄이거나 날짜를 늦출 수 있어요."
-                : "\(share)\n홈의 “오늘 쓸 수 있는 돈”은 이미 그만큼 뺀 금액이에요."
-        )
+        guard progress.left > 0, progress.exceedsBudget else { return nil }
+        return (progress.paceText(currency), "금액을 줄이거나 날짜를 늦출 수 있어요.")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.goalSections) {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: Spacing.tight) {
-                    Text(goal.name)
-                        .typeStyle(.section)
-                        .foregroundStyle(Palette.text)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(progress.saved.text(currency))
-                        .typeStyle(.amount)
-                        .amountFits()
-                        .foregroundStyle(Palette.text)
-                    Text.sentence(summary)
-                        .typeStyle(.note)
-                        .foregroundStyle(Palette.secondaryText)
+        VStack(alignment: .leading, spacing: Spacing.sections) {
+            CardStack {
+                card
+            } back: {
+                BackCardRow(title: "언제까지") {
+                    Text(goal.until.yearMonthText).typeStyle(.rowAmount).amountFits()
                 }
-                RatioBar(ratio: CGFloat(progress.percent) / 100)
-                    .padding(.top, Spacing.aboveButtons)
-                HStack {
-                    Text("\(progress.percent)%")
-                    Spacer(minLength: Spacing.near)
-                    Text("\(goal.until.yearMonthText)까지")
-                }
-                .typeStyle(.caption)
-                .foregroundStyle(Palette.caption)
-                .padding(.top, Spacing.near)
+                .frame(minHeight: Size.backRow)
+                .backCard()
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
             if let advice {
                 VStack(alignment: .leading, spacing: Spacing.tight) {
                     Text.sentence(advice.title)
@@ -109,53 +89,126 @@ private struct GoalDetails: View {
                     Text.sentence(advice.note)
                         .typeStyle(.note)
                         .foregroundStyle(Palette.secondaryText)
-                    if progress.isLate {
-                        Button(action: edit) {
-                            Text("날짜 늦추기")
-                                .typeStyle(.button)
-                                .foregroundStyle(Palette.text)
-                                .padding(.horizontal, Spacing.smallButton)
-                                .frame(minHeight: Size.touch)
-                                .background(
-                                    Palette.softSurface,
-                                    in: RoundedRectangle(
-                                        cornerRadius: Radius.box, style: .circular))
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, Spacing.near)
-                    }
+                }
+                .panel()
+            }
+            if !progress.isLate, progress.left > 0 {
+                PanelRows {
+                    ValueRow(
+                        title: "\(thisCycle)에 모을 돈",
+                        amount: progress.toSaveThisMonth.text(currency))
+                    PanelLine()
+                    ValueRow(title: "하루에 덜 쓸 돈", amount: progress.lessPerDay.text(currency))
                 }
             }
-            VStack(alignment: .leading, spacing: Spacing.blocks) {
-                Text("매달 남긴 생활비")
-                    .typeStyle(.section)
-                    .foregroundStyle(Palette.text)
-                    .accessibilityAddTraits(.isHeader)
-                if !progress.months.isEmpty {
-                    VStack(spacing: Spacing.rowPadding) {
+            if !progress.months.isEmpty {
+                VStack(alignment: .leading, spacing: Spacing.near) {
+                    Text("매달 남긴 생활비")
+                        .typeStyle(.rowTitle)
+                        .foregroundStyle(Palette.text)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, Spacing.textSide)
+                    PanelRows {
                         ForEach(progress.months, id: \.cycle) { month in
-                            HStack(spacing: Spacing.near) {
-                                Text(month.cycle.text(today: today))
-                                    .typeStyle(.rowTitle)
-                                Spacer(minLength: 0)
-                                Text(month.saved.text(currency))
-                                    .typeStyle(.rowAmount)
-                                    .amountFits()
-                            }
-                            .foregroundStyle(Palette.text)
-                            .accessibilityElement(children: .combine)
+                            if month.cycle != progress.months.first?.cycle { PanelLine() }
+                            ValueRow(
+                                title: month.cycle.text(today: today),
+                                amount: month.saved.text(currency))
                         }
                     }
                 }
-                Text("\(thisCycle == "이번 달" ? "한 달" : "기간")이 끝나면 남은 생활비를 모은 돈으로 세어요.\n앱이 실제 돈을 옮기지는 않아요.")
-                    .typeStyle(.caption)
-                    .foregroundStyle(Palette.caption)
             }
+            Text(
+                "\(thisCycle == "이번 달" ? "한 달" : "기간")이 끝나면 남은 생활비를 모은 돈으로 세어요.\n앱이 실제 돈을 옮기지는 않아요."
+            )
+            .typeStyle(.note)
+            .foregroundStyle(Palette.secondaryText)
+            .padding(.horizontal, Spacing.textSide)
         }
-        .padding(.top, Spacing.blocks)
+        .padding(.top, Spacing.near)
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.listEnd)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Spacing.blocks) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(goal.name)
+                        .typeStyle(.label)
+                        .foregroundStyle(Palette.cardText)
+                    Amount(progress.saved.text(currency), style: .hero)
+                }
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize {
+                    IconView(icon: .suitcase, size: Size.cardIcon, isOnCard: true)
+                }
+            }
+            RatioBar(ratio: CGFloat(progress.percent) / 100)
+                .padding(.top, Spacing.rows)
+            HStack(spacing: Spacing.near) {
+                Text(
+                    progress.left == 0 ? "다 모았어요" : "\(progress.left.text(currency)) 남았어요")
+                Spacer(minLength: 0)
+                Text("목표 \(goal.amount.text(currency))")
+            }
+            .typeStyle(.cardDetail)
+            .amountFits()
+            .foregroundStyle(Palette.cardDetail)
+            .padding(.top, Spacing.underBar)
+        }
+        .waveCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(goal.name), \(progress.saved.text(currency)) 모았어요. \(summary), \(progress.percent)%")
+    }
+}
+
+/// 이름과 금액 한 줄. 누를 수 없다.
+struct ValueRow: View {
+    let title: String
+    let amount: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.near) {
+                name
+                Spacer(minLength: 0)
+                value
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                name
+                value
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: Size.resultRow, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(title)
+            .typeStyle(.label)
+            .foregroundStyle(Palette.value)
+    }
+
+    private var value: some View { Amount(amount, style: .rowAmount) }
+}
+
+extension View {
+    /// 밀어서 여는 화면의 가운데 제목. 글꼴과 색을 다른 화면의 제목과 맞춘다.
+    func pageTitle(_ title: String) -> some View {
+        navigationBarTitleDisplayMode(.inline)
+            .toolbarVisibility(.visible, for: .navigationBar)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .typeStyle(.bar)
+                        .foregroundStyle(Palette.text)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
     }
 }
 

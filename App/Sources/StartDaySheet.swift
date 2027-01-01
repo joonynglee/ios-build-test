@@ -52,7 +52,7 @@ struct StartDaySheet: View {
                 .padding(.top, Spacing.blocks)
             SaveButton(
                 title: isSame ? "지금 쓰는 시작일이에요" : "\(monthlyDayText(picked))로 바꾸기",
-                companion: model.companion, isReady: !isSame, action: save
+                isReady: !isSame, action: save
             )
             .padding(.top, Spacing.box)
         }
@@ -66,13 +66,16 @@ struct StartDaySheet: View {
             picked = day
         } label: {
             Text(day == CycleStart.lastDay ? "매달 말일" : "\(day)")
-                .typeStyle(isOn ? .button : .body)
+                .typeStyle(isOn ? .rowTitle : .label)
                 .amountFits()
-                .foregroundStyle(Palette.text)
+                .foregroundStyle(isOn ? Palette.onLight : Palette.text)
                 .frame(maxWidth: .infinity, minHeight: Size.touch)
-                .background(
-                    isOn ? Palette.pill : .clear,
-                    in: RoundedRectangle(cornerRadius: Radius.segment, style: .circular))
+                .background {
+                    if isOn {
+                        RoundedRectangle(cornerRadius: Radius.day, style: .continuous)
+                            .fill(Fill.light)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -122,6 +122,9 @@ extension Cycle {
 extension MonthAnalysis.Kept {
     /// "12일 중 8일은 하루 몫을 지켰어요"
     var text: String { "\(total)일 중 \(days)일은 하루 몫을 지켰어요" }
+
+    /// 카드 모서리에 쓰는 짧은 말.
+    var shortText: String { "\(total)일 중 \(days)일 지킴" }
 }
 
 /// 매달 며칠인지. "10일", "말일".

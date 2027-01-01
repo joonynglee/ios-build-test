@@ -93,8 +93,13 @@ class WalletTestCase: XCTestCase {
         found.tap()
     }
 
+    /// 글자 칸에 적는다. 직접 입력에서는 전체 용도를 열어서 적고 돌아온다.
     func type(_ purpose: String, into label: String = "용도", in app: XCUIApplication) {
         let field = app.textFields[label]
+        let more = app.buttons["용도 더 보기"]
+        let opensAll = label == "용도" && more.exists && more.isHittable
+        if opensAll { more.tap() }
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         pause(1)
         field.typeText(purpose)
@@ -102,6 +107,26 @@ class WalletTestCase: XCTestCase {
         field.typeText("\n")
         pause(1)
         XCTAssertEqual(field.value as? String, purpose)
+        if opensAll {
+            app.buttons["용도 저장"].firstMatch.tap()
+            XCTAssertTrue(more.wait(for: \.isHittable, toEqual: true, timeout: 10))
+            pause(1)
+        }
+    }
+
+    /// 직접 입력에서 결제 방법을 고른다.
+    func pickMethod(_ name: String, in app: XCUIApplication) {
+        row(app, "결제 방법").tap()
+        let choice = app.buttons[name].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), app.debugDescription)
+        pause(1)
+        choice.tap()
+        checkMethod(name, in: app)
+        pause(1)
+    }
+
+    func checkMethod(_ name: String, in app: XCUIApplication) {
+        XCTAssertTrue(row(app, "결제 방법, 지금은 \(name)").waitForExistence(timeout: 10))
     }
 
     /// 사람처럼 홈 화면의 아이콘을 눌러 켠다.
@@ -112,6 +137,25 @@ class WalletTestCase: XCTestCase {
         pause(0.5)
         icon.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+    }
+
+    /// 아이폰이 알림을 허용할지 물으면 허용한다. 이미 허용했으면 묻지 않는다.
+    /// iOS 버전마다 묻는 창이 속한 곳이 달라서 버튼을 여러 곳에서 찾는다.
+    @discardableResult
+    func allowNotices(_ app: XCUIApplication) -> Bool {
+        let places = [XCUIApplication(bundleIdentifier: "com.apple.springboard"), app]
+        let allow = NSPredicate(format: "label IN %@", ["Allow", "허용"])
+        for _ in 0..<8 {
+            for place in places {
+                let button = place.buttons.matching(allow).firstMatch
+                if button.exists {
+                    button.tap()
+                    return true
+                }
+            }
+            pause(1)
+        }
+        return false
     }
 
     func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }

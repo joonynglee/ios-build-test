@@ -41,6 +41,9 @@ final class ScenePlayer {
 
     var picture: SceneMotion.Picture { motion.picture }
 
+    /// 지금 보이는 단계. 옮기는 중이면 떠나온 단계다.
+    var shape: WalletShape { motion.shape }
+
     /// 그림을 아직 다 불러오지 않았으면 그 단계의 정지 그림.
     var image: Image {
         if let frame = art?[motion.picture] {

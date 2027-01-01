@@ -118,16 +118,49 @@ history_looks() {
   shot history_large light history -open history
   text_size large
 }
+# 새 디자인의 시안(docs/screens/v2)과 나란히 비교할 화면. 예시의 금액도 시안과 같다.
+new_looks() {
+  shot home light godreport
+  shot home_over light over
+  shot home_many light dust
+  shot home_empty light bulkstart
+  shot home_bottom light goal -bottom YES
+  shot home_no_budget light nobudget
+  shot before_buy light godreport -open buy -amount 780
+  shot before_buy_over light report -open buy -amount 2980
+  shot before_buy_month light dust -open buy -amount 61100
+  shot before_buy_no_budget light nobudget -open buy -amount 0
+  shot history light report -open history
+  shot history_list light report -open history -list YES
+  shot report light report -open history -report YES
+  shot report_end light report -open history -report YES -ago 1 -bottom YES
+  shot history_empty light empty -open history -list YES
+  shot add light godreport -open add -amount 1200
+  shot add_max light over -open add -amount 9999999
+  shot currency_add light currency -open add -currency KRW -amount 50000
+  shot currency_before_buy light currency -open buy -currency USD -amount 12.50
+  shot pick light first -pick god
+  shot budget light dust -open budget -amount 90000
+  shot goal light goal -open goal
+  shot goal_new light buy -open newgoal -amount 60000
+  shot recurring light payday -open recurring
+  shot start_day light buy -open startday
+  shot settings light godreport -open settings
+  shot missing light buy -open missing -amount 35800
+  text_size accessibility-large
+  shot home_large light over
+  shot before_buy_large light buy -open buy -amount 1600
+  shot add_large light dust -open add -amount 1200
+  shot history_large light history -open history
+  text_size large
+}
 # 커밋 제목에 [고친 것만]이 있으면 고친 화면의 테스트와 사진 몇 장만 하고 끝낸다. 할 것은 그때그때 바꾼다.
 if [ "${CHANGED_ONLY:-false}" = true ]; then
   # 어디선가 멈춰도 결과를 볼 수 있게, 20분이 지나면 그때까지 찍은 것만 남기고 끝낸다. screens.yml의 27분보다 짧아야 한다.
   (sleep 1200; cp "$REC"/*.png out/; echo "시간이 다 돼서 그만둔다" >> out/capture.log; kill $$) > /dev/null 2>&1 &
   GUARD=$!
-  ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/HistoryTests \
-    -only-testing:WalletUITests/NoticeTests -only-testing:WalletUITests/ReportTests
   WAIT=6
-  missing_looks
-  history_looks
+  new_looks
   finish
   exit 0
 fi

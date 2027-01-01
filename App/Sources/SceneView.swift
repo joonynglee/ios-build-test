@@ -6,9 +6,13 @@ struct SceneView: View {
     let player: ScenePlayer
     /// 시트나 다른 화면이 장면을 다 가렸으면 `false`. 움직임도 멈춘다.
     var isShown = true
+    /// 장면에서 보이는 높이. 그 아래는 카드나 시트에 가려진다.
+    var height = SceneMetrics.height
     var bubbleTop = SceneMetrics.bubbleTop
-    /// 자리가 모자란 화면에서 그림을 위로 올리는 만큼.
+    /// 그림을 위로 올리는 만큼.
     var lift: CGFloat = 0
+    /// 왼쪽 위에 닫기 버튼이 있으면 벌크의 벽 표지판을 벽으로 덮는다.
+    var hidesSign = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -23,15 +27,24 @@ struct SceneView: View {
         Playback(isOn: isShown && scenePhase == .active, revision: player.revision)
     }
 
+    /// 그림을 올려서 벌크의 표지판이 말풍선 옆에 오면, 말풍선이 오른쪽으로 비켜 간다.
+    private var showsSign: Bool {
+        player.companion == .bulk && lift > 0 && !hidesSign && player.picture.hasBulkSign
+    }
+
+    private var bubbleSide: CGFloat {
+        SceneMetrics.buttonSide + SceneMetrics.buttonCircle + Spacing.tight
+    }
+
     var body: some View {
         // 가운데를 맞추고 화면 밖으로 나간 양옆은 자른다. 폭에 맞춰 늘리지 않는다.
         Color.clear
             .frame(maxWidth: .infinity)
-            .frame(height: SceneMetrics.height)
-            .overlay {
+            .frame(height: height)
+            .overlay(alignment: .top) {
                 picture
                     .overlay(alignment: .topLeading) {
-                        if lift > 0, player.companion == .bulk, player.picture.hasBulkSign {
+                        if hidesSign, player.companion == .bulk, player.picture.hasBulkSign {
                             signCover
                         }
                     }
@@ -43,10 +56,9 @@ struct SceneView: View {
                 if let line = player.line {
                     SpeechBubble(text: line)
                         .padding(.top, bubbleTop)
-                        // 위쪽 버튼과 겹치지 않게, 양옆을 똑같이 비워 가운데를 지킨다.
-                        .padding(
-                            .horizontal,
-                            SceneMetrics.buttonSide + SceneMetrics.buttonCircle + Spacing.tight)
+                        // 위쪽 버튼과 겹치지 않게 양옆을 비운다.
+                        .padding(.leading, showsSign ? SceneMetrics.bulkSignEnd : bubbleSide)
+                        .padding(.trailing, bubbleSide)
                 }
             }
             .onReceive(
@@ -121,9 +133,9 @@ struct SceneButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: SceneMetrics.buttonIcon, weight: .semibold))
-                .foregroundStyle(Palette.sceneIcon)
+                .foregroundStyle(Palette.scenePaper)
                 .frame(width: SceneMetrics.buttonCircle, height: SceneMetrics.buttonCircle)
-                .background(Palette.scenePaper, in: Circle())
+                .background(Palette.sceneButton, in: Circle())
                 .frame(width: Size.touch, height: Size.touch)
                 .contentShape(Rectangle())
         }
@@ -137,10 +149,17 @@ struct SceneButton: View {
 extension View {
     /// 장면 위로 겹쳐 올라오는 시트의 바탕.
     func sceneSheet() -> some View {
-        background(
-            Palette.background,
-            in: UnevenRoundedRectangle(
+        background {
+            let shape = UnevenRoundedRectangle(
                 topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet,
-                style: .circular))
+                style: .continuous)
+            shape
+                .fill(
+                    LinearGradient(
+                        colors: [Palette.sheetTop, Palette.pageBottom], startPoint: .top,
+                        endPoint: .bottom)
+                )
+                .overlay { shape.strokeBorder(Fill.panelEdge, lineWidth: Size.hairline) }
+        }
     }
 }

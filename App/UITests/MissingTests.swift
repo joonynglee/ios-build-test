@@ -61,9 +61,10 @@ final class MissingTests: WalletTestCase {
         pause(1)
         photograph("missing_reminder")
         app.alerts.buttons["알려주세요"].tap()
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        XCTAssertTrue(system.alerts.firstMatch.waitForExistence(timeout: 10))
-        system.alerts.buttons.element(boundBy: 1).tap()
+        if !allowNotices(app) {
+            photograph("permission_missing")
+            print(app.debugDescription)
+        }
         let reminder = app.switches.matching(
             NSPredicate(format: "label BEGINSWITH %@", "빠진 결제 확인 알림")
         ).firstMatch

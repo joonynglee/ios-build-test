@@ -19,11 +19,13 @@ struct FixAmountView: View {
     var body: some View {
         AmountScreen(
             title: "금액 고치기", label: "실제로 빠져나간 돈", saveTitle: "금액 저장",
-            companion: model.companion, input: $input, save: save
+            icon: PurposeIcon(entry.purposeLabel), input: $input, save: save,
+            detailsHeight: Size.notes
         ) {
             Text("카드사 환율과 수수료 때문에 조금 다를 수 있어요.\n카드 명세서에 나온 금액을 적어주세요.")
                 .typeStyle(.note)
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(Palette.value)
+                .padding(.horizontal, Spacing.textSide)
         }
         .saveFailedAlert(isPresented: $saveFailed)
     }

@@ -36,19 +36,20 @@ struct MissingView: View {
     private var entry: some View {
         AmountScreen(
             title: "빠진 결제 찾기", label: "\(month.month)월 支払い額(Paid)", saveTitle: "비교하기",
-            companion: model.companion, input: $input, save: { paid = input.amount }
+            input: $input, save: { paid = input.amount }, detailsHeight: Size.reportDetails
         ) {
             VStack(alignment: .leading, spacing: Spacing.blocks) {
                 monthBox
                 ForEach(
                     [
                         "PayPay 利用レポート(Usage Report)에서 支払い額(Paid)를 보고 적어주세요",
-                        "Outgoing Total은 보낸 돈이 섞여 있어서 아니에요",
+                        "出金 合計(Outgoing Total)는 보낸 돈이 섞여 있어서 아니에요",
                     ], id: \.self
                 ) {
                     Text.sentence($0)
                         .typeStyle(.note)
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(Palette.value)
+                        .padding(.horizontal, Spacing.textSide)
                 }
             }
         }
@@ -70,14 +71,14 @@ struct MissingView: View {
             }
             .padding(.vertical, Spacing.near)
         }
-        .padding(.leading, Spacing.box)
+        .padding(.leading, Spacing.panelSide)
         .padding(.trailing, Spacing.tight)
         .entryBox()
     }
 
     private var monthLabel: some View {
         Text("언제")
-            .typeStyle(.body)
+            .typeStyle(.label)
             .foregroundStyle(Palette.secondaryText)
             .accessibilityHidden(true)
     }
@@ -88,7 +89,7 @@ struct MissingView: View {
                 icon: "chevron.left", name: "지난달로",
                 action: month > model.firstReportMonth ? { move(to: month.previousMonth) } : nil)
             Text(month.yearMonthText)
-                .typeStyle(.body)
+                .typeStyle(.rowTitle)
                 // "2026년 12월"처럼 긴 달이 잘리지 않게 한다.
                 .fixedSize()
                 .foregroundStyle(Palette.text)
@@ -143,22 +144,20 @@ private struct CheckResult: View {
         let check = self.check
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                titleBar
+                TitleBar(title: "\(month.month)월 비교")
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(check.finding.message)
-                            .typeStyle(.section)
-                            .foregroundStyle(Palette.text)
-                            .accessibilityAddTraits(.isHeader)
-                        if check.difference != 0 {
-                            Text(abs(check.difference).text(.yen))
-                                .typeStyle(.hero)
-                                .amountFits()
-                                .foregroundStyle(Palette.text)
-                                .padding(.top, Spacing.tight)
+                    VStack(alignment: .leading, spacing: Spacing.blocks) {
+                        VStack(alignment: .leading, spacing: Spacing.lines) {
+                            Text(check.finding.message)
+                                .typeStyle(check.difference == 0 ? .section : .label)
+                                .foregroundStyle(Palette.cardText)
+                                .accessibilityAddTraits(.isHeader)
+                            if check.difference != 0 {
+                                Amount(abs(check.difference).text(.yen), style: .hero)
+                            }
                         }
+                        .waveCard()
                         rows(check)
-                            .padding(.top, Spacing.aboveButtons)
                         VStack(alignment: .leading, spacing: Spacing.near) {
                             ForEach(notes, id: \.self) {
                                 Text.sentence($0)
@@ -166,9 +165,10 @@ private struct CheckResult: View {
                                     .foregroundStyle(Palette.secondaryText)
                             }
                         }
-                        .padding(.top, Spacing.blocks)
+                        .padding(.top, Spacing.near)
+                        .padding(.horizontal, Spacing.textSide)
                     }
-                    .padding(.top, Spacing.underTitleBar)
+                    .padding(.top, Spacing.near)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.bottom, Spacing.box)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,48 +182,30 @@ private struct CheckResult: View {
             .padding(.bottom, Spacing.keypadBottom)
             .ignoresSafeArea()
         }
-        .background(Palette.background)
+        .background { PageBackground() }
+        .statusBar(isOnBrightScene: false)
         .fullScreenCover(isPresented: $isAdding) {
             AddPaymentView(
                 model: model, input: AmountInput(.yen),
                 day: month.isSameMonth(as: model.today) ? nil : month.lastOfMonth)
         }
         .fullScreenCover(isPresented: $isEnteringRefund) {
-            RefundEntry(companion: model.companion, month: month, refund: $refund)
+            RefundEntry(month: month, refund: $refund)
         }
         .fullScreenCover(isPresented: $isEnteringSent) { SentEntry(model: model, month: month) }
         .saveFailedAlert(isPresented: $saveFailed)
     }
 
-    private var titleBar: some View {
-        Text("\(month.month)월 비교")
-            .typeStyle(.rowAmount)
-            .foregroundStyle(Palette.text)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, minHeight: Size.touch)
-            .overlay(alignment: .leading) {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: Size.closeIcon, weight: .semibold))
-                        .foregroundStyle(Palette.text)
-                        .frame(width: Size.touch, height: Size.touch)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("닫기")
-            }
-            .padding(.horizontal, Spacing.keypadSide)
-    }
-
     private func rows(_ check: ReportCheck) -> some View {
-        VStack(spacing: 0) {
+        PanelRows {
             SettingRow(title: "支払い額(Paid)", value: paid.text(.yen), action: editPaid)
+            PanelLine()
             SettingRow(title: "앱에 적힌 PayPay 결제", value: check.recorded.text(.yen), action: nil)
+            PanelLine()
             SettingRow(title: "환불(返金)", value: refund?.text(.yen) ?? "있으면 적기") {
                 isEnteringRefund = true
             }
+            PanelLine()
             SettingRow(
                 title: "보낸 돈 중 쓴 돈",
                 value: model.ledger.sentSpending(in: month).extra.text(.yen)
@@ -244,16 +226,16 @@ private struct CheckResult: View {
                     Button(action: recordDifference) {
                         SecondaryLabel(
                             title: "모르겠어요, \(check.difference.text(.yen))을 미정으로 적기", isWide: true,
-                            height: Size.saveButton)
+                            height: Size.bigButton)
                     }
                     .buttonStyle(.plain)
                     SaveButton(
-                        title: "빠진 결제 직접 입력", companion: model.companion, isReady: true, action: add)
+                        title: "빠진 결제 직접 입력", isReady: true, action: add)
                 case .mayBeRefund:
                     if check.difference > 0 {
                         Button(action: add) {
                             SecondaryLabel(
-                                title: "빠진 결제 직접 입력", isWide: true, height: Size.saveButton)
+                                title: "빠진 결제 직접 입력", isWide: true, height: Size.bigButton)
                         }
                         .buttonStyle(.plain)
                     }
@@ -265,7 +247,7 @@ private struct CheckResult: View {
     }
 
     private var close: some View {
-        SaveButton(title: "확인", companion: model.companion, isReady: true) { dismiss() }
+        SaveButton(title: "확인", isReady: true) { dismiss() }
     }
 
     private func add() {
@@ -289,7 +271,6 @@ private struct CheckResult: View {
 // MARK: 환불
 
 private struct RefundEntry: View {
-    let companion: Companion
     let month: Day
     @Binding var refund: Int?
 
@@ -299,15 +280,16 @@ private struct RefundEntry: View {
     var body: some View {
         AmountScreen(
             title: "환불", label: "\(month.month)월 환불(返金)", saveTitle: "환불 금액 넣기",
-            companion: companion, input: $input,
+            input: $input,
             save: {
                 refund = input.amount == 0 ? nil : input.amount
                 dismiss()
-            }, allowsZero: true
+            }, allowsZero: true, detailsHeight: Size.notes
         ) {
             Text.sentence("리포트 아래쪽의 返金을 보고 적어주세요. 비교에만 쓰고 기록하지 않아요")
                 .typeStyle(.note)
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(Palette.value)
+                .padding(.horizontal, Spacing.textSide)
         }
     }
 }
@@ -329,7 +311,7 @@ private struct SentEntry: View {
     private var isTooMuch: Bool { sent.map { counted.oneByOne + input.amount > $0 } ?? false }
 
     private var notes: [String] {
-        guard let sent else { return ["리포트의 Sent를 보고 적어주세요"] }
+        guard let sent else { return ["리포트의 送金（譲渡）した額(Sent)를 보고 적어주세요"] }
         if isTooMuch {
             return ["보낸 돈 \((sent - counted.oneByOne).clamped.text(.yen))보다 많이 적을 수 없어요"]
         }
@@ -348,14 +330,15 @@ private struct SentEntry: View {
         AmountScreen(
             title: "보낸 돈 중 쓴 돈",
             label: sent.map { "보낸 돈 \($0.text(.yen)) 중 내가 쓴 돈" } ?? "\(month.month)월에 보낸 돈(Sent)",
-            saveTitle: sent == nil ? "다음" : "쓴 돈 저장", companion: model.companion, input: $input,
-            save: save, canSave: !isTooMuch, allowsZero: sent != nil
+            saveTitle: sent == nil ? "다음" : "쓴 돈 저장", input: $input,
+            save: save, canSave: !isTooMuch, allowsZero: sent != nil,
+            detailsHeight: Size.longNotes
         ) {
             VStack(alignment: .leading, spacing: Spacing.near) {
                 ForEach(notes, id: \.self) {
                     Text.sentence($0)
                         .typeStyle(.note)
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(Palette.value)
                 }
             }
         }
