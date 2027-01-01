@@ -41,6 +41,15 @@ private struct Glide<Value: Equatable>: ViewModifier {
     }
 }
 
+extension AnyTransition {
+    /// 같은 자리의 내용을 통째로 바꿀 때. 앞의 것이 먼저 빠르게 사라져서 글자가 겹쳐 보이지 않는다.
+    static var swap: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.animation(.easeOut(duration: 0.24).delay(0.08)),
+            removal: .opacity.animation(.easeOut(duration: 0.1)))
+    }
+}
+
 /// 누르면 살짝 작아지고, 떼면 부드럽게 돌아오는 버튼. 막힌 버튼의 색은 바꾸지 않는다.
 /// 목록의 줄처럼 화면 폭을 다 쓰는 것에는 `.plain`을 쓴다.
 struct PressStyle: ButtonStyle {

@@ -193,7 +193,6 @@ smooth() {
     -only-testing:WalletUITests/MotionTests/test9Entry
 }
 motion() {
-  smooth
   ui_tests -only-testing:WalletUITests/MotionTests -skip-testing:WalletUITests/MotionTests/test7ReduceMotion \
     -skip-testing:WalletUITests/MotionTests/test9Tone -skip-testing:WalletUITests/MotionTests/test9History \
     -skip-testing:WalletUITests/MotionTests/test9Entry
@@ -223,6 +222,7 @@ case "${PART:-4}" in
     ui_tests $T/GoalTests/test2Make $T/GoalTests/test3Limits $T/GoalTests/test4Screens $T/GoalTests/test5LargeText
     ui_tests $T/EntryTests/test2PastDate $T/EntryTests/test3Duplicate $T/EntryTests/test4ChangeBudget \
       $T/EntryTests/test5BudgetFromBeforeBuy
+    smooth
     ;;
   2)
     ui_tests -only-testing:WalletUITests/HistoryTests -only-testing:WalletUITests/ReportTests
@@ -230,7 +230,6 @@ case "${PART:-4}" in
     ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/NoticeTests
     ;;
   3)
-    [ "$CHANGED" = true ] && smooth
     ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
     share_looks
     ui_tests -only-testing:WalletUITests/CurrencyTests/test3NoInternet -only-testing:WalletUITests/CurrencyTests/test4Screens

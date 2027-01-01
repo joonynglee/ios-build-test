@@ -139,6 +139,8 @@ final class MotionTests: WalletTestCase {
             pause(1.5)
             app.buttons["다음 달"].firstMatch.tap()
             pause(1.5)
+            app.buttons["목록"].firstMatch.tap()
+            pause(1)
             app.swipeUp(velocity: .slow)
             pause(1)
             app.swipeDown(velocity: .slow)

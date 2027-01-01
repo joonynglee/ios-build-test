@@ -26,8 +26,9 @@ struct AmountHeadline: View {
                         input.text, style: .hero,
                         color: input.amount == 0 ? Palette.placeholder : Palette.text
                     )
-                    // 숫자가 굴러갈 방향을 정할 때만 쓴다.
-                    .contentTransition(.numericText(value: Double(input.amount)))
+                    // 직접 누르는 숫자는 바로 보여준다. 굴러가면 누르는 동안 읽을 수 없다. 계산한 금액만 굴러간다.
+                    .contentTransition(.identity)
+                    .animation(nil, value: input)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(label) \(input.text)")
                     Spacer(minLength: 0)

@@ -78,14 +78,21 @@ struct HistoryView: View {
                         ) {
                             openedDay = OpenedDay(day: $0)
                         }
+                        .id(cycle.start)
+                        .transition(.swap)
                         .padding(.vertical, Spacing.blocks)
                         .padding(.horizontal, Spacing.near)
                         .panelBackground()
+                        .transition(.swap)
                     case .list:
                         list(history)
+                            .id(cycle.start)
+                            .transition(.swap)
                     case .report:
                         ReportView(
-                            model: model, player: player, cycle: cycle, addPayment: addPayment)
+                            model: model, player: player, cycle: cycle, addPayment: addPayment
+                        )
+                        .transition(.swap)
                     }
                 }
                 .padding(.top, Spacing.near)
@@ -98,7 +105,13 @@ struct HistoryView: View {
             .defaultScrollAnchor(isAtBottom ? .bottom : .top)
             .scrollEdgeEffectHidden(true, for: .top)
             .mask { contentMask }
-            .overlay(alignment: .top) { pinned(history.total) }
+            .overlay(alignment: .top) {
+                // 줄었을 때만 만든다. 늘 깔아 두면 같은 버튼이 두 개가 되어 화면 읽기가 둘 다 읽는다.
+                ZStack {
+                    if isSmall { pinned(history.total) }
+                }
+                .glides(Motion.pick, value: isSmall)
+            }
         }
         .fadesUnderTabBar()
         .background { PageBackground() }
@@ -158,7 +171,7 @@ struct HistoryView: View {
         }
     }
 
-    /// 아래로 내리면 위에 남는 한 줄짜리 카드와 달력, 목록, 분석 버튼. 늘 그 자리에 있고 서서히 나타난다.
+    /// 아래로 내리면 위에 남는 한 줄짜리 카드와 달력, 목록, 분석 버튼. 서서히 나타난다.
     private func pinned(_ total: Int) -> some View {
         VStack(spacing: Spacing.blocks) {
             HStack(spacing: Spacing.near) {
@@ -181,10 +194,6 @@ struct HistoryView: View {
             modeSwitch
         }
         .padding(.horizontal, Spacing.screen)
-        .opacity(isSmall ? 1 : 0)
-        .allowsHitTesting(isSmall)
-        .accessibilityHidden(!isSmall)
-        .glides(Motion.pick, value: isSmall)
     }
 
     /// 줄어든 카드와 버튼 밑으로 들어가는 내용을 서서히 지운다. 덮지 않아서 바탕의 색이 그대로 보인다.
