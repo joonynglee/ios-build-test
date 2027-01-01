@@ -1,0 +1,2071 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/_temp/derived/Build/Products/WalletApp_iphonesimulator27.2-arm64.xctestrun -destination id=30163CBF-B54B-4AF5-B96C-00FF1A5F2BAC -parallel-testing-enabled NO "-only-testing:WalletUITests/HistoryTests" "-only-testing:WalletUITests/ReportTests"
+
+2027-01-01 15:07:04.643583+0000 WalletUITests-Runner[5858:23377] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-01 15:07:23.964.
+Test Suite 'WalletUITests.xctest' started at 2027-01-01 15:07:23.967.
+Test Suite 'HistoryTests' started at 2027-01-01 15:07:23.969.
+Test Case '-[WalletUITests.HistoryTests test1Browse]' started.
+    t =     0.04s Start Test at 2027-01-01 15:07:24.010
+    t =     1.54s Set Up
+    t =     1.55s Open app.wallet.WalletApp
+    t =     1.55s     Launch app.wallet.WalletApp
+objc[5858]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1032e4310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x103298398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2027-01-01 15:07:28.359 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:07:28.359 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.41s         Setting up automation session
+    t =    19.44s         Wait for app.wallet.WalletApp to idle
+    t =    24.47s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    25.52s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    25.52s         Checking existence of `"사기 전에 확인" Button`
+    t =    32.82s Tap "내역" Button
+    t =    32.83s     Wait for app.wallet.WalletApp to idle
+    t =    32.84s     Find the "내역" Button
+    t =    33.02s     Check for interrupting elements affecting "calendar" Button
+    t =    33.29s     Synthesize event
+    t =    33.79s     Wait for app.wallet.WalletApp to idle
+    t =    36.23s Waiting 8.0s for Any (First Match) to exist
+    t =    37.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    37.27s         Checking existence of `Any (First Match)`
+    t =    37.46s Waiting 8.0s for Any (First Match) to exist
+    t =    38.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.50s         Checking existence of `Any (First Match)`
+    t =    38.64s Waiting 8.0s for Any (First Match) to exist
+    t =    39.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.70s         Checking existence of `Any (First Match)`
+    t =    39.87s Find the "다음 달" Button
+    t =    42.05s Tap "이전 달" Button
+    t =    42.05s     Wait for app.wallet.WalletApp to idle
+    t =    42.05s     Find the "이전 달" Button
+    t =    42.23s     Check for interrupting elements affecting "chevron.left" Button
+    t =    42.41s     Synthesize event
+    t =    42.86s     Wait for app.wallet.WalletApp to idle
+    t =    42.87s Waiting 8.0s for Any (First Match) to exist
+    t =    43.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    43.92s         Checking existence of `Any (First Match)`
+    t =    44.04s Waiting 8.0s for Any (First Match) to exist
+    t =    45.06s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    45.06s         Checking existence of `Any (First Match)`
+    t =    45.22s Waiting 8.0s for Any (First Match) to exist
+    t =    46.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    46.28s         Checking existence of `Any (First Match)`
+    t =    46.45s Checking existence of `Any (First Match)`
+    t =    47.04s Find the "이전 달" Button
+    t =    49.55s Tap "다음 달" Button
+    t =    49.55s     Wait for app.wallet.WalletApp to idle
+    t =    49.56s     Find the "다음 달" Button
+    t =    49.77s     Check for interrupting elements affecting "chevron.right" Button
+    t =    49.91s     Synthesize event
+    t =    50.23s     Wait for app.wallet.WalletApp to idle
+    t =    50.24s Waiting 8.0s for Any (First Match) to exist
+    t =    51.32s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    51.32s         Checking existence of `Any (First Match)`
+    t =    51.62s Tap "12월 5일 8,120엔, 하루 몫을 넘긴 날" Button
+    t =    51.62s     Wait for app.wallet.WalletApp to idle
+    t =    51.62s     Find the "12월 5일 8,120엔, 하루 몫을 넘긴 날" Button
+    t =    51.83s     Check for interrupting elements affecting "12월 5일 8,120엔, 하루 몫을 넘긴 날" Button
+    t =    52.00s     Synthesize event
+    t =    52.33s     Wait for app.wallet.WalletApp to idle
+    t =    52.50s Waiting 8.0s for Any (First Match) to exist
+    t =    53.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.55s         Checking existence of `Any (First Match)`
+    t =    56.26s Tap Button (First Match)
+    t =    56.26s     Wait for app.wallet.WalletApp to idle
+    t =    56.26s     Find the Button (First Match)
+    t =    56.40s     Check for interrupting elements affecting "운동화, 운동화 가게, 13:05, 5,000엔" Button
+    t =    56.61s     Synthesize event
+    t =    56.92s     Wait for app.wallet.WalletApp to idle
+    t =    57.18s Waiting 8.0s for Any (First Match) to exist
+    t =    58.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    58.23s         Checking existence of `Any (First Match)`
+    t =    60.19s Tap "카페" Button
+    t =    60.19s     Wait for app.wallet.WalletApp to idle
+    t =    60.20s     Find the "카페" Button
+    t =    60.57s     Check for interrupting elements affecting "카페" Button
+    t =    60.82s     Synthesize event
+    t =    61.21s     Wait for app.wallet.WalletApp to idle
+    t =    62.24s Tap "용도 저장" Button
+    t =    62.24s     Wait for app.wallet.WalletApp to idle
+    t =    62.25s     Find the "용도 저장" Button
+    t =    62.48s     Check for interrupting elements affecting "용도 저장" Button
+    t =    62.70s     Synthesize event
+    t =    63.02s     Wait for app.wallet.WalletApp to idle
+    t =    63.44s Waiting 10.0s for Button (First Match) to exist
+    t =    64.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    64.47s         Checking existence of `Button (First Match)`
+    t =    66.02s Tap Target Application 'app.wallet.WalletApp'[0.50, 0.10]
+    t =    66.02s     Wait for app.wallet.WalletApp to idle
+    t =    66.03s     Find the Target Application 'app.wallet.WalletApp'
+    t =    66.27s     Check for interrupting elements affecting "지갑" Application
+    t =    66.51s     Synthesize event
+    t =    66.52s         Find the Target Application 'app.wallet.WalletApp'
+    t =    66.73s         Find the Target Application 'app.wallet.WalletApp'
+    t =    66.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =    67.35s     Wait for app.wallet.WalletApp to idle
+    t =    68.83s Tap "목록" Button
+    t =    68.83s     Wait for app.wallet.WalletApp to idle
+    t =    68.84s     Find the "목록" Button
+    t =    69.12s     Check for interrupting elements affecting "목록" Button
+    t =    69.34s     Synthesize event
+    t =    69.80s     Wait for app.wallet.WalletApp to idle
+    t =    69.94s Waiting 8.0s for Any (First Match) to exist
+    t =    71.01s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    71.01s         Checking existence of `Any (First Match)`
+    t =    72.89s Swipe up Target Application 'app.wallet.WalletApp'
+    t =    72.89s     Wait for app.wallet.WalletApp to idle
+    t =    72.90s     Find the Target Application 'app.wallet.WalletApp'
+    t =    73.08s     Check for interrupting elements affecting "지갑" Application
+    t =    73.20s     Synthesize event
+    t =    73.67s     Wait for app.wallet.WalletApp to idle
+    t =    78.46s Swipe down Target Application 'app.wallet.WalletApp'
+    t =    78.46s     Wait for app.wallet.WalletApp to idle
+    t =    78.48s     Find the Target Application 'app.wallet.WalletApp'
+    t =    78.67s     Check for interrupting elements affecting "지갑" Application
+    t =    78.81s     Synthesize event
+    t =    79.29s     Wait for app.wallet.WalletApp to idle
+    t =    80.99s Waiting 8.0s for Any (First Match) to exist
+    t =    82.01s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    82.02s         Checking existence of `Any (First Match)`
+    t =    82.19s Tear Down
+Test Case '-[WalletUITests.HistoryTests test1Browse]' passed (82.517 seconds).
+Test Case '-[WalletUITests.HistoryTests test2AddOnDay]' started.
+    t =     0.00s Start Test at 2027-01-01 15:08:46.527
+    t =     0.08s Set Up
+    t =     0.08s Open app.wallet.WalletApp
+    t =     0.08s     Launch app.wallet.WalletApp
+    t =     0.08s         Terminate app.wallet.WalletApp:6069
+2027-01-01 15:08:47.694 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:08:47.695 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.40s         Setting up automation session
+    t =    11.08s         Wait for app.wallet.WalletApp to idle
+    t =    13.93s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    14.94s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    14.94s         Checking existence of `"사기 전에 확인" Button`
+    t =    17.51s Tap "내역" Button
+    t =    17.51s     Wait for app.wallet.WalletApp to idle
+    t =    17.52s     Find the "내역" Button
+    t =    17.60s     Check for interrupting elements affecting "calendar" Button
+    t =    17.69s     Synthesize event
+    t =    18.00s     Wait for app.wallet.WalletApp to idle
+    t =    20.25s Waiting 10.0s for "12월 14일 쓴 돈 없음" Button to exist
+    t =    21.28s     Checking `Expect predicate `existsNoRetry == 1` for object "12월 14일 쓴 돈 없음" Button`
+    t =    21.28s         Checking existence of `"12월 14일 쓴 돈 없음" Button`
+    t =    21.45s Find the "12월 14일 쓴 돈 없음" Button
+    t =    21.57s Tap "이전 달" Button
+    t =    21.57s     Wait for app.wallet.WalletApp to idle
+    t =    21.57s     Find the "이전 달" Button
+    t =    21.70s     Check for interrupting elements affecting "chevron.left" Button
+    t =    21.79s     Synthesize event
+    t =    22.13s     Wait for app.wallet.WalletApp to idle
+    t =    22.17s Checking existence of `"11월 7일 7,580엔, 하루 몫을 넘긴 날" Button`
+    t =    23.51s Checking existence of `"11월 8일 2,210엔" Button`
+    t =    23.71s Tap "11월 9일 쓴 돈 없음" Button
+    t =    23.71s     Wait for app.wallet.WalletApp to idle
+    t =    23.71s     Find the "11월 9일 쓴 돈 없음" Button
+    t =    23.85s     Check for interrupting elements affecting "11월 9일 쓴 돈 없음" Button
+    t =    23.99s     Synthesize event
+    t =    24.33s     Wait for app.wallet.WalletApp to idle
+    t =    24.86s Waiting 8.0s for Any (First Match) to exist
+    t =    25.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    25.89s         Checking existence of `Any (First Match)`
+    t =    26.34s Tap "이날 지출 직접 입력" Button
+    t =    26.34s     Wait for app.wallet.WalletApp to idle
+    t =    26.35s     Find the "이날 지출 직접 입력" Button
+    t =    26.49s     Check for interrupting elements affecting "이날 지출 직접 입력" Button
+    t =    26.65s     Synthesize event
+    t =    26.97s     Wait for app.wallet.WalletApp to idle
+    t =    27.62s Waiting 8.0s for Any (First Match) to exist
+    t =    28.68s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.68s         Checking existence of `Any (First Match)`
+    t =    28.79s Waiting 30.0s for "지우기" Button to exist
+    t =    29.83s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    29.83s         Checking existence of `"지우기" Button`
+    t =    31.11s Find the "1" Button
+    t =    31.19s Find the "지우기" Button
+    t =    31.37s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 530.4)
+    t =    31.37s     Wait for app.wallet.WalletApp to idle
+    t =    31.38s     Find the Target Application 'app.wallet.WalletApp'
+    t =    31.52s     Check for interrupting elements affecting "지갑" Application
+    t =    31.69s     Synthesize event
+    t =    31.70s         Find the Target Application 'app.wallet.WalletApp'
+    t =    31.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =    32.04s         Find the Target Application 'app.wallet.WalletApp'
+    t =    32.52s     Wait for app.wallet.WalletApp to idle
+    t =    32.57s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    32.57s     Wait for app.wallet.WalletApp to idle
+    t =    32.63s     Find the Target Application 'app.wallet.WalletApp'
+    t =    33.04s     Check for interrupting elements affecting "지갑" Application
+    t =    33.26s     Synthesize event
+    t =    33.27s         Find the Target Application 'app.wallet.WalletApp'
+    t =    33.44s         Find the Target Application 'app.wallet.WalletApp'
+    t =    33.60s         Find the Target Application 'app.wallet.WalletApp'
+    t =    34.10s     Wait for app.wallet.WalletApp to idle
+    t =    34.11s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    34.11s     Wait for app.wallet.WalletApp to idle
+    t =    34.12s     Find the Target Application 'app.wallet.WalletApp'
+    t =    34.25s     Check for interrupting elements affecting "지갑" Application
+    t =    34.45s     Synthesize event
+    t =    34.45s         Find the Target Application 'app.wallet.WalletApp'
+    t =    34.61s         Find the Target Application 'app.wallet.WalletApp'
+    t =    34.82s         Find the Target Application 'app.wallet.WalletApp'
+    t =    35.30s     Wait for app.wallet.WalletApp to idle
+    t =    35.31s Tap "지출 저장" Button
+    t =    35.31s     Wait for app.wallet.WalletApp to idle
+    t =    35.31s     Find the "지출 저장" Button
+    t =    35.50s     Check for interrupting elements affecting "지출 저장" Button
+    t =    35.66s     Synthesize event
+    t =    36.02s     Wait for app.wallet.WalletApp to idle
+    t =    36.54s Waiting 10.0s for Button (First Match) to exist
+    t =    37.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.58s         Checking existence of `Button (First Match)`
+    t =    37.93s Tap Target Application 'app.wallet.WalletApp'[0.50, 0.10]
+    t =    37.93s     Wait for app.wallet.WalletApp to idle
+    t =    37.93s     Find the Target Application 'app.wallet.WalletApp'
+    t =    38.04s     Check for interrupting elements affecting "지갑" Application
+    t =    38.16s     Synthesize event
+    t =    38.16s         Find the Target Application 'app.wallet.WalletApp'
+    t =    38.25s         Find the Target Application 'app.wallet.WalletApp'
+    t =    38.35s         Find the Target Application 'app.wallet.WalletApp'
+    t =    38.73s     Wait for app.wallet.WalletApp to idle
+    t =    40.14s Waiting 8.0s for Any (First Match) to exist
+    t =    41.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.17s         Checking existence of `Any (First Match)`
+    t =    41.27s Checking existence of `"11월 9일 500엔" Button`
+    t =    41.43s Tear Down
+Test Case '-[WalletUITests.HistoryTests test2AddOnDay]' passed (41.736 seconds).
+Test Case '-[WalletUITests.HistoryTests test3MoveDate]' started.
+    t =     0.00s Start Test at 2027-01-01 15:09:28.263
+    t =     0.05s Set Up
+    t =     0.05s Open app.wallet.WalletApp
+    t =     0.05s     Launch app.wallet.WalletApp
+    t =     0.05s         Terminate app.wallet.WalletApp:7868
+2027-01-01 15:09:29.359 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:09:29.359 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.31s         Setting up automation session
+    t =    10.99s         Wait for app.wallet.WalletApp to idle
+    t =    14.01s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    15.02s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    15.03s         Checking existence of `"사기 전에 확인" Button`
+    t =    17.81s Waiting 10.0s for Button (First Match) to exist
+    t =    18.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.84s         Checking existence of `Button (First Match)`
+    t =    19.09s Find the Button (First Match)
+    t =    19.37s Find the TabBar (First Match)
+    t =    19.47s Tap "카페, 골목 커피, 10:40, 680엔" Button
+    t =    19.47s     Wait for app.wallet.WalletApp to idle
+    t =    19.47s     Find the "카페, 골목 커피, 10:40, 680엔" Button
+    t =    19.82s     Check for interrupting elements affecting "카페, 골목 커피, 10:40, 680엔" Button
+    t =    19.91s     Synthesize event
+    t =    20.26s     Wait for app.wallet.WalletApp to idle
+    t =    20.42s Tap "기록 고치기" Button
+    t =    20.42s     Wait for app.wallet.WalletApp to idle
+    t =    20.93s     Find the "기록 고치기" Button
+    t =    21.15s     Check for interrupting elements affecting "기록 고치기" Button
+    t =    21.25s     Synthesize event
+    t =    21.56s     Wait for app.wallet.WalletApp to idle
+    t =    21.81s Waiting 8.0s for Any (First Match) to exist
+    t =    22.84s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    22.84s         Checking existence of `Any (First Match)`
+    t =    22.94s Get all elements bound by index for: Elements matching predicate '"용도" IN identifiers'
+    t =    23.08s Find the "용도" TextField
+    t =    24.56s Tap "날짜 오늘" Button
+    t =    24.56s     Wait for app.wallet.WalletApp to idle
+    t =    24.56s     Find the "날짜 오늘" Button
+    t =    24.84s     Check for interrupting elements affecting "날짜 오늘" Button
+    t =    24.96s     Synthesize event
+    t =    25.36s     Wait for app.wallet.WalletApp to idle
+    t =    27.67s Waiting 5.0s for Any (First Match) to exist
+    t =    28.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.74s         Checking existence of `Any (First Match)`
+    t =    29.23s Tap Any (First Match)
+    t =    29.23s     Wait for app.wallet.WalletApp to idle
+    t =    29.24s     Find the Any (First Match)
+    t =    29.81s     Check for interrupting elements affecting "12월 11일 금요일" Button
+    t =    30.15s     Synthesize event
+    t =    30.48s     Wait for app.wallet.WalletApp to idle
+    t =    30.88s Waiting 8.0s for Any (First Match) to exist
+    t =    31.94s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    31.94s         Checking existence of `Any (First Match)`
+    t =    33.01s Tap "기록 저장" Button
+    t =    33.01s     Wait for app.wallet.WalletApp to idle
+    t =    33.01s     Find the "기록 저장" Button
+    t =    33.21s     Check for interrupting elements affecting "기록 저장" Button
+    t =    33.38s     Synthesize event
+    t =    33.73s     Wait for app.wallet.WalletApp to idle
+    t =    34.17s Waiting 8.0s for Any (First Match) to exist
+    t =    35.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    35.22s         Checking existence of `Any (First Match)`
+    t =    35.44s Tap "내역" Button
+    t =    35.44s     Wait for app.wallet.WalletApp to idle
+    t =    35.45s     Find the "내역" Button
+    t =    35.65s     Check for interrupting elements affecting "calendar" Button
+    t =    35.86s     Synthesize event
+    t =    36.18s     Wait for app.wallet.WalletApp to idle
+    t =    38.25s Waiting 8.0s for Any (First Match) to exist
+    t =    39.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.29s         Checking existence of `Any (First Match)`
+    t =    39.43s Checking existence of `"12월 11일 3,080엔, 하루 몫을 넘긴 날" Button`
+    t =    39.57s Checking existence of `"12월 13일 1,880엔" Button`
+    t =    39.74s Tear Down
+Test Case '-[WalletUITests.HistoryTests test3MoveDate]' passed (40.036 seconds).
+Test Case '-[WalletUITests.HistoryTests test4FillPurpose]' started.
+    t =     0.00s Start Test at 2027-01-01 15:10:08.301
+    t =     0.09s Set Up
+    t =     0.09s Open app.wallet.WalletApp
+    t =     0.09s     Launch app.wallet.WalletApp
+    t =     0.09s         Terminate app.wallet.WalletApp:9768
+2027-01-01 15:10:09.426 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:10:09.426 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.58s         Setting up automation session
+    t =    11.01s         Wait for app.wallet.WalletApp to idle
+    t =    14.02s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    15.08s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    15.08s         Checking existence of `"사기 전에 확인" Button`
+    t =    17.75s Tap "직접 입력" Button
+    t =    17.76s     Wait for app.wallet.WalletApp to idle
+    t =    17.78s     Find the "직접 입력" Button
+    t =    18.05s     Check for interrupting elements affecting "직접 입력" Button
+    t =    18.25s     Synthesize event
+    t =    18.73s     Wait for app.wallet.WalletApp to idle
+    t =    19.09s Waiting 30.0s for "지출 저장" Button to exist
+    t =    20.10s     Checking `Expect predicate `existsNoRetry == 1` for object "지출 저장" Button`
+    t =    20.10s         Checking existence of `"지출 저장" Button`
+    t =    21.36s Find the "1" Button
+    t =    21.43s Find the "지우기" Button
+    t =    21.54s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 444.2)
+    t =    21.54s     Wait for app.wallet.WalletApp to idle
+    t =    21.55s     Find the Target Application 'app.wallet.WalletApp'
+    t =    21.68s     Check for interrupting elements affecting "지갑" Application
+    t =    21.79s     Synthesize event
+    t =    21.80s         Find the Target Application 'app.wallet.WalletApp'
+    t =    21.95s         Find the Target Application 'app.wallet.WalletApp'
+    t =    22.09s         Find the Target Application 'app.wallet.WalletApp'
+    t =    22.48s     Wait for app.wallet.WalletApp to idle
+    t =    22.50s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    22.50s     Wait for app.wallet.WalletApp to idle
+    t =    22.54s     Find the Target Application 'app.wallet.WalletApp'
+    t =    22.74s     Check for interrupting elements affecting "지갑" Application
+    t =    22.95s     Synthesize event
+    t =    22.97s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.09s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.26s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.62s     Wait for app.wallet.WalletApp to idle
+    t =    23.63s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    23.63s     Wait for app.wallet.WalletApp to idle
+    t =    23.64s     Find the Target Application 'app.wallet.WalletApp'
+    t =    23.75s     Check for interrupting elements affecting "지갑" Application
+    t =    23.93s     Synthesize event
+    t =    23.93s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.01s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.14s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.52s     Wait for app.wallet.WalletApp to idle
+    t =    24.53s Tap "지출 저장" Button
+    t =    24.53s     Wait for app.wallet.WalletApp to idle
+    t =    24.54s     Find the "지출 저장" Button
+    t =    24.68s     Check for interrupting elements affecting "지출 저장" Button
+    t =    24.83s     Synthesize event
+    t =    25.17s     Wait for app.wallet.WalletApp to idle
+    t =    25.63s Waiting 10.0s for Button (First Match) to exist
+    t =    26.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    26.69s         Checking existence of `Button (First Match)`
+    t =    27.05s Swipe up Target Application 'app.wallet.WalletApp'
+    t =    27.05s     Wait for app.wallet.WalletApp to idle
+    t =    27.06s     Find the Target Application 'app.wallet.WalletApp'
+    t =    27.15s     Check for interrupting elements affecting "지갑" Application
+    t =    27.29s     Synthesize event
+    t =    27.75s     Wait for app.wallet.WalletApp to idle
+    t =    29.71s Tap Button (First Match)
+    t =    29.71s     Wait for app.wallet.WalletApp to idle
+    t =    29.72s     Find the Button (First Match)
+    t =    29.97s     Check for interrupting elements affecting "미정, 14:20, 100엔" Button
+    t =    30.07s     Synthesize event
+    t =    30.41s     Wait for app.wallet.WalletApp to idle
+    t =    30.59s Waiting 8.0s for Any (First Match) to exist
+    t =    31.66s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    31.66s         Checking existence of `Any (First Match)`
+    t =    31.77s Find the "용도 저장" Button
+    t =    31.98s Checking existence of `"용도 더 보기" Button`
+    t =    32.16s Waiting 10.0s for "용도" TextField to exist
+    t =    33.25s     Checking `Expect predicate `existsNoRetry == 1` for object "용도" TextField`
+    t =    33.25s         Checking existence of `"용도" TextField`
+    t =    33.36s Tap "용도" TextField
+    t =    33.36s     Wait for app.wallet.WalletApp to idle
+    t =    33.37s     Find the "용도" TextField
+    t =    33.48s     Check for interrupting elements affecting "카페, 점심, 마트" TextField
+    t =    33.61s     Synthesize event
+    t =    33.94s     Wait for app.wallet.WalletApp to idle
+    t =    40.76s Type '약' into "카페, 점심, 마트" TextField
+    t =    40.76s     Wait for app.wallet.WalletApp to idle
+    t =    40.76s     Find the "카페, 점심, 마트" TextField
+    t =    41.62s     Check for interrupting elements affecting "카페, 점심, 마트" TextField
+    t =    41.92s     Synthesize event
+    t =    42.23s     Wait for app.wallet.WalletApp to idle
+    t =    43.25s Type '
+' into "카페, 점심, 마트" TextField
+    t =    43.25s     Wait for app.wallet.WalletApp to idle
+    t =    43.25s     Find the "카페, 점심, 마트" TextField
+    t =    43.74s     Check for interrupting elements affecting "카페, 점심, 마트" TextField
+    t =    43.91s     Synthesize event
+    t =    44.19s     Wait for app.wallet.WalletApp to idle
+    t =    45.57s Find the "카페, 점심, 마트" TextField
+    t =    46.03s Tap "용도 저장" Button
+    t =    46.03s     Wait for app.wallet.WalletApp to idle
+    t =    46.04s     Find the "용도 저장" Button
+    t =    46.26s     Check for interrupting elements affecting "용도 저장" Button
+    t =    46.39s     Synthesize event
+    t =    46.82s     Wait for app.wallet.WalletApp to idle
+    t =    47.32s Waiting 10.0s for Button (First Match) to exist
+    t =    48.37s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    48.37s         Checking existence of `Button (First Match)`
+    t =    48.88s Checking existence of `Button (First Match)`
+    t =    49.39s Tear Down
+Test Case '-[WalletUITests.HistoryTests test4FillPurpose]' passed (49.729 seconds).
+Test Suite 'HistoryTests' passed at 2027-01-01 15:10:58.030.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 214.017 (214.061) seconds
+Test Suite 'ReportTests' started at 2027-01-01 15:10:58.041.
+Test Case '-[WalletUITests.ReportTests test1Report]' started.
+    t =     0.00s Start Test at 2027-01-01 15:10:58.042
+    t =     0.04s Set Up
+    t =     0.04s Open app.wallet.WalletApp
+    t =     0.04s     Launch app.wallet.WalletApp
+    t =     0.04s         Terminate app.wallet.WalletApp:11209
+2027-01-01 15:10:59.108 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:10:59.108 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.51s         Setting up automation session
+    t =     9.79s         Wait for app.wallet.WalletApp to idle
+    t =    12.48s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    13.52s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    13.52s         Checking existence of `"사기 전에 확인" Button`
+    t =    21.67s Tap "내역" Button
+    t =    21.68s     Wait for app.wallet.WalletApp to idle
+    t =    21.68s     Find the "내역" Button
+    t =    21.85s     Check for interrupting elements affecting "calendar" Button
+    t =    21.96s     Synthesize event
+    t =    22.30s     Wait for app.wallet.WalletApp to idle
+    t =    24.87s Tap "분석" Button
+    t =    24.87s     Wait for app.wallet.WalletApp to idle
+    t =    24.88s     Find the "분석" Button
+    t =    25.09s     Check for interrupting elements affecting "분석" Button
+    t =    25.26s     Synthesize event
+    t =    25.59s     Wait for app.wallet.WalletApp to idle
+    t =    25.65s Waiting 8.0s for Any (First Match) to exist
+    t =    26.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    26.70s         Checking existence of `Any (First Match)`
+    t =    26.85s Waiting 8.0s for Any (First Match) to exist
+    t =    27.90s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    27.90s         Checking existence of `Any (First Match)`
+    t =    28.01s Checking existence of `"금액 빼고 공유" Button`
+    t =    30.18s Swipe up Target Application 'app.wallet.WalletApp'
+    t =    30.18s     Wait for app.wallet.WalletApp to idle
+    t =    30.19s     Find the Target Application 'app.wallet.WalletApp'
+    t =    30.26s     Check for interrupting elements affecting "지갑" Application
+    t =    30.36s     Synthesize event
+    t =    30.81s     Wait for app.wallet.WalletApp to idle
+    t =    31.67s Waiting 8.0s for Any (First Match) to exist
+    t =    32.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    32.71s         Checking existence of `Any (First Match)`
+    t =    33.00s Waiting 8.0s for Any (First Match) to exist
+    t =    34.03s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    34.03s         Checking existence of `Any (First Match)`
+    t =    34.16s Waiting 8.0s for Any (First Match) to exist
+    t =    35.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    35.20s         Checking existence of `Any (First Match)`
+    t =    37.38s Swipe down Target Application 'app.wallet.WalletApp'
+    t =    37.38s     Wait for app.wallet.WalletApp to idle
+    t =    37.38s     Find the Target Application 'app.wallet.WalletApp'
+    t =    37.48s     Check for interrupting elements affecting "지갑" Application
+    t =    37.57s     Synthesize event
+    t =    38.02s     Wait for app.wallet.WalletApp to idle
+    t =    39.95s Tap "이전 달" Button
+    t =    39.95s     Wait for app.wallet.WalletApp to idle
+    t =    40.21s     Find the "이전 달" Button
+    t =    40.37s     Check for interrupting elements affecting "chevron.left" Button
+    t =    40.48s     Synthesize event
+    t =    40.81s     Wait for app.wallet.WalletApp to idle
+    t =    40.84s Waiting 8.0s for Any (First Match) to exist
+    t =    41.90s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.90s         Checking existence of `Any (First Match)`
+    t =    42.07s Waiting 8.0s for Any (First Match) to exist
+    t =    43.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    43.09s         Checking existence of `Any (First Match)`
+    t =    44.84s Swipe up Target Application 'app.wallet.WalletApp'
+    t =    44.84s     Wait for app.wallet.WalletApp to idle
+    t =    44.85s     Find the Target Application 'app.wallet.WalletApp'
+    t =    44.97s     Check for interrupting elements affecting "지갑" Application
+    t =    45.05s     Synthesize event
+    t =    45.54s     Wait for app.wallet.WalletApp to idle
+    t =    47.64s Waiting 8.0s for Any (First Match) to exist
+    t =    48.66s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    48.66s         Checking existence of `Any (First Match)`
+    t =    49.92s Swipe up Target Application 'app.wallet.WalletApp'
+    t =    49.92s     Wait for app.wallet.WalletApp to idle
+    t =    49.92s     Find the Target Application 'app.wallet.WalletApp'
+    t =    50.00s     Check for interrupting elements affecting "지갑" Application
+    t =    50.10s     Synthesize event
+    t =    50.53s     Wait for app.wallet.WalletApp to idle
+    t =    51.20s Waiting 8.0s for Any (First Match) to exist
+    t =    52.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    52.24s         Checking existence of `Any (First Match)`
+    t =    52.41s Waiting 8.0s for Any (First Match) to exist
+    t =    53.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.43s         Checking existence of `Any (First Match)`
+    t =    56.58s Tap "금액 빼고 공유" Button
+    t =    56.59s     Wait for app.wallet.WalletApp to idle
+    t =    56.60s     Find the "금액 빼고 공유" Button
+    t =    56.71s     Check for interrupting elements affecting "금액 빼고 공유" Button
+    t =    56.83s     Synthesize event
+    t =    57.16s     Wait for app.wallet.WalletApp to idle
+    t =    63.87s Waiting 10.0s for Any (First Match) to exist
+    t =    64.93s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    64.93s         Checking existence of `Any (First Match)`
+    t =    66.25s Tear Down
+Test Case '-[WalletUITests.ReportTests test1Report]' passed (66.664 seconds).
+Test Case '-[WalletUITests.ReportTests test2Empty]' started.
+    t =     0.00s Start Test at 2027-01-01 15:12:04.707
+    t =     0.06s Set Up
+    t =     0.06s Open app.wallet.WalletApp
+    t =     0.06s     Launch app.wallet.WalletApp
+    t =     0.06s         Terminate app.wallet.WalletApp:13052
+2027-01-01 15:12:05.823 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:12:05.823 xcodebuild[5251:21697] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.39s         Setting up automation session
+    t =     9.24s         Wait for app.wallet.WalletApp to idle
+    t =    11.83s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    12.83s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    12.83s         Checking existence of `"사기 전에 확인" Button`
+    t =    15.30s Tap "내역" Button
+    t =    15.30s     Wait for app.wallet.WalletApp to idle
+    t =    15.30s     Find the "내역" Button
+    t =    15.37s     Check for interrupting elements affecting "calendar" Button
+    t =    15.44s     Synthesize event
+    t =    15.78s     Wait for app.wallet.WalletApp to idle
+    t =    17.96s Tap "분석" Button
+    t =    17.96s     Wait for app.wallet.WalletApp to idle
+    t =    17.96s     Find the "분석" Button
+    t =    18.13s     Check for interrupting elements affecting "분석" Button
+    t =    18.25s     Synthesize event
+    t =    18.57s     Wait for app.wallet.WalletApp to idle
+    t =    18.58s Waiting 8.0s for Any (First Match) to exist
+    t =    19.60s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.60s         Checking existence of `Any (First Match)`
+    t =    19.81s Find the "이전 달" Button
+    t =    19.91s Tap "직접 입력" Button
+    t =    19.91s     Wait for app.wallet.WalletApp to idle
+    t =    19.92s     Find the "직접 입력" Button
+    t =    20.04s     Check for interrupting elements affecting "직접 입력" Button
+    t =    20.10s     Synthesize event
+    t =    20.43s     Wait for app.wallet.WalletApp to idle
+    t =    20.66s Waiting 30.0s for "지우기" Button to exist
+    t =    21.70s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    21.70s         Checking existence of `"지우기" Button`
+    t =    22.88s Find the "1" Button
+    t =    22.93s Find the "지우기" Button
+    t =    23.01s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 444.2)
+    t =    23.01s     Wait for app.wallet.WalletApp to idle
+    t =    23.02s     Find the Target Application 'app.wallet.WalletApp'
+    t =    23.10s     Check for interrupting elements affecting "지갑" Application
+    t =    23.18s     Synthesize event
+    t =    23.19s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.25s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.31s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.66s     Wait for app.wallet.WalletApp to idle
+    t =    23.67s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 444.2)
+    t =    23.67s     Wait for app.wallet.WalletApp to idle
+    t =    23.68s     Find the Target Application 'app.wallet.WalletApp'
+    t =    23.76s     Check for interrupting elements affecting "지갑" Application
+    t =    23.87s     Synthesize event
+    t =    23.88s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.97s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.07s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.46s     Wait for app.wallet.WalletApp to idle
+    t =    24.47s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    24.47s     Wait for app.wallet.WalletApp to idle
+    t =    24.48s     Find the Target Application 'app.wallet.WalletApp'
+    t =    24.54s     Check for interrupting elements affecting "지갑" Application
+    t =    24.64s     Synthesize event
+    t =    24.65s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.71s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.80s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.14s     Wait for app.wallet.WalletApp to idle
+    t =    25.14s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =    25.14s     Wait for app.wallet.WalletApp to idle
+    t =    25.14s     Find the Target Application 'app.wallet.WalletApp'
+    t =    25.23s     Check for interrupting elements affecting "지갑" Application
+    t =    25.36s     Synthesize event
+    t =    25.36s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.47s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.57s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.93s     Wait for app.wallet.WalletApp to idle
+    t =    25.94s Tap "지출 저장" Button
+    t =    25.94s     Wait for app.wallet.WalletApp to idle
+    t =    25.94s     Find the "지출 저장" Button
+    t =    26.04s     Check for interrupting elements affecting "지출 저장" Button
+    t =    26.14s     Synthesize event
+    t =    26.46s     Wait for app.wallet.WalletApp to idle
+    t =    26.87s Waiting 8.0s for Any (First Match) to exist
+    t =    27.91s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    27.91s         Checking existence of `Any (First Match)`
+    t =    28.02s Waiting 8.0s for Any (First Match) to exist
+    t =    29.03s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.03s         Checking existence of `Any (First Match)`
+    t =    29.12s Checking existence of `"눈에 띄는 점" StaticText`
+    t =    29.39s Tear Down
+Test Case '-[WalletUITests.ReportTests test2Empty]' passed (29.761 seconds).
+Test Suite 'ReportTests' passed at 2027-01-01 15:12:34.467.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 96.424 (96.426) seconds
+Test Suite 'WalletUITests.xctest' passed at 2027-01-01 15:12:34.468.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 310.441 (310.501) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 15:12:34.468.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 310.441 (310.505) seconds
+2027-01-01 15:12:36.065 xcodebuild[5251:21697] [MT] IDETestOperationsObserverDebug: 343.159 elapsed -- Testing started completed.
+2027-01-01 15:12:36.065 xcodebuild[5251:21697] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 15:12:36.065 xcodebuild[5251:21697] [MT] IDETestOperationsObserverDebug: 343.159 sec, +343.159 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/WalletApp-bsipkwdjrmcqwsegfdkmubyrgwyg/Logs/Test/Test-WalletApp-2027.01.01_15-06-52-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/_temp/derived/Build/Products/WalletApp_iphonesimulator27.2-arm64.xctestrun -destination id=30163CBF-B54B-4AF5-B96C-00FF1A5F2BAC -parallel-testing-enabled NO "-only-testing:WalletUITests/RecurringTests" "-only-testing:WalletUITests/CompanionTests"
+
+2027-01-01 15:13:48.779100+0000 WalletUITests-Runner[17788:54783] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-01 15:13:55.235.
+Test Suite 'WalletUITests.xctest' started at 2027-01-01 15:13:55.236.
+Test Suite 'CompanionTests' started at 2027-01-01 15:13:55.236.
+Test Case '-[WalletUITests.CompanionTests test1Change]' started.
+    t =     0.04s Start Test at 2027-01-01 15:13:55.278
+    t =     0.33s Set Up
+    t =     0.35s Open app.wallet.WalletApp
+    t =     0.35s     Launch app.wallet.WalletApp
+2027-01-01 15:13:59.328 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:13:59.329 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[17788]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1076e8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10771c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     8.76s         Setting up automation session
+    t =    12.24s         Wait for app.wallet.WalletApp to idle
+    t =    15.12s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    16.19s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    16.19s         Checking existence of `"사기 전에 확인" Button`
+    t =    23.29s Waiting 8.0s for Any (First Match) to exist
+    t =    24.34s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    24.34s         Checking existence of `Any (First Match)`
+    t =    25.97s Tap "캐릭터 바꾸기" Button
+    t =    25.97s     Wait for app.wallet.WalletApp to idle
+    t =    25.98s     Find the "캐릭터 바꾸기" Button
+    t =    26.11s     Check for interrupting elements affecting "arrow.right.arrow.left" Button
+    t =    26.23s     Synthesize event
+    t =    26.59s     Wait for app.wallet.WalletApp to idle
+    t =    27.06s Waiting 8.0s for Any (First Match) to exist
+    t =    28.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.10s         Checking existence of `Any (First Match)`
+    t =    28.38s Waiting 8.0s for Any (First Match) to exist
+    t =    29.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.43s         Checking existence of `Any (First Match)`
+    t =    29.48s Find the "먼지" Button
+    t =    29.54s Find the "지금 고른 캐릭터예요" Button
+    t =    31.64s Tap "벌크" Button
+    t =    31.64s     Wait for app.wallet.WalletApp to idle
+    t =    31.65s     Find the "벌크" Button
+    t =    31.77s     Check for interrupting elements affecting "벌크" Button
+    t =    31.86s     Synthesize event
+    t =    32.20s     Wait for app.wallet.WalletApp to idle
+    t =    32.23s Waiting 8.0s for Any (First Match) to exist
+    t =    33.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    33.24s         Checking existence of `Any (First Match)`
+    t =    34.04s Find the "벌크로 바꾸기" Button
+    t =    36.89s Tap "질러" Button
+    t =    36.89s     Wait for app.wallet.WalletApp to idle
+    t =    36.92s     Find the "질러" Button
+    t =    37.19s     Check for interrupting elements affecting "질러" Button
+    t =    37.26s     Synthesize event
+    t =    37.59s     Wait for app.wallet.WalletApp to idle
+    t =    37.65s Waiting 8.0s for Any (First Match) to exist
+    t =    38.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.70s         Checking existence of `Any (First Match)`
+    t =    38.75s Waiting 8.0s for Any (First Match) to exist
+    t =    39.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.78s         Checking existence of `Any (First Match)`
+    t =    42.32s Tap "질러로 바꾸기" Button
+    t =    42.32s     Wait for app.wallet.WalletApp to idle
+    t =    42.33s     Find the "질러로 바꾸기" Button
+    t =    42.53s     Check for interrupting elements affecting "질러로 바꾸기" Button
+    t =    42.61s     Synthesize event
+    t =    42.93s     Wait for app.wallet.WalletApp to idle
+    t =    43.31s Waiting 10.0s for "캐릭터 바꾸기" Button to exist
+    t =    44.38s     Checking `Expect predicate `existsNoRetry == 1` for object "캐릭터 바꾸기" Button`
+    t =    44.38s         Checking existence of `"캐릭터 바꾸기" Button`
+    t =    44.48s Waiting 8.0s for Any (First Match) to exist
+    t =    45.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    45.50s         Checking existence of `Any (First Match)`
+    t =    56.09s Tap "설정" Button
+    t =    56.09s     Wait for app.wallet.WalletApp to idle
+    t =    56.10s     Find the "설정" Button
+    t =    56.21s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    56.31s     Synthesize event
+    t =    56.63s     Wait for app.wallet.WalletApp to idle
+    t =    58.98s Waiting 8.0s for Button (First Match) to exist
+    t =    59.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    59.99s         Checking existence of `Button (First Match)`
+    t =    60.34s Tap Button (First Match)
+    t =    60.34s     Wait for app.wallet.WalletApp to idle
+    t =    60.34s     Find the Button (First Match)
+    t =    60.50s     Check for interrupting elements affecting "캐릭터, 질러" Button
+    t =    60.58s     Synthesize event
+    t =    60.89s     Wait for app.wallet.WalletApp to idle
+    t =    61.29s Waiting 8.0s for Any (First Match) to exist
+    t =    62.32s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    62.32s         Checking existence of `Any (First Match)`
+    t =    62.36s Tap "벌크" Button
+    t =    62.36s     Wait for app.wallet.WalletApp to idle
+    t =    62.36s     Find the "벌크" Button
+    t =    62.49s     Check for interrupting elements affecting "벌크" Button
+    t =    62.60s     Synthesize event
+    t =    62.96s     Wait for app.wallet.WalletApp to idle
+    t =    63.98s Tap "닫기" Button
+    t =    63.98s     Wait for app.wallet.WalletApp to idle
+    t =    63.99s     Find the "닫기" Button
+    t =    64.02s     Check for interrupting elements affecting "xmark" Button
+    t =    64.10s     Synthesize event
+    t =    64.41s     Wait for app.wallet.WalletApp to idle
+    t =    66.31s Waiting 8.0s for Button (First Match) to exist
+    t =    67.33s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    67.33s         Checking existence of `Button (First Match)`
+    t =    67.49s Tap "홈" Button
+    t =    67.49s     Wait for app.wallet.WalletApp to idle
+    t =    67.50s     Find the "홈" Button
+    t =    67.56s     Check for interrupting elements affecting "house.fill" Button
+    t =    67.61s     Synthesize event
+    t =    67.94s     Wait for app.wallet.WalletApp to idle
+    t =    69.91s Tap "사기 전에 확인" Button
+    t =    69.91s     Wait for app.wallet.WalletApp to idle
+    t =    69.92s     Find the "사기 전에 확인" Button
+    t =    70.02s     Check for interrupting elements affecting "사기 전에 확인" Button
+    t =    70.12s     Synthesize event
+    t =    70.43s     Wait for app.wallet.WalletApp to idle
+    t =    70.60s Waiting 30.0s for "지우기" Button to exist
+    t =    71.65s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    71.65s         Checking existence of `"지우기" Button`
+    t =    72.83s Find the "1" Button
+    t =    72.87s Find the "지우기" Button
+    t =    72.92s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 557.3)
+    t =    72.92s     Wait for app.wallet.WalletApp to idle
+    t =    72.92s     Find the Target Application 'app.wallet.WalletApp'
+    t =    72.98s     Check for interrupting elements affecting "지갑" Application
+    t =    73.05s     Synthesize event
+    t =    73.06s         Find the Target Application 'app.wallet.WalletApp'
+    t =    73.10s         Find the Target Application 'app.wallet.WalletApp'
+    t =    73.16s         Find the Target Application 'app.wallet.WalletApp'
+    t =    73.50s     Wait for app.wallet.WalletApp to idle
+    t =    73.51s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 775.7)
+    t =    73.51s     Wait for app.wallet.WalletApp to idle
+    t =    73.52s     Find the Target Application 'app.wallet.WalletApp'
+    t =    73.64s     Check for interrupting elements affecting "지갑" Application
+    t =    73.80s     Synthesize event
+    t =    73.80s         Find the Target Application 'app.wallet.WalletApp'
+    t =    73.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =    74.01s         Find the Target Application 'app.wallet.WalletApp'
+    t =    74.36s     Wait for app.wallet.WalletApp to idle
+    t =    74.36s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 775.7)
+    t =    74.36s     Wait for app.wallet.WalletApp to idle
+    t =    74.38s     Find the Target Application 'app.wallet.WalletApp'
+    t =    74.45s     Check for interrupting elements affecting "지갑" Application
+    t =    74.55s     Synthesize event
+    t =    74.56s         Find the Target Application 'app.wallet.WalletApp'
+    t =    74.61s         Find the Target Application 'app.wallet.WalletApp'
+    t =    74.72s         Find the Target Application 'app.wallet.WalletApp'
+    t =    75.12s     Wait for app.wallet.WalletApp to idle
+    t =    75.12s Waiting 8.0s for Any (First Match) to exist
+    t =    76.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    76.19s         Checking existence of `Any (First Match)`
+    t =    76.45s Tear Down
+Test Case '-[WalletUITests.CompanionTests test1Change]' passed (76.749 seconds).
+Test Suite 'CompanionTests' passed at 2027-01-01 15:15:12.027.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.749 (76.791) seconds
+Test Suite 'RecurringTests' started at 2027-01-01 15:15:12.031.
+Test Case '-[WalletUITests.RecurringTests test1Add]' started.
+    t =     0.00s Start Test at 2027-01-01 15:15:12.032
+    t =     0.05s Set Up
+    t =     0.05s Open app.wallet.WalletApp
+    t =     0.05s     Launch app.wallet.WalletApp
+    t =     0.05s         Terminate app.wallet.WalletApp:17891
+2027-01-01 15:15:13.110 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:15:13.110 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.49s         Setting up automation session
+    t =     7.40s         Wait for app.wallet.WalletApp to idle
+    t =    10.34s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    11.37s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    11.37s         Checking existence of `"사기 전에 확인" Button`
+    t =    17.49s Tap "설정" Button
+    t =    17.50s     Wait for app.wallet.WalletApp to idle
+    t =    17.50s     Find the "설정" Button
+    t =    17.56s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    17.62s     Synthesize event
+    t =    17.95s     Wait for app.wallet.WalletApp to idle
+    t =    20.24s Waiting 8.0s for Button (First Match) to exist
+    t =    21.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.27s         Checking existence of `Button (First Match)`
+    t =    21.63s Tap Button (First Match)
+    t =    21.63s     Wait for app.wallet.WalletApp to idle
+    t =    21.64s     Find the Button (First Match)
+    t =    22.11s     Check for interrupting elements affecting "정기 결제, 없음" Button
+    t =    22.18s     Synthesize event
+    t =    22.49s     Wait for app.wallet.WalletApp to idle
+    t =    22.62s Tap "정기 결제 추가" Button
+    t =    22.62s     Wait for app.wallet.WalletApp to idle
+    t =    23.08s     Find the "정기 결제 추가" Button
+    t =    23.35s     Check for interrupting elements affecting "정기 결제 추가" Button
+    t =    23.55s     Synthesize event
+    t =    23.87s     Wait for app.wallet.WalletApp to idle
+    t =    23.98s Waiting 30.0s for "지우기" Button to exist
+    t =    25.03s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    25.03s         Checking existence of `"지우기" Button`
+    t =    26.21s Find the "정기 결제 저장" Button
+    t =    26.36s Find the "1" Button
+    t =    26.54s Find the "지우기" Button
+    t =    26.91s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 494.8)
+    t =    26.91s     Wait for app.wallet.WalletApp to idle
+    t =    26.95s     Find the Target Application 'app.wallet.WalletApp'
+    t =    27.03s     Check for interrupting elements affecting "지갑" Application
+    t =    27.13s     Synthesize event
+    t =    27.14s         Find the Target Application 'app.wallet.WalletApp'
+    t =    27.21s         Find the Target Application 'app.wallet.WalletApp'
+    t =    27.31s         Find the Target Application 'app.wallet.WalletApp'
+    t =    27.71s     Wait for app.wallet.WalletApp to idle
+    t =    27.72s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 566.6)
+    t =    27.72s     Wait for app.wallet.WalletApp to idle
+    t =    27.72s     Find the Target Application 'app.wallet.WalletApp'
+    t =    27.85s     Check for interrupting elements affecting "지갑" Application
+    t =    28.07s     Synthesize event
+    t =    28.12s         Find the Target Application 'app.wallet.WalletApp'
+    t =    28.20s         Find the Target Application 'app.wallet.WalletApp'
+    t =    28.41s         Find the Target Application 'app.wallet.WalletApp'
+    t =    28.89s     Wait for app.wallet.WalletApp to idle
+    t =    28.90s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 638.4)
+    t =    28.90s     Wait for app.wallet.WalletApp to idle
+    t =    28.90s     Find the Target Application 'app.wallet.WalletApp'
+    t =    29.00s     Check for interrupting elements affecting "지갑" Application
+    t =    29.12s     Synthesize event
+    t =    29.13s         Find the Target Application 'app.wallet.WalletApp'
+    t =    29.20s         Find the Target Application 'app.wallet.WalletApp'
+    t =    29.28s         Find the Target Application 'app.wallet.WalletApp'
+    t =    29.63s     Wait for app.wallet.WalletApp to idle
+    t =    29.64s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 710.2)
+    t =    29.64s     Wait for app.wallet.WalletApp to idle
+    t =    29.64s     Find the Target Application 'app.wallet.WalletApp'
+    t =    29.76s     Check for interrupting elements affecting "지갑" Application
+    t =    29.86s     Synthesize event
+    t =    29.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =    29.94s         Find the Target Application 'app.wallet.WalletApp'
+    t =    30.08s         Find the Target Application 'app.wallet.WalletApp'
+    t =    30.43s     Wait for app.wallet.WalletApp to idle
+    t =    30.43s Find the "정기 결제 저장" Button
+    t =    30.58s Waiting 10.0s for "이름" TextField to exist
+    t =    31.59s     Checking `Expect predicate `existsNoRetry == 1` for object "이름" TextField`
+    t =    31.59s         Checking existence of `"이름" TextField`
+    t =    31.72s Tap "이름" TextField
+    t =    31.72s     Wait for app.wallet.WalletApp to idle
+    t =    31.72s     Find the "이름" TextField
+    t =    31.86s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    31.97s     Synthesize event
+    t =    32.30s     Wait for app.wallet.WalletApp to idle
+    t =    35.06s Type '영상 구독' into "영상 구독, 음악, 헬스장" TextField
+    t =    35.06s     Wait for app.wallet.WalletApp to idle
+    t =    35.06s     Find the "영상 구독, 음악, 헬스장" TextField
+    t =    35.24s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    35.33s     Synthesize event
+    t =    35.66s     Wait for app.wallet.WalletApp to idle
+    t =    36.69s Type '
+' into "영상 구독, 음악, 헬스장" TextField
+    t =    36.69s     Wait for app.wallet.WalletApp to idle
+    t =    36.69s     Find the "영상 구독, 음악, 헬스장" TextField
+    t =    36.82s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    36.94s     Synthesize event
+    t =    37.18s     Wait for app.wallet.WalletApp to idle
+    t =    38.58s Find the "영상 구독, 음악, 헬스장" TextField
+    t =    38.67s Waiting 8.0s for Any (First Match) to exist
+    t =    39.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.73s         Checking existence of `Any (First Match)`
+    t =    39.92s Tap "생활비에서" Button
+    t =    39.92s     Wait for app.wallet.WalletApp to idle
+    t =    39.92s     Find the "생활비에서" Button
+    t =    40.00s     Check for interrupting elements affecting "생활비에서" Button
+    t =    40.11s     Synthesize event
+    t =    40.44s     Wait for app.wallet.WalletApp to idle
+    t =    40.44s Waiting 8.0s for Any (First Match) to exist
+    t =    41.49s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.49s         Checking existence of `Any (First Match)`
+    t =    41.86s Tap "정기 결제 저장" Button
+    t =    41.86s     Wait for app.wallet.WalletApp to idle
+    t =    41.87s     Find the "정기 결제 저장" Button
+    t =    41.97s     Check for interrupting elements affecting "정기 결제 저장" Button
+    t =    42.05s     Synthesize event
+    t =    42.38s     Wait for app.wallet.WalletApp to idle
+    t =    43.18s Waiting 8.0s for Any (First Match) to exist
+    t =    44.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    44.24s         Checking existence of `Any (First Match)`
+    t =    46.06s Tap "뺐어요, 1,490엔 늘리기" Button
+    t =    46.06s     Wait for app.wallet.WalletApp to idle
+    t =    46.06s     Find the "뺐어요, 1,490엔 늘리기" Button
+    t =    46.19s     Check for interrupting elements affecting "뺐어요, 1,490엔 늘리기" Button
+    t =    46.30s     Synthesize event
+    t =    46.62s     Wait for app.wallet.WalletApp to idle
+    t =    47.10s Waiting 8.0s for Button (First Match) to exist
+    t =    48.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    48.14s         Checking existence of `Button (First Match)`
+    t =    50.28s Tap Button (Element at index 0)
+    t =    50.28s     Wait for app.wallet.WalletApp to idle
+    t =    50.29s     Find the Button (Element at index 0)
+    t =    50.40s     Check for interrupting elements affecting "BackButton" Button
+    t =    50.47s     Synthesize event
+    t =    50.79s     Wait for app.wallet.WalletApp to idle
+    t =    51.27s Waiting 10.0s for Button (First Match) to exist
+    t =    52.30s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    52.31s         Checking existence of `Button (First Match)`
+    t =    53.50s Waiting 8.0s for Button (First Match) to exist
+    t =    54.56s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    54.56s         Checking existence of `Button (First Match)`
+    t =    54.75s Waiting 8.0s for Button (First Match) to exist
+    t =    55.83s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    55.84s         Checking existence of `Button (First Match)`
+    t =    55.95s Tap "홈" Button
+    t =    55.95s     Wait for app.wallet.WalletApp to idle
+    t =    55.96s     Find the "홈" Button
+    t =    56.09s     Check for interrupting elements affecting "house.fill" Button
+    t =    56.18s     Synthesize event
+    t =    56.59s     Wait for app.wallet.WalletApp to idle
+    t =    58.70s Waiting 8.0s for Any (First Match) to exist
+    t =    59.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    59.79s         Checking existence of `Any (First Match)`
+    t =    59.90s Waiting 8.0s for Button (First Match) to exist
+    t =    60.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    60.94s         Checking existence of `Button (First Match)`
+    t =    65.96s Tap "설정" Button
+    t =    65.96s     Wait for app.wallet.WalletApp to idle
+    t =    65.98s     Find the "설정" Button
+    t =    66.08s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    66.16s     Synthesize event
+    t =    66.51s     Wait for app.wallet.WalletApp to idle
+    t =    68.38s Tap Button (First Match)
+    t =    68.38s     Wait for app.wallet.WalletApp to idle
+    t =    68.39s     Find the Button (First Match)
+    t =    68.57s     Check for interrupting elements affecting "정기 결제, 1개" Button
+    t =    68.63s     Synthesize event
+    t =    68.98s     Wait for app.wallet.WalletApp to idle
+    t =    69.43s Tap Button (First Match)
+    t =    69.43s     Wait for app.wallet.WalletApp to idle
+    t =    69.44s     Find the Button (First Match)
+    t =    69.62s     Check for interrupting elements affecting "영상 구독, 매달 13일, 생활비에서, 1,490엔" Button
+    t =    69.67s     Synthesize event
+    t =    69.99s     Wait for app.wallet.WalletApp to idle
+    t =    70.43s Waiting 30.0s for "지우기" Button to exist
+    t =    71.47s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    71.48s         Checking existence of `"지우기" Button`
+    t =    72.70s Tap "삭제" Button
+    t =    72.70s     Wait for app.wallet.WalletApp to idle
+    t =    72.71s     Find the "삭제" Button
+    t =    72.88s     Check for interrupting elements affecting "삭제" Button
+    t =    72.97s     Synthesize event
+    t =    73.28s     Wait for app.wallet.WalletApp to idle
+    t =    73.67s Waiting 8.0s for Any (First Match) to exist
+    t =    74.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    74.71s         Checking existence of `Any (First Match)`
+    t =    74.89s Tap "삭제" Button
+    t =    74.89s     Wait for app.wallet.WalletApp to idle
+    t =    74.90s     Find the "삭제" Button
+    t =    75.01s     Check for interrupting elements affecting "삭제" Button
+    t =    75.12s     Synthesize event
+    t =    75.45s     Wait for app.wallet.WalletApp to idle
+    t =    75.78s Waiting 10.0s for Button (First Match) to not exist
+    t =    76.84s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    76.84s         Checking existence of `Button (First Match)`
+    t =    76.97s Tap Button (Element at index 0)
+    t =    76.97s     Wait for app.wallet.WalletApp to idle
+    t =    76.97s     Find the Button (Element at index 0)
+    t =    77.02s     Check for interrupting elements affecting "BackButton" Button
+    t =    77.07s     Synthesize event
+    t =    77.40s     Wait for app.wallet.WalletApp to idle
+    t =    77.79s Waiting 10.0s for Button (First Match) to exist
+    t =    78.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    78.85s         Checking existence of `Button (First Match)`
+    t =    80.04s Tap "홈" Button
+    t =    80.04s     Wait for app.wallet.WalletApp to idle
+    t =    80.05s     Find the "홈" Button
+    t =    80.16s     Check for interrupting elements affecting "house.fill" Button
+    t =    80.25s     Synthesize event
+    t =    80.58s     Wait for app.wallet.WalletApp to idle
+    t =    82.58s Waiting 8.0s for Button (First Match) to exist
+    t =    83.60s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    83.60s         Checking existence of `Button (First Match)`
+    t =    83.81s Tear Down
+Test Case '-[WalletUITests.RecurringTests test1Add]' passed (84.229 seconds).
+Test Case '-[WalletUITests.RecurringTests test2OutsideBudget]' started.
+    t =     0.00s Start Test at 2027-01-01 15:16:36.264
+    t =     0.04s Set Up
+    t =     0.05s Open app.wallet.WalletApp
+    t =     0.05s     Launch app.wallet.WalletApp
+    t =     0.05s         Terminate app.wallet.WalletApp:18765
+2027-01-01 15:16:37.392 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:16:37.392 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.45s         Setting up automation session
+    t =     9.10s         Wait for app.wallet.WalletApp to idle
+    t =    11.77s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    12.81s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    12.81s         Checking existence of `"사기 전에 확인" Button`
+    t =    15.30s Tap "설정" Button
+    t =    15.30s     Wait for app.wallet.WalletApp to idle
+    t =    15.30s     Find the "설정" Button
+    t =    15.36s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    15.43s     Synthesize event
+    t =    15.75s     Wait for app.wallet.WalletApp to idle
+    t =    18.07s Tap Button (First Match)
+    t =    18.07s     Wait for app.wallet.WalletApp to idle
+    t =    18.08s     Find the Button (First Match)
+    t =    18.23s     Check for interrupting elements affecting "정기 결제, 없음" Button
+    t =    18.30s     Synthesize event
+    t =    18.63s     Wait for app.wallet.WalletApp to idle
+    t =    19.18s Tap "정기 결제 추가" Button
+    t =    19.18s     Wait for app.wallet.WalletApp to idle
+    t =    19.19s     Find the "정기 결제 추가" Button
+    t =    19.29s     Check for interrupting elements affecting "정기 결제 추가" Button
+    t =    19.39s     Synthesize event
+    t =    19.71s     Wait for app.wallet.WalletApp to idle
+    t =    19.89s Waiting 30.0s for "지우기" Button to exist
+    t =    20.94s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    20.95s         Checking existence of `"지우기" Button`
+    t =    22.08s Find the "1" Button
+    t =    22.16s Find the "지우기" Button
+    t =    22.25s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 494.8)
+    t =    22.25s     Wait for app.wallet.WalletApp to idle
+    t =    22.25s     Find the Target Application 'app.wallet.WalletApp'
+    t =    22.31s     Check for interrupting elements affecting "지갑" Application
+    t =    22.38s     Synthesize event
+    t =    22.39s         Find the Target Application 'app.wallet.WalletApp'
+    t =    22.48s         Find the Target Application 'app.wallet.WalletApp'
+    t =    22.54s         Find the Target Application 'app.wallet.WalletApp'
+    t =    22.89s     Wait for app.wallet.WalletApp to idle
+    t =    22.89s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 638.4)
+    t =    22.89s     Wait for app.wallet.WalletApp to idle
+    t =    22.90s     Find the Target Application 'app.wallet.WalletApp'
+    t =    23.02s     Check for interrupting elements affecting "지갑" Application
+    t =    23.11s     Synthesize event
+    t =    23.12s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.26s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.37s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.73s     Wait for app.wallet.WalletApp to idle
+    t =    23.74s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 638.4)
+    t =    23.75s     Wait for app.wallet.WalletApp to idle
+    t =    23.76s     Find the Target Application 'app.wallet.WalletApp'
+    t =    23.83s     Check for interrupting elements affecting "지갑" Application
+    t =    23.90s     Synthesize event
+    t =    23.91s         Find the Target Application 'app.wallet.WalletApp'
+    t =    23.98s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.10s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.46s     Wait for app.wallet.WalletApp to idle
+    t =    24.47s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 710.2)
+    t =    24.47s     Wait for app.wallet.WalletApp to idle
+    t =    24.50s     Find the Target Application 'app.wallet.WalletApp'
+    t =    24.62s     Check for interrupting elements affecting "지갑" Application
+    t =    24.75s     Synthesize event
+    t =    24.76s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.82s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.89s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.23s     Wait for app.wallet.WalletApp to idle
+    t =    25.23s Waiting 10.0s for "이름" TextField to exist
+    t =    26.27s     Checking `Expect predicate `existsNoRetry == 1` for object "이름" TextField`
+    t =    26.28s         Checking existence of `"이름" TextField`
+    t =    26.35s Tap "이름" TextField
+    t =    26.36s     Wait for app.wallet.WalletApp to idle
+    t =    26.36s     Find the "이름" TextField
+    t =    26.41s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    26.48s     Synthesize event
+    t =    26.80s     Wait for app.wallet.WalletApp to idle
+    t =    29.29s Type '휴대폰 요금' into "영상 구독, 음악, 헬스장" TextField
+    t =    29.29s     Wait for app.wallet.WalletApp to idle
+    t =    29.30s     Find the "영상 구독, 음악, 헬스장" TextField
+    t =    29.46s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    29.59s     Synthesize event
+    t =    29.93s     Wait for app.wallet.WalletApp to idle
+    t =    30.94s Type '
+' into "영상 구독, 음악, 헬스장" TextField
+    t =    30.94s     Wait for app.wallet.WalletApp to idle
+    t =    30.95s     Find the "영상 구독, 음악, 헬스장" TextField
+    t =    31.05s     Check for interrupting elements affecting "영상 구독, 음악, 헬스장" TextField
+    t =    31.14s     Synthesize event
+    t =    31.38s     Wait for app.wallet.WalletApp to idle
+    t =    32.71s Find the "영상 구독, 음악, 헬스장" TextField
+    t =    32.82s Waiting 8.0s for Any (First Match) to exist
+    t =    33.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    33.87s         Checking existence of `Any (First Match)`
+    t =    34.04s Tap "정기 결제 저장" Button
+    t =    34.04s     Wait for app.wallet.WalletApp to idle
+    t =    34.04s     Find the "정기 결제 저장" Button
+    t =    34.14s     Check for interrupting elements affecting "정기 결제 저장" Button
+    t =    34.22s     Synthesize event
+    t =    34.57s     Wait for app.wallet.WalletApp to idle
+    t =    34.64s Waiting 8.0s for Button (First Match) to exist
+    t =    35.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    35.79s         Checking existence of `Button (First Match)`
+    t =    41.01s Tap Button (Element at index 0)
+    t =    41.01s     Wait for app.wallet.WalletApp to idle
+    t =    41.01s     Find the Button (Element at index 0)
+    t =    41.31s     Check for interrupting elements affecting "BackButton" Button
+    t =    41.46s     Synthesize event
+    t =    41.93s     Wait for app.wallet.WalletApp to idle
+    t =    42.39s Waiting 10.0s for Button (First Match) to exist
+    t =    43.42s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    43.43s         Checking existence of `Button (First Match)`
+    t =    45.06s Waiting 8.0s for Button (First Match) to exist
+    t =    46.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    46.10s         Checking existence of `Button (First Match)`
+    t =    46.44s Tap "홈" Button
+    t =    46.44s     Wait for app.wallet.WalletApp to idle
+    t =    46.44s     Find the "홈" Button
+    t =    46.60s     Check for interrupting elements affecting "house.fill" Button
+    t =    46.68s     Synthesize event
+    t =    47.08s     Wait for app.wallet.WalletApp to idle
+    t =    49.09s Waiting 8.0s for Any (First Match) to exist
+    t =    50.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    50.14s         Checking existence of `Any (First Match)`
+    t =    50.66s Waiting 8.0s for Button (First Match) to exist
+    t =    51.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    51.68s         Checking existence of `Button (First Match)`
+    t =    52.54s Tear Down
+Test Case '-[WalletUITests.RecurringTests test2OutsideBudget]' passed (52.863 seconds).
+Test Case '-[WalletUITests.RecurringTests test3StartDay]' started.
+    t =     0.00s Start Test at 2027-01-01 15:17:29.127
+    t =     0.05s Set Up
+    t =     0.05s Open app.wallet.WalletApp
+    t =     0.05s     Launch app.wallet.WalletApp
+    t =     0.05s         Terminate app.wallet.WalletApp:22044
+2027-01-01 15:17:30.217 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:17:30.218 xcodebuild[17105:52522] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.58s         Setting up automation session
+    t =     9.19s         Wait for app.wallet.WalletApp to idle
+    t =    11.93s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    12.94s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    12.94s         Checking existence of `"사기 전에 확인" Button`
+    t =    26.62s Tap "설정" Button
+    t =    26.62s     Wait for app.wallet.WalletApp to idle
+    t =    26.67s     Find the "설정" Button
+    t =    27.56s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    27.68s     Synthesize event
+    t =    28.03s     Wait for app.wallet.WalletApp to idle
+    t =    30.42s Waiting 8.0s for Button (First Match) to exist
+    t =    31.48s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.80s         Checking existence of `Button (First Match)`
+    t =    32.84s Tap Button (First Match)
+    t =    32.84s     Wait for app.wallet.WalletApp to idle
+    t =    32.85s     Find the Button (First Match)
+    t =    33.11s     Check for interrupting elements affecting "생활비 시작일, 매달 1일" Button
+    t =    33.20s     Synthesize event
+    t =    33.53s     Wait for app.wallet.WalletApp to idle
+    t =    33.79s Waiting 10.0s for "25일" Button to exist
+    t =    34.81s     Checking `Expect predicate `existsNoRetry == 1` for object "25일" Button`
+    t =    34.81s         Checking existence of `"25일" Button`
+    t =    35.97s Tap "25일" Button
+    t =    35.97s     Wait for app.wallet.WalletApp to idle
+    t =    35.98s     Find the "25일" Button
+    t =    36.14s     Check for interrupting elements affecting "25일" Button
+    t =    36.24s     Synthesize event
+    t =    36.57s     Wait for app.wallet.WalletApp to idle
+    t =    36.58s Waiting 8.0s for Any (First Match) to exist
+    t =    37.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    37.61s         Checking existence of `Any (First Match)`
+    t =    39.43s Tap "25일로 바꾸기" Button
+    t =    39.43s     Wait for app.wallet.WalletApp to idle
+    t =    39.60s     Find the "25일로 바꾸기" Button
+    t =    39.95s     Check for interrupting elements affecting "25일로 바꾸기" Button
+    t =    42.28s     Synthesize event
+    t =    42.70s     Wait for app.wallet.WalletApp to idle
+    t =    42.80s Waiting 8.0s for Button (First Match) to exist
+    t =    43.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    43.90s         Checking existence of `Button (First Match)`
+    t =    44.05s Waiting 8.0s for Button (First Match) to exist
+    t =    45.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    45.11s         Checking existence of `Button (First Match)`
+    t =    47.26s Tap "홈" Button
+    t =    47.26s     Wait for app.wallet.WalletApp to idle
+    t =    47.27s     Find the "홈" Button
+    t =    47.43s     Check for interrupting elements affecting "house.fill" Button
+    t =    47.66s     Synthesize event
+    t =    48.06s     Wait for app.wallet.WalletApp to idle
+    t =    50.07s Waiting 8.0s for Any (First Match) to exist
+    t =    51.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    51.14s         Checking existence of `Any (First Match)`
+    t =    51.51s Waiting 8.0s for Any (First Match) to exist
+    t =    52.56s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    52.56s         Checking existence of `Any (First Match)`
+    t =    52.73s Waiting 8.0s for Any (First Match) to exist
+    t =    53.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.79s         Checking existence of `Any (First Match)`
+    t =    56.23s Tap "설정" Button
+    t =    56.23s     Wait for app.wallet.WalletApp to idle
+    t =    56.24s     Find the "설정" Button
+    t =    56.32s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    56.38s     Synthesize event
+    t =    56.71s     Wait for app.wallet.WalletApp to idle
+    t =    58.52s Tap Button (First Match)
+    t =    58.52s     Wait for app.wallet.WalletApp to idle
+    t =    58.52s     Find the Button (First Match)
+    t =    58.88s     Check for interrupting elements affecting "생활비 시작일, 매달 25일" Button
+    t =    58.97s     Synthesize event
+    t =    59.30s     Wait for app.wallet.WalletApp to idle
+    t =    59.85s Waiting 10.0s for "1일" Button to exist
+    t =    60.88s     Checking `Expect predicate `existsNoRetry == 1` for object "1일" Button`
+    t =    60.88s         Checking existence of `"1일" Button`
+    t =    62.16s Tap "1일" Button
+    t =    62.16s     Wait for app.wallet.WalletApp to idle
+    t =    62.17s     Find the "1일" Button
+    t =    62.33s     Check for interrupting elements affecting "1일" Button
+    t =    62.45s     Synthesize event
+    t =    62.82s     Wait for app.wallet.WalletApp to idle
+    t =    62.83s Waiting 8.0s for Any (First Match) to exist
+    t =    63.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    63.88s         Checking existence of `Any (First Match)`
+    t =    63.95s Tap "1일로 바꾸기" Button
+    t =    63.95s     Wait for app.wallet.WalletApp to idle
+    t =    63.95s     Find the "1일로 바꾸기" Button
+    t =    64.04s     Check for interrupting elements affecting "1일로 바꾸기" Button
+    t =    64.13s     Synthesize event
+    t =    64.49s     Wait for app.wallet.WalletApp to idle
+    t =    65.02s Waiting 8.0s for Button (First Match) to exist
+    t =    66.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.03s         Checking existence of `Button (First Match)`
+    t =    66.28s Checking existence of `Button (First Match)`
+    t =    66.78s Tap "홈" Button
+    t =    66.78s     Wait for app.wallet.WalletApp to idle
+    t =    66.79s     Find the "홈" Button
+    t =    66.88s     Check for interrupting elements affecting "house.fill" Button
+    t =    67.01s     Synthesize event
+    t =    67.33s     Wait for app.wallet.WalletApp to idle
+    t =    69.16s Waiting 8.0s for Any (First Match) to exist
+    t =    70.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    70.25s         Checking existence of `Any (First Match)`
+    t =    70.43s Waiting 8.0s for Any (First Match) to exist
+    t =    71.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    71.50s         Checking existence of `Any (First Match)`
+    t =    71.67s Tear Down
+Test Case '-[WalletUITests.RecurringTests test3StartDay]' passed (72.019 seconds).
+Test Suite 'RecurringTests' passed at 2027-01-01 15:18:41.146.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 209.111 (209.115) seconds
+Test Suite 'WalletUITests.xctest' passed at 2027-01-01 15:18:41.148.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 285.860 (285.912) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 15:18:41.149.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 285.860 (285.914) seconds
+2027-01-01 15:18:43.705 xcodebuild[17105:52522] [MT] IDETestOperationsObserverDebug: 300.702 elapsed -- Testing started completed.
+2027-01-01 15:18:43.705 xcodebuild[17105:52522] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 15:18:43.705 xcodebuild[17105:52522] [MT] IDETestOperationsObserverDebug: 300.702 sec, +300.702 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/WalletApp-hascprppzyixcfbdvjvivyoyibmk/Logs/Test/Test-WalletApp-2027.01.01_15-13-42-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/_temp/derived/Build/Products/WalletApp_iphonesimulator27.2-arm64.xctestrun -destination id=30163CBF-B54B-4AF5-B96C-00FF1A5F2BAC -parallel-testing-enabled NO "-only-testing:WalletUITests/MissingTests" "-only-testing:WalletUITests/NoticeTests"
+
+2027-01-01 15:19:17.286621+0000 WalletUITests-Runner[28203:81400] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-01 15:19:28.028.
+Test Suite 'WalletUITests.xctest' started at 2027-01-01 15:19:28.029.
+Test Suite 'MissingTests' started at 2027-01-01 15:19:28.031.
+2027-01-01 15:19:31.259 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:19:31.285 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: no debugger version
+Test Case '-[WalletUITests.MissingTests test1Compare]' started.
+    t =     0.03s Start Test at 2027-01-01 15:19:28.058
+    t =     0.11s Set Up
+    t =     0.12s Open app.wallet.WalletApp
+    t =     0.12s     Launch app.wallet.WalletApp
+objc[28203]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a338310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.Rm0y72/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a29c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     8.76s         Setting up automation session
+    t =    15.86s         Wait for app.wallet.WalletApp to idle
+    t =    19.17s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    20.20s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    20.20s         Checking existence of `"사기 전에 확인" Button`
+    t =    22.65s Tap "설정" Button
+    t =    22.65s     Wait for app.wallet.WalletApp to idle
+    t =    22.66s     Find the "설정" Button
+    t =    22.79s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    23.33s     Synthesize event
+    t =    23.70s     Wait for app.wallet.WalletApp to idle
+    t =    26.15s Tap Button (First Match)
+    t =    26.15s     Wait for app.wallet.WalletApp to idle
+    t =    26.16s     Find the Button (First Match)
+    t =    26.60s     Check for interrupting elements affecting "빠진 결제 찾기, PayPay" Button
+    t =    26.74s     Synthesize event
+    t =    27.08s     Wait for app.wallet.WalletApp to idle
+    t =    27.37s Waiting 30.0s for "지우기" Button to exist
+    t =    28.44s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    28.44s         Checking existence of `"지우기" Button`
+    t =    29.35s Find the "비교하기" Button
+    t =    32.68s Find the "1" Button
+    t =    33.65s Find the "지우기" Button
+    t =    34.74s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 445.8)
+    t =    34.74s     Wait for app.wallet.WalletApp to idle
+    t =    34.91s     Find the Target Application 'app.wallet.WalletApp'
+    t =    35.11s     Check for interrupting elements affecting "지갑" Application
+    t =    35.55s     Synthesize event
+    t =    35.57s         Find the Target Application 'app.wallet.WalletApp'
+    t =    35.70s         Find the Target Application 'app.wallet.WalletApp'
+    t =    36.56s         Find the Target Application 'app.wallet.WalletApp'
+    t =    38.69s     Wait for app.wallet.WalletApp to idle
+    t =    38.78s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 531.6)
+    t =    38.78s     Wait for app.wallet.WalletApp to idle
+    t =    39.06s     Find the Target Application 'app.wallet.WalletApp'
+    t =    41.89s     Check for interrupting elements affecting "지갑" Application
+    t =    50.92s     Synthesize event
+    t =    52.14s         Find the Target Application 'app.wallet.WalletApp'
+    t =    58.73s         Find the Target Application 'app.wallet.WalletApp'
+    t =    62.96s         Find the Target Application 'app.wallet.WalletApp'
+    t =    64.46s     Wait for app.wallet.WalletApp to idle
+    t =    64.46s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 617.4)
+    t =    64.46s     Wait for app.wallet.WalletApp to idle
+    t =    64.93s     Find the Target Application 'app.wallet.WalletApp'
+    t =    67.40s     Check for interrupting elements affecting "지갑" Application
+    t =    82.68s     Synthesize event
+    t =    82.86s         Find the Target Application 'app.wallet.WalletApp'
+    t =    84.73s         Find the Target Application 'app.wallet.WalletApp'
+    t =    86.55s         Find the Target Application 'app.wallet.WalletApp'
+    t =    88.91s     Wait for app.wallet.WalletApp to idle
+    t =    88.92s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 703.2)
+    t =    88.92s     Wait for app.wallet.WalletApp to idle
+    t =    88.96s     Find the Target Application 'app.wallet.WalletApp'
+    t =    89.86s     Check for interrupting elements affecting "지갑" Application
+    t =    94.68s     Synthesize event
+    t =    97.22s         Find the Target Application 'app.wallet.WalletApp'
+    t =   102.73s         Find the Target Application 'app.wallet.WalletApp'
+    t =   108.27s         Find the Target Application 'app.wallet.WalletApp'
+    t =   110.54s     Wait for app.wallet.WalletApp to idle
+    t =   110.96s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 703.2)
+    t =   110.96s     Wait for app.wallet.WalletApp to idle
+    t =   110.97s     Find the Target Application 'app.wallet.WalletApp'
+    t =   114.66s     Check for interrupting elements affecting "지갑" Application
+    t =   117.15s     Synthesize event
+    t =   118.63s         Find the Target Application 'app.wallet.WalletApp'
+    t =   119.68s         Find the Target Application 'app.wallet.WalletApp'
+    t =   123.98s         Find the Target Application 'app.wallet.WalletApp'
+    t =   126.45s     Wait for app.wallet.WalletApp to idle
+    t =   126.92s Tap "비교하기" Button
+    t =   126.92s     Wait for app.wallet.WalletApp to idle
+    t =   126.95s     Find the "비교하기" Button
+    t =   133.33s     Check for interrupting elements affecting "비교하기" Button
+    t =   143.88s     Synthesize event
+    t =   151.93s     Wait for app.wallet.WalletApp to idle
+    t =   154.07s Waiting 8.0s for Any (First Match) to exist
+    t =   155.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   155.22s         Checking existence of `Any (First Match)`
+    t =   162.33s         Capturing element debug description
+    t =   162.33s     Checking existence of `Any (First Match)`
+    t =   163.94s Waiting 8.0s for Any (First Match) to exist
+    t =   165.00s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   165.01s         Checking existence of `Any (First Match)`
+    t =   165.15s Waiting 8.0s for Any (First Match) to exist
+    t =   166.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   166.20s         Checking existence of `Any (First Match)`
+    t =   169.08s Tap Button (First Match)
+    t =   169.08s     Wait for app.wallet.WalletApp to idle
+    t =   169.09s     Find the Button (First Match)
+    t =   177.94s     Check for interrupting elements affecting "환불(返金), 있으면 적기" Button
+    t =   178.80s     Synthesize event
+    t =   179.60s     Wait for app.wallet.WalletApp to idle
+    t =   181.19s Waiting 30.0s for "지우기" Button to exist
+    t =   182.27s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =   182.27s         Checking existence of `"지우기" Button`
+    t =   184.32s Find the "1" Button
+    t =   184.44s Find the "지우기" Button
+    t =   184.63s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 424.0)
+    t =   184.63s     Wait for app.wallet.WalletApp to idle
+    t =   184.63s     Find the Target Application 'app.wallet.WalletApp'
+    t =   184.74s     Check for interrupting elements affecting "지갑" Application
+    t =   184.86s     Synthesize event
+    t =   184.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =   184.98s         Find the Target Application 'app.wallet.WalletApp'
+    t =   185.08s         Find the Target Application 'app.wallet.WalletApp'
+    t =   185.44s     Wait for app.wallet.WalletApp to idle
+    t =   185.45s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 608.0)
+    t =   185.45s     Wait for app.wallet.WalletApp to idle
+    t =   185.47s     Find the Target Application 'app.wallet.WalletApp'
+    t =   185.60s     Check for interrupting elements affecting "지갑" Application
+    t =   185.73s     Synthesize event
+    t =   185.74s         Find the Target Application 'app.wallet.WalletApp'
+    t =   185.85s         Find the Target Application 'app.wallet.WalletApp'
+    t =   185.94s         Find the Target Application 'app.wallet.WalletApp'
+    t =   186.31s     Wait for app.wallet.WalletApp to idle
+    t =   186.32s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   186.32s     Wait for app.wallet.WalletApp to idle
+    t =   186.32s     Find the Target Application 'app.wallet.WalletApp'
+    t =   186.43s     Check for interrupting elements affecting "지갑" Application
+    t =   186.59s     Synthesize event
+    t =   186.59s         Find the Target Application 'app.wallet.WalletApp'
+    t =   186.68s         Find the Target Application 'app.wallet.WalletApp'
+    t =   186.78s         Find the Target Application 'app.wallet.WalletApp'
+    t =   187.16s     Wait for app.wallet.WalletApp to idle
+    t =   187.17s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   187.17s     Wait for app.wallet.WalletApp to idle
+    t =   187.17s     Find the Target Application 'app.wallet.WalletApp'
+    t =   187.31s     Check for interrupting elements affecting "지갑" Application
+    t =   187.41s     Synthesize event
+    t =   187.46s         Find the Target Application 'app.wallet.WalletApp'
+    t =   187.55s         Find the Target Application 'app.wallet.WalletApp'
+    t =   187.65s         Find the Target Application 'app.wallet.WalletApp'
+    t =   188.03s     Wait for app.wallet.WalletApp to idle
+    t =   188.03s Tap "환불 금액 넣기" Button
+    t =   188.03s     Wait for app.wallet.WalletApp to idle
+    t =   188.05s     Find the "환불 금액 넣기" Button
+    t =   188.21s     Check for interrupting elements affecting "환불 금액 넣기" Button
+    t =   188.31s     Synthesize event
+    t =   188.69s     Wait for app.wallet.WalletApp to idle
+    t =   189.14s Waiting 10.0s for Button (First Match) to exist
+    t =   190.19s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   190.19s         Checking existence of `Button (First Match)`
+    t =   191.27s Waiting 8.0s for Any (First Match) to exist
+    t =   192.30s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   192.30s         Checking existence of `Any (First Match)`
+    t =   193.70s Tap Button (First Match)
+    t =   193.71s     Wait for app.wallet.WalletApp to idle
+    t =   193.71s     Find the Button (First Match)
+    t =   193.90s     Check for interrupting elements affecting "환불(返金), 1,900엔" Button
+    t =   194.10s     Synthesize event
+    t =   194.42s     Wait for app.wallet.WalletApp to idle
+    t =   194.83s Waiting 30.0s for "지우기" Button to exist
+    t =   195.86s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =   195.87s         Checking existence of `"지우기" Button`
+    t =   197.09s Find the "1" Button
+    t =   199.55s Find the "지우기" Button
+    t =   203.30s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 516.0)
+    t =   203.30s     Wait for app.wallet.WalletApp to idle
+    t =   203.31s     Find the Target Application 'app.wallet.WalletApp'
+    t =   203.55s     Check for interrupting elements affecting "지갑" Application
+    t =   203.80s     Synthesize event
+    t =   203.81s         Find the Target Application 'app.wallet.WalletApp'
+    t =   204.01s         Find the Target Application 'app.wallet.WalletApp'
+    t =   204.13s         Find the Target Application 'app.wallet.WalletApp'
+    t =   204.60s     Wait for app.wallet.WalletApp to idle
+    t =   204.61s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   204.61s     Wait for app.wallet.WalletApp to idle
+    t =   204.62s     Find the Target Application 'app.wallet.WalletApp'
+    t =   204.86s     Check for interrupting elements affecting "지갑" Application
+    t =   205.07s     Synthesize event
+    t =   205.09s         Find the Target Application 'app.wallet.WalletApp'
+    t =   205.20s         Find the Target Application 'app.wallet.WalletApp'
+    t =   205.41s         Find the Target Application 'app.wallet.WalletApp'
+    t =   205.83s     Wait for app.wallet.WalletApp to idle
+    t =   205.84s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   205.84s     Wait for app.wallet.WalletApp to idle
+    t =   205.85s     Find the Target Application 'app.wallet.WalletApp'
+    t =   206.11s     Check for interrupting elements affecting "지갑" Application
+    t =   206.39s     Synthesize event
+    t =   206.40s         Find the Target Application 'app.wallet.WalletApp'
+    t =   206.65s         Find the Target Application 'app.wallet.WalletApp'
+    t =   206.87s         Find the Target Application 'app.wallet.WalletApp'
+    t =   207.31s     Wait for app.wallet.WalletApp to idle
+    t =   207.32s Tap "환불 금액 넣기" Button
+    t =   207.32s     Wait for app.wallet.WalletApp to idle
+    t =   207.33s     Find the "환불 금액 넣기" Button
+    t =   207.79s     Check for interrupting elements affecting "환불 금액 넣기" Button
+    t =   207.97s     Synthesize event
+    t =   208.31s     Wait for app.wallet.WalletApp to idle
+    t =   208.65s Waiting 10.0s for Button (First Match) to exist
+    t =   209.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   209.71s         Checking existence of `Button (First Match)`
+    t =   213.89s Waiting 8.0s for Any (First Match) to exist
+    t =   214.96s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   214.96s         Checking existence of `Any (First Match)`
+    t =   215.36s Tap Button (First Match)
+    t =   215.36s     Wait for app.wallet.WalletApp to idle
+    t =   215.37s     Find the Button (First Match)
+    t =   215.77s     Check for interrupting elements affecting "보낸 돈 중 쓴 돈, 0엔" Button
+    t =   215.99s     Synthesize event
+    t =   216.35s     Wait for app.wallet.WalletApp to idle
+    t =   216.49s Waiting 30.0s for "지우기" Button to exist
+    t =   217.50s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =   217.51s         Checking existence of `"지우기" Button`
+    t =   217.94s Find the "1" Button
+    t =   218.95s Find the "지우기" Button
+    t =   220.19s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 424.0)
+    t =   220.19s     Wait for app.wallet.WalletApp to idle
+    t =   220.21s     Find the Target Application 'app.wallet.WalletApp'
+    t =   220.32s     Check for interrupting elements affecting "지갑" Application
+    t =   220.40s     Synthesize event
+    t =   220.41s         Find the Target Application 'app.wallet.WalletApp'
+    t =   220.49s         Find the Target Application 'app.wallet.WalletApp'
+    t =   220.57s         Find the Target Application 'app.wallet.WalletApp'
+    t =   220.92s     Wait for app.wallet.WalletApp to idle
+    t =   220.93s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   220.93s     Wait for app.wallet.WalletApp to idle
+    t =   220.93s     Find the Target Application 'app.wallet.WalletApp'
+    t =   221.02s     Check for interrupting elements affecting "지갑" Application
+    t =   221.33s     Synthesize event
+    t =   221.36s         Find the Target Application 'app.wallet.WalletApp'
+    t =   221.60s         Find the Target Application 'app.wallet.WalletApp'
+    t =   221.69s         Find the Target Application 'app.wallet.WalletApp'
+    t =   222.07s     Wait for app.wallet.WalletApp to idle
+    t =   222.08s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   222.08s     Wait for app.wallet.WalletApp to idle
+    t =   222.09s     Find the Target Application 'app.wallet.WalletApp'
+    t =   222.18s     Check for interrupting elements affecting "지갑" Application
+    t =   222.35s     Synthesize event
+    t =   222.37s         Find the Target Application 'app.wallet.WalletApp'
+    t =   222.45s         Find the Target Application 'app.wallet.WalletApp'
+    t =   222.53s         Find the Target Application 'app.wallet.WalletApp'
+    t =   222.88s     Wait for app.wallet.WalletApp to idle
+    t =   222.88s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   222.88s     Wait for app.wallet.WalletApp to idle
+    t =   222.89s     Find the Target Application 'app.wallet.WalletApp'
+    t =   222.97s     Check for interrupting elements affecting "지갑" Application
+    t =   223.10s     Synthesize event
+    t =   223.10s         Find the Target Application 'app.wallet.WalletApp'
+    t =   223.23s         Find the Target Application 'app.wallet.WalletApp'
+    t =   223.38s         Find the Target Application 'app.wallet.WalletApp'
+    t =   223.76s     Wait for app.wallet.WalletApp to idle
+    t =   223.76s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   223.76s     Wait for app.wallet.WalletApp to idle
+    t =   223.77s     Find the Target Application 'app.wallet.WalletApp'
+    t =   223.89s     Check for interrupting elements affecting "지갑" Application
+    t =   223.99s     Synthesize event
+    t =   224.01s         Find the Target Application 'app.wallet.WalletApp'
+    t =   224.11s         Find the Target Application 'app.wallet.WalletApp'
+    t =   224.19s         Find the Target Application 'app.wallet.WalletApp'
+    t =   224.56s     Wait for app.wallet.WalletApp to idle
+    t =   224.57s Tap "다음" Button
+    t =   224.57s     Wait for app.wallet.WalletApp to idle
+    t =   224.57s     Find the "다음" Button
+    t =   224.76s     Check for interrupting elements affecting "다음" Button
+    t =   224.91s     Synthesize event
+    t =   225.25s     Wait for app.wallet.WalletApp to idle
+    t =   225.28s Waiting 8.0s for Any (First Match) to exist
+    t =   226.34s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   226.34s         Checking existence of `Any (First Match)`
+    t =   226.76s Find the "1" Button
+    t =   227.37s Find the "지우기" Button
+    t =   227.56s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 424.0)
+    t =   227.56s     Wait for app.wallet.WalletApp to idle
+    t =   227.57s     Find the Target Application 'app.wallet.WalletApp'
+    t =   227.80s     Check for interrupting elements affecting "지갑" Application
+    t =   228.13s     Synthesize event
+    t =   228.14s         Find the Target Application 'app.wallet.WalletApp'
+    t =   228.27s         Find the Target Application 'app.wallet.WalletApp'
+    t =   228.59s         Find the Target Application 'app.wallet.WalletApp'
+    t =   228.99s     Wait for app.wallet.WalletApp to idle
+    t =   229.00s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   229.00s     Wait for app.wallet.WalletApp to idle
+    t =   229.00s     Find the Target Application 'app.wallet.WalletApp'
+    t =   229.11s     Check for interrupting elements affecting "지갑" Application
+    t =   229.22s     Synthesize event
+    t =   229.24s         Find the Target Application 'app.wallet.WalletApp'
+    t =   229.32s         Find the Target Application 'app.wallet.WalletApp'
+    t =   229.41s         Find the Target Application 'app.wallet.WalletApp'
+    t =   229.79s     Wait for app.wallet.WalletApp to idle
+    t =   229.80s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   229.80s     Wait for app.wallet.WalletApp to idle
+    t =   229.80s     Find the Target Application 'app.wallet.WalletApp'
+    t =   229.90s     Check for interrupting elements affecting "지갑" Application
+    t =   229.99s     Synthesize event
+    t =   230.00s         Find the Target Application 'app.wallet.WalletApp'
+    t =   230.08s         Find the Target Application 'app.wallet.WalletApp'
+    t =   230.15s         Find the Target Application 'app.wallet.WalletApp'
+    t =   230.53s     Wait for app.wallet.WalletApp to idle
+    t =   230.54s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   230.54s     Wait for app.wallet.WalletApp to idle
+    t =   230.56s     Find the Target Application 'app.wallet.WalletApp'
+    t =   230.72s     Check for interrupting elements affecting "지갑" Application
+    t =   230.81s     Synthesize event
+    t =   230.82s         Find the Target Application 'app.wallet.WalletApp'
+    t =   230.90s         Find the Target Application 'app.wallet.WalletApp'
+    t =   231.00s         Find the Target Application 'app.wallet.WalletApp'
+    t =   231.36s     Wait for app.wallet.WalletApp to idle
+    t =   231.36s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 700.0)
+    t =   231.36s     Wait for app.wallet.WalletApp to idle
+    t =   231.36s     Find the Target Application 'app.wallet.WalletApp'
+    t =   231.45s     Check for interrupting elements affecting "지갑" Application
+    t =   231.52s     Synthesize event
+    t =   231.52s         Find the Target Application 'app.wallet.WalletApp'
+    t =   231.59s         Find the Target Application 'app.wallet.WalletApp'
+    t =   231.67s         Find the Target Application 'app.wallet.WalletApp'
+    t =   232.02s     Wait for app.wallet.WalletApp to idle
+    t =   232.03s Waiting 8.0s for Any (First Match) to exist
+    t =   233.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   233.07s         Checking existence of `Any (First Match)`
+    t =   233.18s Find the "쓴 돈 저장" Button
+    t =   233.26s Find the "1" Button
+    t =   233.34s Find the "지우기" Button
+    t =   233.43s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (319.5, 700.0)
+    t =   233.43s     Wait for app.wallet.WalletApp to idle
+    t =   233.43s     Find the Target Application 'app.wallet.WalletApp'
+    t =   233.49s     Check for interrupting elements affecting "지갑" Application
+    t =   233.56s     Synthesize event
+    t =   233.56s         Find the Target Application 'app.wallet.WalletApp'
+    t =   233.61s         Find the Target Application 'app.wallet.WalletApp'
+    t =   233.68s         Find the Target Application 'app.wallet.WalletApp'
+    t =   234.04s     Wait for app.wallet.WalletApp to idle
+    t =   234.74s Tap "쓴 돈 저장" Button
+    t =   234.74s     Wait for app.wallet.WalletApp to idle
+    t =   234.76s     Find the "쓴 돈 저장" Button
+    t =   234.91s     Check for interrupting elements affecting "쓴 돈 저장" Button
+    t =   235.00s     Synthesize event
+    t =   235.42s     Wait for app.wallet.WalletApp to idle
+    t =   235.63s Waiting 8.0s for Button (First Match) to exist
+    t =   236.66s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   236.66s         Checking existence of `Button (First Match)`
+    t =   236.77s Waiting 8.0s for Any (First Match) to exist
+    t =   237.82s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   237.83s         Checking existence of `Any (First Match)`
+    t =   237.93s Tap "빠진 결제 직접 입력" Button
+    t =   237.93s     Wait for app.wallet.WalletApp to idle
+    t =   237.94s     Find the "빠진 결제 직접 입력" Button
+    t =   238.62s     Check for interrupting elements affecting "빠진 결제 직접 입력" Button
+    t =   240.25s     Synthesize event
+    t =   240.64s     Wait for app.wallet.WalletApp to idle
+    t =   241.24s Waiting 30.0s for "지출 저장" Button to exist
+    t =   242.30s     Checking `Expect predicate `existsNoRetry == 1` for object "지출 저장" Button`
+    t =   242.31s         Checking existence of `"지출 저장" Button`
+    t =   244.54s Find the "1" Button
+    t =   246.36s Find the "지우기" Button
+    t =   250.85s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 530.4)
+    t =   250.85s     Wait for app.wallet.WalletApp to idle
+    t =   250.94s     Find the Target Application 'app.wallet.WalletApp'
+    t =   251.12s     Check for interrupting elements affecting "지갑" Application
+    t =   251.54s     Synthesize event
+    t =   251.60s         Find the Target Application 'app.wallet.WalletApp'
+    t =   251.79s         Find the Target Application 'app.wallet.WalletApp'
+    t =   252.02s         Find the Target Application 'app.wallet.WalletApp'
+    t =   252.46s     Wait for app.wallet.WalletApp to idle
+    t =   252.47s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =   252.47s     Wait for app.wallet.WalletApp to idle
+    t =   252.50s     Find the Target Application 'app.wallet.WalletApp'
+    t =   253.73s     Check for interrupting elements affecting "지갑" Application
+    t =   254.58s     Synthesize event
+    t =   254.63s         Find the Target Application 'app.wallet.WalletApp'
+    t =   254.96s         Find the Target Application 'app.wallet.WalletApp'
+    t =   255.51s         Find the Target Application 'app.wallet.WalletApp'
+    t =   256.13s     Wait for app.wallet.WalletApp to idle
+    t =   256.13s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 702.8)
+    t =   256.13s     Wait for app.wallet.WalletApp to idle
+    t =   256.14s     Find the Target Application 'app.wallet.WalletApp'
+    t =   256.39s     Check for interrupting elements affecting "지갑" Application
+    t =   256.83s     Synthesize event
+    t =   256.84s         Find the Target Application 'app.wallet.WalletApp'
+    t =   256.98s         Find the Target Application 'app.wallet.WalletApp'
+    t =   257.06s         Find the Target Application 'app.wallet.WalletApp'
+    t =   257.46s     Wait for app.wallet.WalletApp to idle
+    t =   257.47s Tap "지출 저장" Button
+    t =   257.47s     Wait for app.wallet.WalletApp to idle
+    t =   257.48s     Find the "지출 저장" Button
+    t =   257.60s     Check for interrupting elements affecting "지출 저장" Button
+    t =   257.71s     Synthesize event
+    t =   258.03s     Wait for app.wallet.WalletApp to idle
+    t =   258.47s Waiting 10.0s for "모르겠어요, 1,500엔을 미정으로 적기" Button to exist
+    t =   259.50s     Checking `Expect predicate `existsNoRetry == 1` for object "모르겠어요, 1,500엔을 미정으로 적기" Button`
+    t =   259.50s         Checking existence of `"모르겠어요, 1,500엔을 미정으로 적기" Button`
+    t =   260.61s Tap "모르겠어요, 1,500엔을 미정으로 적기" Button
+    t =   260.61s     Wait for app.wallet.WalletApp to idle
+    t =   260.61s     Find the "모르겠어요, 1,500엔을 미정으로 적기" Button
+    t =   260.74s     Check for interrupting elements affecting "모르겠어요, 1,500엔을 미정으로 적기" Button
+    t =   260.82s     Synthesize event
+    t =   261.13s     Wait for app.wallet.WalletApp to idle
+    t =   261.13s Waiting 8.0s for Any (First Match) to exist
+    t =   262.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   262.14s         Checking existence of `Any (First Match)`
+    t =   263.58s Tap "확인" Button
+    t =   263.58s     Wait for app.wallet.WalletApp to idle
+    t =   263.59s     Find the "확인" Button
+    t =   263.77s     Check for interrupting elements affecting "확인" Button
+    t =   263.93s     Synthesize event
+    t =   264.37s     Wait for app.wallet.WalletApp to idle
+    t =   264.71s Waiting 10.0s for "알려주세요" Button to exist
+    t =   265.77s     Checking `Expect predicate `existsNoRetry == 1` for object "알려주세요" Button`
+    t =   265.77s         Checking existence of `"알려주세요" Button`
+    t =   268.00s Tap "알려주세요" Button
+    t =   268.00s     Wait for app.wallet.WalletApp to idle
+    t =   268.01s     Find the "알려주세요" Button
+    t =   268.27s     Check for interrupting elements affecting "알려주세요" Button
+    t =   268.46s     Synthesize event
+    t =   268.79s     Wait for app.wallet.WalletApp to idle
+    t =   269.19s Checking existence of `Button (First Match)`
+    t =   271.52s Checking existence of `Button (First Match)`
+    t =   274.47s Checking existence of `Button (First Match)`
+    t =   274.58s Tap Button (First Match)
+    t =   274.58s     Wait for com.apple.springboard to idle
+    t =   274.58s     Find the Button (First Match)
+    t =   274.66s     Check for interrupting elements affecting "Allow" Button
+    t =   274.75s     Synthesize event
+    t =   275.22s     Wait for com.apple.springboard to idle
+    t =   275.71s Waiting 10.0s for Switch (First Match) to exist
+    t =   276.78s     Checking `Expect predicate `existsNoRetry == 1` for object Switch (First Match)`
+    t =   276.79s         Checking existence of `Switch (First Match)`
+    t =   278.04s Find the Switch (First Match)
+    t =   278.58s Tap "홈" Button
+    t =   278.58s     Wait for app.wallet.WalletApp to idle
+    t =   278.59s     Find the "홈" Button
+    t =   278.83s     Check for interrupting elements affecting "house.fill" Button
+    t =   278.96s     Synthesize event
+    t =   279.34s     Wait for app.wallet.WalletApp to idle
+    t =   281.50s Waiting 8.0s for Any (First Match) to exist
+    t =   282.52s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   282.52s         Checking existence of `Any (First Match)`
+    t =   282.73s Tap "내역" Button
+    t =   282.73s     Wait for app.wallet.WalletApp to idle
+    t =   282.74s     Find the "내역" Button
+    t =   282.83s     Check for interrupting elements affecting "calendar" Button
+    t =   282.95s     Synthesize event
+    t =   283.32s     Wait for app.wallet.WalletApp to idle
+    t =   285.58s Waiting 8.0s for Any (First Match) to exist
+    t =   286.59s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   286.59s         Checking existence of `Any (First Match)`
+    t =   287.78s Waiting 8.0s for Any (First Match) to exist
+    t =   288.80s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   288.80s         Checking existence of `Any (First Match)`
+    t =   289.41s Tap "목록" Button
+    t =   289.41s     Wait for app.wallet.WalletApp to idle
+    t =   289.42s     Find the "목록" Button
+    t =   289.76s     Check for interrupting elements affecting "목록" Button
+    t =   292.04s     Synthesize event
+    t =   292.43s     Wait for app.wallet.WalletApp to idle
+    t =   293.72s Waiting 8.0s for Any (First Match) to exist
+    t =   294.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   294.75s         Checking existence of `Any (First Match)`
+    t =   294.95s Tap Button (First Match)
+    t =   294.95s     Wait for app.wallet.WalletApp to idle
+    t =   294.95s     Find the Button (First Match)
+    t =   295.19s     Check for interrupting elements affecting "미정, 빠진 결제 찾기로 적은 돈, 1,500엔" Button
+    t =   295.32s     Synthesize event
+    t =   295.64s     Wait for app.wallet.WalletApp to idle
+    t =   295.83s Waiting 8.0s for Any (First Match) to exist
+    t =   296.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   296.87s         Checking existence of `Any (First Match)`
+    t =   298.16s Tear Down
+Test Case '-[WalletUITests.MissingTests test1Compare]' passed (298.773 seconds).
+Test Case '-[WalletUITests.MissingTests test2LastMonth]' started.
+    t =     0.00s Start Test at 2027-01-01 15:24:26.831
+    t =     0.09s Set Up
+    t =     0.09s Open app.wallet.WalletApp
+    t =     0.09s     Launch app.wallet.WalletApp
+    t =     0.10s         Terminate app.wallet.WalletApp:28988
+2027-01-01 15:24:28.257 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:24:28.259 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.20s         Setting up automation session
+    t =    10.57s         Wait for app.wallet.WalletApp to idle
+    t =    14.05s Waiting 60.0s for "사기 전에 확인" Button to exist
+    t =    15.08s     Checking `Expect predicate `existsNoRetry == 1` for object "사기 전에 확인" Button`
+    t =    15.08s         Checking existence of `"사기 전에 확인" Button`
+    t =    17.64s Tap "설정" Button
+    t =    17.64s     Wait for app.wallet.WalletApp to idle
+    t =    17.65s     Find the "설정" Button
+    t =    17.71s     Check for interrupting elements affecting "gearshape.fill" Button
+    t =    17.78s     Synthesize event
+    t =    18.08s     Wait for app.wallet.WalletApp to idle
+    t =    20.39s Tap Button (First Match)
+    t =    20.39s     Wait for app.wallet.WalletApp to idle
+    t =    20.39s     Find the Button (First Match)
+    t =    20.56s     Check for interrupting elements affecting "빠진 결제 찾기, PayPay" Button
+    t =    20.61s     Synthesize event
+    t =    20.92s     Wait for app.wallet.WalletApp to idle
+    t =    21.20s Waiting 30.0s for "지우기" Button to exist
+    t =    22.24s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    22.24s         Checking existence of `"지우기" Button`
+    t =    22.33s Find the "다음 달로" Button
+    t =    22.37s Tap "지난달로" Button
+    t =    22.37s     Wait for app.wallet.WalletApp to idle
+    t =    22.38s     Find the "지난달로" Button
+    t =    22.43s     Check for interrupting elements affecting "chevron.left" Button
+    t =    22.48s     Synthesize event
+    t =    22.79s     Wait for app.wallet.WalletApp to idle
+    t =    22.79s Waiting 8.0s for Any (First Match) to exist
+    t =    23.80s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.80s         Checking existence of `Any (First Match)`
+    t =    23.88s Find the "지난달로" Button
+    t =    24.01s Find the "1" Button
+    t =    24.13s Find the "지우기" Button
+    t =    24.34s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (73.5, 445.8)
+    t =    24.34s     Wait for app.wallet.WalletApp to idle
+    t =    24.35s     Find the Target Application 'app.wallet.WalletApp'
+    t =    24.42s     Check for interrupting elements affecting "지갑" Application
+    t =    24.48s     Synthesize event
+    t =    24.48s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.52s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.57s         Find the Target Application 'app.wallet.WalletApp'
+    t =    24.89s     Wait for app.wallet.WalletApp to idle
+    t =    24.90s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 703.2)
+    t =    24.90s     Wait for app.wallet.WalletApp to idle
+    t =    24.90s     Find the Target Application 'app.wallet.WalletApp'
+    t =    24.95s     Check for interrupting elements affecting "지갑" Application
+    t =    25.00s     Synthesize event
+    t =    25.00s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.05s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.11s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.44s     Wait for app.wallet.WalletApp to idle
+    t =    25.45s Tap Target Application 'app.wallet.WalletApp'[0.00, 0.00] -> (196.5, 703.2)
+    t =    25.45s     Wait for app.wallet.WalletApp to idle
+    t =    25.45s     Find the Target Application 'app.wallet.WalletApp'
+    t =    25.52s     Check for interrupting elements affecting "지갑" Application
+    t =    25.58s     Synthesize event
+    t =    25.59s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.63s         Find the Target Application 'app.wallet.WalletApp'
+    t =    25.70s         Find the Target Application 'app.wallet.WalletApp'
+    t =    26.03s     Wait for app.wallet.WalletApp to idle
+    t =    26.03s Tap "비교하기" Button
+    t =    26.03s     Wait for app.wallet.WalletApp to idle
+    t =    26.03s     Find the "비교하기" Button
+    t =    26.11s     Check for interrupting elements affecting "비교하기" Button
+    t =    26.17s     Synthesize event
+    t =    26.47s     Wait for app.wallet.WalletApp to idle
+    t =    26.47s Waiting 8.0s for Any (First Match) to exist
+    t =    27.51s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    27.51s         Checking existence of `Any (First Match)`
+    t =    27.54s Checking existence of `"빠진 결제 직접 입력" Button`
+    t =    27.60s Tap Button (First Match)
+    t =    27.60s     Wait for app.wallet.WalletApp to idle
+    t =    27.60s     Find the Button (First Match)
+    t =    27.63s     Check for interrupting elements affecting "支払い額(Paid), 100엔" Button
+    t =    27.68s     Synthesize event
+    t =    27.99s     Wait for app.wallet.WalletApp to idle
+    t =    28.00s Waiting 30.0s for "지우기" Button to exist
+    t =    29.04s     Checking `Expect predicate `existsNoRetry == 1` for object "지우기" Button`
+    t =    29.04s         Checking existence of `"지우기" Button`
+    t =    29.12s Waiting 8.0s for Any (First Match) to exist
+    t =    30.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    30.14s         Checking existence of `Any (First Match)`
+    t =    30.16s Tear Down
+Test Case '-[WalletUITests.MissingTests test2LastMonth]' passed (30.422 seconds).
+Test Suite 'MissingTests' passed at 2027-01-01 15:24:57.252.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 329.195 (329.221) seconds
+Test Suite 'NoticeTests' started at 2027-01-01 15:24:57.253.
+Test Case '-[WalletUITests.NoticeTests test1Reply]' started.
+    t =     0.00s Start Test at 2027-01-01 15:24:57.254
+    t =     0.04s Set Up
+    t =     0.04s Open app.wallet.WalletApp
+    t =     0.04s     Launch app.wallet.WalletApp
+    t =     0.04s         Terminate app.wallet.WalletApp:34031
+2027-01-01 15:24:58.397 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 15:24:58.397 xcodebuild[27267:79063] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.90s         Setting up automation session
+    t =     8.18s         Wait for app.wallet.WalletApp to idle
+    t =    10.01s Waiting 5.0s for "벌크로 시작하기" Button to exist
+    t =    11.04s     Checking `Expect predicate `existsNoRetry == 1` for object "벌크로 시작하기" Button`
+    t =    11.04s         Checking existence of `"벌크로 시작하기" Button`
+    t =    11.12s Tap "벌크로 시작하기" Button
+    t =    11.12s     Wait for app.wallet.WalletApp to idle
+    t =    11.12s     Find the "벌크로 시작하기" Button
+    t =    11.15s     Check for interrupting elements affecting "벌크로 시작하기" Button
+    t =    11.18s     Synthesize event
+    t =    11.55s     Wait for app.wallet.WalletApp to idle
+    t =    12.13s Waiting 60.0s for "PayPay 닫음" Button to exist
+    t =    13.15s     Checking `Expect predicate `existsNoRetry == 1` for object "PayPay 닫음" Button`
+    t =    13.15s         Checking existence of `"PayPay 닫음" Button`
+    t =    15.25s Tap "PayPay 닫음" Button
+    t =    15.25s     Wait for app.wallet.WalletApp to idle
+    t =    15.26s     Find the "PayPay 닫음" Button
+    t =    15.34s     Check for interrupting elements affecting "PayPay 닫음" Button
+    t =    15.42s     Synthesize event
+    t =    15.76s     Wait for app.wallet.WalletApp to idle
+    t =    15.76s Waiting 4.0s for "NotificationShortLookView" Any to exist
+    t =    16.82s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    16.82s         Checking existence of `"NotificationShortLookView" Any`
+    t =    16.98s         Capturing element debug description
+    t =    17.77s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    17.77s         Checking existence of `"NotificationShortLookView" Any`
+    t =    17.93s Waiting 10.0s for "NotificationShortLookView" Any to exist
+    t =    18.97s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    18.97s         Checking existence of `"NotificationShortLookView" Any`
+    t =    19.43s Press "NotificationShortLookView" Any for 1.5 seconds
+    t =    19.43s     Wait for com.apple.springboard to idle
+    t =    19.86s     Find the "NotificationShortLookView" Any
+    t =    19.94s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =    19.95s         Wait for app.wallet.WalletApp to idle
+    t =    20.09s     Synthesize event
+    t =    22.52s     Wait for com.apple.springboard to idle
+    t =    22.87s Waiting 5.0s for "답장" Button to exist
+    t =    23.91s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    23.92s         Checking existence of `"답장" Button`
+    t =    24.20s         Capturing element debug description
+    t =    24.90s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    24.90s         Checking existence of `"답장" Button`
+    t =    25.00s         Capturing element debug description
+    t =    25.92s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    25.92s         Checking existence of `"답장" Button`
+    t =    26.03s         Capturing element debug description
+    t =    26.88s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    26.88s         Checking existence of `"답장" Button`
+    t =    26.97s         Capturing element debug description
+    t =    27.87s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    27.87s         Checking existence of `"답장" Button`
+    t =    27.96s         Capturing element debug description
+    t =    27.97s     Checking existence of `"답장" Button`
+    t =    28.06s Collecting debug information to assist test failure triage
+    t =    28.06s     Requesting snapshot of accessibility hierarchy for app with pid 3805
+    t =    28.24s Waiting 5.0s for Any (First Match) to exist
+    t =    29.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.28s         Checking existence of `Any (First Match)`
+    t =    29.36s Checking existence of `Any (First Match)`
+    t =    29.48s Type '우표' into Any (First Match)
+    t =    29.48s     Wait for com.apple.springboard to idle
+    t =    29.48s     Find the Any (First Match)
+    t =    29.58s     Check for interrupting elements affecting "968 점심" TextView
+    t =    29.59s         Wait for app.wallet.WalletApp to idle
+    t =    29.88s     Synthesize event
+    t =    30.16s     Wait for com.apple.springboard to idle
+    t =    31.42s Tap "보내기" Button
+    t =    31.42s     Wait for com.apple.springboard to idle
+    t =    31.43s     Find the "보내기" Button
+    t =    31.52s     Check for interrupting elements affecting "보내기" Button
+    t =    31.53s         Wait for app.wallet.WalletApp to idle
+    t =    31.80s     Synthesize event
+    t =    32.18s     Wait for com.apple.springboard to idle
+    t =    35.43s Waiting 10.0s for "NotificationShortLookView" Any to exist
+    t =    36.50s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    36.50s         Checking existence of `"NotificationShortLookView" Any`
+    t =    36.60s Press "NotificationShortLookView" Any for 1.5 seconds
+    t =    36.60s     Wait for com.apple.springboard to idle
+    t =    36.60s     Find the "NotificationShortLookView" Any
+    t =    36.74s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =    36.76s         Wait for app.wallet.WalletApp to idle
+    t =    36.93s     Synthesize event
+    t =    38.75s     Wait for com.apple.springboard to idle
+    t =    38.76s Waiting 5.0s for "답장" Button to exist
+    t =    39.81s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    39.82s         Checking existence of `"답장" Button`
+    t =    39.96s         Capturing element debug description
+    t =    40.78s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    40.78s         Checking existence of `"답장" Button`
+    t =    40.86s         Capturing element debug description
+    t =    41.77s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    41.77s         Checking existence of `"답장" Button`
+    t =    41.85s         Capturing element debug description
+    t =    42.77s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    42.77s         Checking existence of `"답장" Button`
+    t =    42.85s         Capturing element debug description
+    t =    43.77s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    43.77s         Checking existence of `"답장" Button`
+    t =    43.86s         Capturing element debug description
+    t =    43.86s     Checking existence of `"답장" Button`
+    t =    43.94s Collecting debug information to assist test failure triage
+    t =    43.94s     Requesting snapshot of accessibility hierarchy for app with pid 3805
+    t =    44.10s Waiting 5.0s for Any (First Match) to exist
+    t =    45.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    45.16s         Checking existence of `Any (First Match)`
+    t =    45.21s Checking existence of `Any (First Match)`
+    t =    45.28s Type '968 우표' into Any (First Match)
+    t =    45.28s     Wait for com.apple.springboard to idle
+    t =    45.28s     Find the Any (First Match)
+    t =    45.35s     Check for interrupting elements affecting "968 점심" TextView
+    t =    45.36s         Wait for app.wallet.WalletApp to idle
+    t =    45.49s     Synthesize event
+    t =    45.83s     Wait for com.apple.springboard to idle
+    t =    46.84s Tap "보내기" Button
+    t =    46.84s     Wait for com.apple.springboard to idle
+    t =    46.85s     Find the "보내기" Button
+    t =    46.94s     Check for interrupting elements affecting "보내기" Button
+    t =    46.95s         Wait for app.wallet.WalletApp to idle
+    t =    47.10s     Synthesize event
+    t =    47.46s     Wait for com.apple.springboard to idle
+    t =    50.59s Waiting 8.0s for Button (First Match) to exist
+    t =    51.65s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    51.65s         Checking existence of `Button (First Match)`
+    t =    51.95s Tap "결제 알림" Button
+    t =    51.95s     Wait for app.wallet.WalletApp to idle
+    t =    51.95s     Find the "결제 알림" Button
+    t =    52.03s     Check for interrupting elements affecting "결제 알림" Button
+    t =    52.10s         Wait for com.apple.springboard to idle
+    t =    52.16s     Synthesize event
+    t =    52.60s     Wait for app.wallet.WalletApp to idle
+    t =    52.61s Waiting 10.0s for "NotificationShortLookView" Any to exist
+    t =    53.67s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    53.67s         Checking existence of `"NotificationShortLookView" Any`
+    t =    54.04s Press "NotificationShortLookView" Any for 1.5 seconds
+    t =    54.04s     Wait for com.apple.springboard to idle
+    t =    54.89s     Find the "NotificationShortLookView" Any
+    t =    54.97s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =    54.98s         Wait for app.wallet.WalletApp to idle
+    t =    55.12s     Synthesize event
+    t =    56.90s     Wait for com.apple.springboard to idle
+    t =    56.99s Waiting 5.0s for "답장" Button to exist
+    t =    58.04s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    58.04s         Checking existence of `"답장" Button`
+    t =    58.17s         Capturing element debug description
+    t =    59.00s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    59.00s         Checking existence of `"답장" Button`
+    t =    59.08s         Capturing element debug description
+    t =    59.99s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    60.00s         Checking existence of `"답장" Button`
+    t =    60.08s         Capturing element debug description
+    t =    60.99s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    60.99s         Checking existence of `"답장" Button`
+    t =    61.07s         Capturing element debug description
+    t =    62.00s     Checking `Expect predicate `existsNoRetry == 1` for object "답장" Button`
+    t =    62.00s         Checking existence of `"답장" Button`
+    t =    62.10s         Capturing element debug description
+    t =    62.10s     Checking existence of `"답장" Button`
+    t =    62.18s Collecting debug information to assist test failure triage
+    t =    62.18s     Requesting snapshot of accessibility hierarchy for app with pid 3805
+    t =    62.32s Waiting 5.0s for Any (First Match) to exist
+    t =    63.37s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    63.37s         Checking existence of `Any (First Match)`
+    t =    63.43s Checking existence of `Any (First Match)`
+    t =    63.52s Type '공책' into Any (First Match)
+    t =    63.52s     Wait for com.apple.springboard to idle
+    t =    63.53s     Find the Any (First Match)
+    t =    63.60s     Check for interrupting elements affecting "카페, 점심, 마트" TextView
+    t =    63.61s         Wait for app.wallet.WalletApp to idle
+    t =    63.77s     Synthesize event
+    t =    64.06s     Wait for com.apple.springboard to idle
+    t =    65.32s Tap "보내기" Button
+    t =    65.32s     Wait for com.apple.springboard to idle
+    t =    65.32s     Find the "보내기" Button
+    t =    65.46s     Check for interrupting elements affecting "보내기" Button
+    t =    65.47s         Wait for app.wallet.WalletApp to idle
+    t =    65.63s     Synthesize event
+    t =    65.96s     Wait for com.apple.springboard to idle
+    t =    68.96s Waiting 8.0s for Button (First Match) to exist
+    t =    69.98s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    69.98s         Checking existence of `Button (First Match)`
+    t =    70.08s Tap "결제 알림" Button
+    t =    70.08s     Wait for app.wallet.WalletApp to idle
+    t =    70.09s     Find the "결제 알림" Button
+    t =    70.14s     Check for interrupting elements affecting "결제 알림" Button
+    t =    70.19s     Synthesize event
+    t =    70.49s     Wait for app.wallet.WalletApp to idle
+    t =    70.50s Tap "광고 알림" Button
+    t =    70.50s     Wait for app.wallet.WalletApp to idle
+    t =    70.50s     Find the "광고 알림" Button
+    t =    70.56s     Check for interrupting elements affecting "광고 알림" Button
+    t =    70.60s     Synthesize event
+    t =    70.91s     Wait for app.wallet.WalletApp to idle
+    t =    70.91s Waiting 4.0s for "NotificationShortLookView" Any to exist
+    t =    71.95s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    71.95s         Checking existence of `"NotificationShortLookView" Any`
+    t =    72.12s         Capturing element debug description
+    t =    72.95s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    72.95s         Checking existence of `"NotificationShortLookView" Any`
+    t =    73.09s         Capturing element debug description
+    t =    73.92s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    73.92s         Checking existence of `"NotificationShortLookView" Any`
+    t =    74.00s         Capturing element debug description
+    t =    74.91s     Checking `Expect predicate `existsNoRetry == 1` for object "NotificationShortLookView" Any`
+    t =    74.91s         Checking existence of `"NotificationShortLookView" Any`
+    t =    75.00s         Capturing element debug description
+    t =    75.00s     Checking existence of `"NotificationShortLookView" Any`
+    t =    75.06s Collecting debug information to assist test failure triage
+    t =    75.06s     Requesting snapshot of accessibility hierarchy for app with pid 3805
+    t =    75.12s Get number of matches for: Elements matching predicate 'label BEGINSWITH "공책"'
+    t =    75.33s Tear Down
+Test Case '-[WalletUITests.NoticeTests test1Reply]' passed (75.653 seconds).
+Test Suite 'NoticeTests' passed at 2027-01-01 15:26:12.907.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.653 (75.654) seconds
+Test Suite 'WalletUITests.xctest' passed at 2027-01-01 15:26:12.908.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 404.847 (404.879) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 15:26:12.909.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 404.847 (404.881) seconds
+2027-01-01 15:26:13.724 xcodebuild[27267:79063] [MT] IDETestOperationsObserverDebug: 422.777 elapsed -- Testing started completed.
+2027-01-01 15:26:13.724 xcodebuild[27267:79063] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 15:26:13.724 xcodebuild[27267:79063] [MT] IDETestOperationsObserverDebug: 422.777 sec, +422.777 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/WalletApp-cvaijtszbopagtfmgalbwcoeebbp/Logs/Test/Test-WalletApp-2027.01.01_15-19-09-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
