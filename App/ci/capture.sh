@@ -56,6 +56,7 @@ record_when_asked() {
         xcrun simctl io "$UDID" recordVideo --codec h264 --force "out/$name.mp4" 2> "$REC/$name.log" &
       pid=$!
       for _ in $(seq 150); do grep -q "Recording started" "$REC/$name.log" && break; sleep 0.1; done
+      grep -q "Recording started" "$REC/$name.log" || step "녹화가 안 켜졌다: $name"
       touch "$REC/$name.recording"
       while [ ! -e "$REC/$name.stop" ] && kill -0 $pid 2> /dev/null; do sleep 0.1; done
       kill -INT $pid 2> /dev/null || true
