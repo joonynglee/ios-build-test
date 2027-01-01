@@ -86,6 +86,7 @@ struct HomeView: View {
         // iOS가 위쪽에 넣는 흐림 효과는 도트를 뭉갠다. 글자가 상태 표시줄 밑을 지날 때만 켠다.
         .scrollEdgeEffectHidden(!sceneIsCovered, for: .top)
         .ignoresSafeArea(edges: .top)
+        .fadesUnderTabBar()
         .background { PageBackground(isUnderScene: true) }
         .statusBar(
             isOnBrightScene: isOnScreen && !sceneIsCovered
@@ -319,7 +320,7 @@ private struct MonthBudget: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.tight) {
+        VStack(alignment: .leading, spacing: Spacing.near) {
             BackCardRow(title: title) {
                 Amount(isOver ? left : "\(left) 남음", style: .rowAmount, isOver: isOver)
             }

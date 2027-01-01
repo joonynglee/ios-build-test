@@ -4,7 +4,7 @@ import WalletCore
 // 물결 카드. 규칙은 docs/design-v2.md 1~3장.
 
 /// 카드 안의 물결 선. 글자가 있는 왼쪽은 더 옅다.
-private struct Waves: View {
+private struct Waves: View, Equatable {
     /// 그림에서 잰 카드의 폭. 다른 폭에서는 옆으로만 늘린다.
     private static let width: CGFloat = 361
     private static let count = 30
@@ -76,7 +76,9 @@ struct CardSurface: View {
                 }
             }
             .overlay {
+                // 금액을 누를 때마다 선을 다시 그리지 않는다.
                 Waves(shift: layer == .front ? 0 : -20, strength: layer == .front ? 1 : 0.8)
+                    .equatable()
             }
             .clipShape(shape)
             .overlay {

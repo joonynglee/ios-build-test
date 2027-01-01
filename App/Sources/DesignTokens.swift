@@ -183,6 +183,9 @@ enum AppFont {
         }
     }
 
+    /// 글꼴에 적힌 줄 높이. 글자 크기에 대한 비율이다.
+    static let lineRatio: CGFloat = 1.366
+
     /// 작은 글자에서는 숫자의 폭이 모두 같다. 큰 금액은 빈틈이 생겨서 그대로 둔다.
     static func font(_ size: CGFloat, _ weight: Weight) -> Font {
         let hangul = UIFontDescriptor(name: "SUIT-\(weight.name)", size: size)
@@ -324,7 +327,7 @@ enum Spacing {
     static let box: CGFloat = 16
     static let sections: CGFloat = 20
     /// 뒤 카드에서 보이는 줄의 위와 아래.
-    static let backTop: CGFloat = 8
+    static let backTop: CGFloat = 10
     static let backBottom: CGFloat = 14
     /// 카드 안에서 금액과 막대, 막대와 설명 사이.
     static let aboveBar: CGFloat = 16
@@ -383,7 +386,7 @@ enum Size {
     static let keyRange: ClosedRange<CGFloat> = 46...92
     static let smallKey: CGFloat = 46
     /// 숫자판 위에 두는 카드의 높이. 숫자판 한 칸의 높이를 정할 때 쓴다.
-    static let beforeBuyCards: CGFloat = 220
+    static let beforeBuyCards: CGFloat = 229
     static let headlineCard: CGFloat = 122
     static let conversion: CGFloat = 26
     /// 금액 카드와 숫자판 사이에 들어가는 것의 높이. 직접 입력, 안내하는 글, 목표, 정기 결제, 빠진 결제, 긴 안내.
@@ -394,7 +397,7 @@ enum Size {
     static let reportDetails: CGFloat = 156
     static let longNotes: CGFloat = 120
     /// 뒤 카드의 한 줄.
-    static let backRow: CGFloat = 34
+    static let backRow: CGFloat = 36
     /// 아이콘. docs/design-v2.md 5장.
     static let homeIcon: CGFloat = 55
     static let rowIcon: CGFloat = 40
@@ -429,6 +432,8 @@ enum Size {
     static let checkmark: CGFloat = 16
     /// 내용이 긴 시트가 차지하는 화면의 비율.
     static let tallSheet: CGFloat = 0.66
+    /// 하단 메뉴 뒤에서 내용이 흐려지는 높이.
+    static let bottomFade: CGFloat = 130
     /// 하루하루의 막대.
     static let dayBars: CGFloat = 86
     static let lowBar: CGFloat = 7

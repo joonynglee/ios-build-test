@@ -8,6 +8,9 @@ final class ScenePlayer {
     let companion: Companion
     /// 하던 재생을 멈추고 새로 시작해야 할 때마다 커진다.
     private(set) var revision = 0
+    /// 지금 보이는 단계. 옮기는 중이면 떠나온 단계다.
+    /// `motion`은 그림이 바뀔 때마다 달라져서, 화면 전체가 보는 것은 단계가 바뀔 때만 바꾼다.
+    private(set) var shape: WalletShape
 
     private let artist: SceneArtist
     private var motion: SceneMotion
@@ -33,6 +36,7 @@ final class ScenePlayer {
         self.artist = artist
         companion = artist.companion
         motion = SceneMotion(schedules: artist.schedules, shape: shape)
+        self.shape = shape
         currentLine = line
         nextLine = line
     }
@@ -41,8 +45,6 @@ final class ScenePlayer {
 
     var picture: SceneMotion.Picture { motion.picture }
 
-    /// 지금 보이는 단계. 옮기는 중이면 떠나온 단계다.
-    var shape: WalletShape { motion.shape }
 
     /// 그림을 아직 다 불러오지 않았으면 그 단계의 정지 그림.
     var image: Image {
@@ -112,6 +114,7 @@ final class ScenePlayer {
     private func update(_ change: (inout SceneMotion) -> Void) {
         let before = (motion.shape, motion.isChanging)
         change(&motion)
+        if shape != motion.shape { shape = motion.shape }
         if !motion.isChanging, before != (motion.shape, false) { currentLine = nextLine }
     }
 }

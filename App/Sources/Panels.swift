@@ -77,6 +77,23 @@ extension View {
         preferredColorScheme(isOnBrightScene ? .light : .dark)
     }
 
+    /// 떠 있는 하단 메뉴 뒤로 내려가는 내용을 서서히 어둡게 해서 메뉴의 글자와 겹쳐 보이지 않게 한다.
+    func fadesUnderTabBar() -> some View {
+        overlay(alignment: .bottom) {
+            LinearGradient(
+                stops: [
+                    .init(color: Palette.pageBottom.opacity(0), location: 0),
+                    .init(color: Palette.pageBottom.opacity(0.92), location: 0.55),
+                    .init(color: Palette.pageBottom, location: 1),
+                ], startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: Size.bottomFade)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
     /// 입력 칸 하나의 바탕.
     func entryBox() -> some View {
         frame(maxWidth: .infinity, minHeight: Size.field, alignment: .leading)

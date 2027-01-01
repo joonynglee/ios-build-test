@@ -22,20 +22,22 @@ boot() {
   # 막 켠 직후에는 느려서 실패한다. 앱을 넣은 뒤에 한다.
   limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 || true
 }
-# 이름, 밝기, 예시, 앱에 더 넘길 것
+# 이름, 밝기, 예시, 앱에 더 넘길 것. 한 화면이 안 되면 까닭을 남기고 다음으로 넘어간다.
 shot() {
-  limit 60 xcrun simctl ui "$UDID" appearance "$2"
-  # 앱이 멈춰서 켜지지 않으면 무엇을 하던 중인지 남기고 다음 화면으로 넘어간다.
-  if ! limit 60 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -sample "$3" "${@:4}" > /dev/null; then
-    step "$1 켜지지 않음"
-    for pid in $(pgrep -x WalletApp); do limit 30 sample "$pid" 3 -file "out/hang_$1_$pid.txt" > /dev/null 2>&1 || true; done
-    pkill -9 -x WalletApp || true
-    UI_FAILED=1
-    return 0
+  local ok=1
+  limit 60 xcrun simctl ui "$UDID" appearance "$2" || ok=0
+  [ $ok = 0 ] || limit 90 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -sample "$3" "${@:4}" > /dev/null || ok=0
+  if [ $ok = 1 ]; then
+    sleep "$WAIT"
+    limit 60 xcrun simctl io "$UDID" screenshot --type=png "out/$1.png" > /dev/null 2>&1 || ok=0
   fi
-  sleep "$WAIT"
-  limit 60 xcrun simctl io "$UDID" screenshot --type=png "out/$1.png" > /dev/null 2>&1
-  step "$1"
+  if [ $ok = 1 ]; then step "$1"; return 0; fi
+  step "$1 실패"
+  UI_FAILED=1
+  top -l 1 -n 8 -o cpu -stats pid,command,cpu,mem > "out/stuck_$1_top.txt" || true
+  for pid in $(pgrep -x WalletApp); do limit 30 sample "$pid" 2 -file "out/stuck_$1_$pid.txt" > /dev/null 2>&1 || true; done
+  pkill -9 -x WalletApp || true
+  sleep 10
 }
 text_size() { limit 60 xcrun simctl ui "$UDID" content_size "$1"; }
 

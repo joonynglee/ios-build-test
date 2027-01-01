@@ -125,6 +125,7 @@ struct SettingsView: View {
             .padding(.horizontal, Spacing.screen)
             .padding(.bottom, Spacing.listEnd)
         }
+        .fadesUnderTabBar()
         .background { PageBackground() }
         .statusBar(isOnBrightScene: false)
         .goalScreens(model: model, isCreating: $createsGoal, isShown: $showsGoal)

@@ -99,6 +99,7 @@ struct HistoryView: View {
                 if isSmall { pinned(history.total) }
             }
         }
+        .fadesUnderTabBar()
         .background { PageBackground() }
         .statusBar(isOnBrightScene: false)
         .sheet(item: $openedDay) { DaySheet(model: model, day: $0.day) }

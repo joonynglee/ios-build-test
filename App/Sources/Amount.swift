@@ -34,6 +34,8 @@ struct Amount: View {
             words
                 .amountFits()
                 .frame(minHeight: line)
+                // Manrope는 위아래 빈자리가 넓어서, 큰 금액은 정한 줄 높이보다 커진 만큼 줄인다.
+                .padding(.vertical, min(0, (line - size * AppFont.lineRatio) / 2))
             if isOver { OverLabel(isSmall: !isBig) }
         }
         .accessibilityElement(children: .ignore)
@@ -46,8 +48,8 @@ struct Amount: View {
             .font(AppFont.font(size, weight))
             .tracking(size * style.tracking)
             .foregroundStyle(color)
-        // 얇은 빈칸(U+2009)으로 숫자와 단위를 조금 띄운다.
-        let name = Text(verbatim: (isBig ? "\u{2009}" : "") + unit)
+        // 얇은 빈칸(U+2005)으로 숫자와 단위를 조금 띄운다.
+        let name = Text(verbatim: (isBig ? "\u{2005}" : "") + unit)
             .font(AppFont.font(size * (isBig ? 0.52 : 0.84), .medium))
             .foregroundStyle(color.opacity(0.82))
         return Text("\(digits)\(name)")
