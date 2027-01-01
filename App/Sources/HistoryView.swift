@@ -91,13 +91,14 @@ struct HistoryView: View {
                 .padding(.top, Spacing.near)
                 .padding(.horizontal, Spacing.screen)
                 .padding(.bottom, Spacing.listEnd)
+                // 달을 옮기면 금액이 굴러가고 막대가 새 높이로 자란다. 보는 방법을 바꾸면 내용이 겹치며 바뀐다.
+                .glides(Motion.page, value: cycle.start)
+                .glides(Motion.page, value: mode)
             }
             .defaultScrollAnchor(isAtBottom ? .bottom : .top)
             .scrollEdgeEffectHidden(true, for: .top)
             .mask { contentMask }
-            .overlay(alignment: .top) {
-                if isSmall { pinned(history.total) }
-            }
+            .overlay(alignment: .top) { pinned(history.total) }
         }
         .fadesUnderTabBar()
         .background { PageBackground() }
@@ -113,7 +114,8 @@ struct HistoryView: View {
     private func cards(_ history: MonthHistory, _ pace: MonthPace) -> some View {
         let earlier = self.earlier
         return VStack(spacing: 0) {
-            ForEach(Array(earlier.enumerated()), id: \.element.start) { index, old in
+            // 달을 옮겨도 카드는 제자리에 있고 안의 말만 바뀐다.
+            ForEach(Array(earlier.enumerated()), id: \.offset) { index, old in
                 PeekCard(
                     title: old.text(today: model.today),
                     amount: model.ledger.history(of: old).total.text(model.currency),
@@ -139,6 +141,7 @@ struct HistoryView: View {
                     }
                 }
                 Amount(history.total.text(model.currency), style: .amount)
+                    .contentTransition(.numericText(value: Double(history.total)))
                 if history.dayUnknown > 0 {
                     Text.sentence("날짜를 모르는 돈 \(history.dayUnknown.text(model.currency)) 포함")
                         .typeStyle(.caption)
@@ -155,7 +158,7 @@ struct HistoryView: View {
         }
     }
 
-    /// 아래로 내리면 위에 남는 한 줄짜리 카드와 달력, 목록, 분석 버튼.
+    /// 아래로 내리면 위에 남는 한 줄짜리 카드와 달력, 목록, 분석 버튼. 늘 그 자리에 있고 서서히 나타난다.
     private func pinned(_ total: Int) -> some View {
         VStack(spacing: Spacing.blocks) {
             HStack(spacing: Spacing.near) {
@@ -178,19 +181,24 @@ struct HistoryView: View {
             modeSwitch
         }
         .padding(.horizontal, Spacing.screen)
+        .opacity(isSmall ? 1 : 0)
+        .allowsHitTesting(isSmall)
+        .accessibilityHidden(!isSmall)
+        .glides(Motion.pick, value: isSmall)
     }
 
     /// 줄어든 카드와 버튼 밑으로 들어가는 내용을 서서히 지운다. 덮지 않아서 바탕의 색이 그대로 보인다.
     private var contentMask: some View {
         VStack(spacing: 0) {
-            if isSmall {
-                Color.clear.frame(height: smallCardHeight + Spacing.blocks + Size.segment)
-                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                    .frame(height: Spacing.sections)
-            }
+            Color.black.opacity(isSmall ? 0 : 1)
+                .frame(height: smallCardHeight + Spacing.blocks + Size.segment)
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .overlay { Color.black.opacity(isSmall ? 0 : 1) }
+                .frame(height: Spacing.sections)
             Color.black
         }
         .ignoresSafeArea()
+        .glides(Motion.pick, value: isSmall)
     }
 
     private func addPayment() {
@@ -291,6 +299,8 @@ private struct MonthSwitcher: View {
                 .typeStyle(.bar)
                 .amountFits()
                 .foregroundStyle(Palette.text)
+                .contentTransition(.opacity)
+                .glides(Motion.page, value: title)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
             ArrowButton(icon: "chevron.right", name: "다음 달", action: next)
@@ -313,8 +323,10 @@ private struct PeekCard: View {
                     .typeStyle(.cardDetail)
                     .amountFits()
                     .foregroundStyle(Palette.backCardText)
+                    .contentTransition(.opacity)
                 Spacer(minLength: 0)
                 Amount(amount, style: .rowAmount)
+                    .contentTransition(.opacity)
             }
             .padding(.horizontal, Spacing.cardSide)
             .frame(minHeight: Size.peek)
@@ -348,7 +360,7 @@ struct EmptyMonth: View {
             }
             if let add {
                 Button(action: add) { SecondaryLabel(title: "직접 입력", isWide: false) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .padding(.top, Spacing.box)
             }
         }
@@ -417,16 +429,22 @@ private struct MonthBars: View {
     var body: some View {
         VStack(spacing: Spacing.near) {
             HStack(alignment: .bottom, spacing: Spacing.dayGap) {
-                ForEach(history.days, id: \.self) { day in
+                // 달을 옮기면 같은 자리의 막대가 새 높이로 자란다.
+                ForEach(Array(history.days.enumerated()), id: \.offset) { _, day in
                     Capsule()
-                        .fill(isStrong(day) ? Fill.strongDay : Fill.quietDay)
+                        .fill(Fill.quietDay)
+                        .overlay {
+                            Capsule()
+                                .fill(Fill.strongDay)
+                                .shadow(color: Palette.barGlow, radius: Spacing.tight)
+                                .opacity(isStrong(day) ? 1 : 0)
+                        }
                         .frame(maxWidth: .infinity)
                         .frame(height: height(day))
-                        .shadow(
-                            color: isStrong(day) ? Palette.barGlow : .clear, radius: Spacing.tight)
                 }
             }
             .frame(height: Size.dayBars, alignment: .bottom)
+            .glides(Motion.pick, value: openedDay)
             .overlay {
                 if let todayIndex, let share = pace.tomorrowShare {
                     GeometryReader { area in
@@ -570,7 +588,7 @@ private struct MonthCalendar: View {
             .frame(maxWidth: .infinity, minHeight: Size.calendarCell, alignment: .top)
             .contentShape(Rectangle())
         }
-        .buttonStyle(OwnColorButtonStyle())
+        .buttonStyle(.press)
         .disabled(isFuture)
         .accessibilityLabel(
             "\(day.month)월 \(day.day)일 \(amount == 0 ? "쓴 돈 없음" : amount.text(currency))"
@@ -616,7 +634,7 @@ private struct DaySheet: View {
             } label: {
                 SecondaryLabel(title: "이날 지출 직접 입력")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .padding(.top, Spacing.blocks)
         }
         .sheet(item: $record) { PurposeSheet(model: model, entry: $0) }

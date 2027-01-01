@@ -66,6 +66,7 @@ targets:
           - EntryBox.swift
           - Formatting.swift
           - Keypad.swift
+          - Motion.swift
           - Panels.swift
           - PurposeIcon.swift
           - PurposePicker.swift

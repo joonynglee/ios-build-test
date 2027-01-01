@@ -61,7 +61,7 @@ struct RecordedCard: View {
                 Button(action: fix) { SecondaryLabel(title: "고치기") }
                 Button(action: undo) { SecondaryLabel(title: "되돌리기") }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .padding(.top, Spacing.aboveSave)
             SaveButton(title: "확인", isReady: true, action: close)
                 .padding(.top, Spacing.near)
@@ -100,7 +100,7 @@ struct AskPurposeCard: View {
                         .background { PanelBackground(shape: Capsule(), look: .button) }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .fixedSize()
             }
             Text("어디에 쓰셨어요?")
@@ -184,7 +184,7 @@ struct CheckCard: View {
                     Button(action: fix) {
                         SecondaryLabel(title: "고치기", height: Size.bigButton)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     SaveButton(title: "맞아요", isReady: true) {
                         accept(amount, date)
                     }
@@ -234,7 +234,7 @@ struct DuplicateCard: View {
                 Button { answer(false) } label: { SecondaryLabel(title: "중복이에요") }
                 Button { answer(true) } label: { SecondaryLabel(title: "따로 산 거예요") }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .padding(.top, Spacing.aboveSave)
         }
         .cardInside()
@@ -251,7 +251,7 @@ struct NoticeCard: View {
         VStack(alignment: .leading, spacing: 0) {
             CardTitle(title: title, detail: detail)
             Button(action: close) { SecondaryLabel(title: "닫기", height: Size.bigButton) }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .padding(.top, Spacing.aboveSave)
         }
         .cardInside()

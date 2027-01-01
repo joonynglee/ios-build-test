@@ -43,7 +43,7 @@ struct PurposePicker: View {
             .background { PanelBackground(shape: Capsule(), look: isOn ? .picked : .box) }
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

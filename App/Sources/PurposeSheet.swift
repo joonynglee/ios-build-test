@@ -113,7 +113,7 @@ struct PurposeSheet: View {
                 Button { answer(isSeparate: false) } label: { SecondaryLabel(title: "중복이에요") }
                 Button { answer(isSeparate: true) } label: { SecondaryLabel(title: "따로 산 거예요") }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         .padding(.top, Spacing.box)
     }

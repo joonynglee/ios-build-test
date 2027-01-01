@@ -228,7 +228,7 @@ private struct CheckResult: View {
                             title: "모르겠어요, \(check.difference.text(.yen))을 미정으로 적기", isWide: true,
                             height: Size.bigButton)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     SaveButton(
                         title: "빠진 결제 직접 입력", isReady: true, action: add)
                 case .mayBeRefund:
@@ -237,7 +237,7 @@ private struct CheckResult: View {
                             SecondaryLabel(
                                 title: "빠진 결제 직접 입력", isWide: true, height: Size.bigButton)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                     close
                 case .same, .recordedMore: close

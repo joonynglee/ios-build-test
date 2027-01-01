@@ -183,7 +183,7 @@ struct TodayRecords: View {
             } label: {
                 RecordTile(entry: entry, currency: currency)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityLabel(entry.spokenText(currency))
             .accessibilityHint(entry.purposeLabel == nil ? "용도 적기" : "용도 고치기")
         }

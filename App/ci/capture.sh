@@ -187,8 +187,16 @@ small_phone() {
     step "iPhone SE는 만들 수 없음"
   fi
 }
+# 카드 색, 숫자, 탭, 버튼이 부드럽게 바뀌는지. 늘 녹화한다.
+smooth() {
+  ui_tests -only-testing:WalletUITests/MotionTests/test9Tone -only-testing:WalletUITests/MotionTests/test9History \
+    -only-testing:WalletUITests/MotionTests/test9Entry
+}
 motion() {
-  ui_tests -only-testing:WalletUITests/MotionTests -skip-testing:WalletUITests/MotionTests/test7ReduceMotion
+  smooth
+  ui_tests -only-testing:WalletUITests/MotionTests -skip-testing:WalletUITests/MotionTests/test7ReduceMotion \
+    -skip-testing:WalletUITests/MotionTests/test9Tone -skip-testing:WalletUITests/MotionTests/test9History \
+    -skip-testing:WalletUITests/MotionTests/test9Entry
   limit 60 xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
   ui_tests -only-testing:WalletUITests/MotionTests/test7ReduceMotion
   limit 60 xcrun simctl spawn "$UDID" defaults delete com.apple.Accessibility ReduceMotionEnabled
@@ -222,6 +230,7 @@ case "${PART:-4}" in
     ui_tests -only-testing:WalletUITests/MissingTests -only-testing:WalletUITests/NoticeTests
     ;;
   3)
+    [ "$CHANGED" = true ] && smooth
     ui_tests -only-testing:WalletUITests/ShareTests -skip-testing:WalletUITests/ShareTests/test3Appearance
     share_looks
     ui_tests -only-testing:WalletUITests/CurrencyTests/test3NoInternet -only-testing:WalletUITests/CurrencyTests/test4Screens

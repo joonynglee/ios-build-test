@@ -53,30 +53,15 @@ struct CardSurface: View {
 
     var tone = CardTone.cobalt
     var layer = Layer.front
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var fill: LinearGradient {
-        switch layer {
-        case .front: tone.front
-        case .back: tone.back
-        case .far: CardTone.far
-        }
-    }
+    /// 색이 바뀌기 시작할 때까지 기다리는 시간(초).
+    var delay = 0.0
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        shape
-            .fill(fill)
+        CardPaint(level: tone.level, layer: layer)
+            .glides(Motion.tone.delay(delay), value: tone)
             .overlay {
-                if layer == .front {
-                    EllipticalGradient(
-                        colors: [tone.glow, .clear], center: .bottomTrailing,
-                        startRadiusFraction: 0, endRadiusFraction: 0.72)
-                }
-            }
-            .overlay {
-                // 금액을 누를 때마다 선을 다시 그리지 않는다.
+                // 금액을 누르거나 색이 바뀌는 동안 선을 다시 그리지 않는다.
                 Waves(shift: layer == .front ? 0 : -20, strength: layer == .front ? 1 : 0.8)
                     .equatable()
             }
@@ -88,32 +73,59 @@ struct CardSurface: View {
                     shape.strokeBorder(Fill.backEdge, lineWidth: Size.hairline)
                 }
             }
-            .compositingGroup()
-            .shadow(color: Palette.cardShadow, radius: 14, y: 12)
-            .animation(
-                reduceMotion ? nil : .easeInOut(duration: SceneMetrics.toneChange), value: tone)
+            .background {
+                // 그림자는 색과 상관없어서 따로 둔다. 색이 바뀌는 동안 다시 계산하지 않는다.
+                shape.fill(.black).shadow(color: Palette.cardShadow, radius: 14, y: 12)
+            }
             .accessibilityHidden(true)
+    }
+}
+
+/// 카드의 색. `level`이 움직이는 동안 그 사이의 색을 장면마다 계산해서 칠한다.
+private struct CardPaint: View, Animatable {
+    var level: Double
+    let layer: CardSurface.Layer
+
+    nonisolated var animatableData: Double {
+        get { level }
+        set { level = newValue }
+    }
+
+    var body: some View {
+        let tone = CardTone(level: level)
+        switch layer {
+        case .front:
+            Rectangle().fill(tone.front).overlay {
+                EllipticalGradient(
+                    colors: [tone.glow, .clear], center: .bottomTrailing,
+                    startRadiusFraction: 0, endRadiusFraction: 0.72)
+            }
+        case .back: Rectangle().fill(tone.back)
+        case .far: Rectangle().fill(CardTone.far)
+        }
     }
 }
 
 extension View {
     /// 물결 카드의 안쪽 여백과 바탕.
-    func waveCard(_ tone: CardTone = .cobalt) -> some View {
+    /// - Parameter delay: 색이 바뀌기 시작할 때까지 기다리는 시간(초).
+    func waveCard(_ tone: CardTone = .cobalt, delay: Double = 0) -> some View {
         padding(.top, Spacing.cardTop)
             .padding(.bottom, Spacing.cardBottom)
             .padding(.horizontal, Spacing.cardSide)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { CardSurface(tone: tone) }
+            .background { CardSurface(tone: tone, delay: delay) }
     }
 
     /// 앞 카드 밑으로 들어가는 뒤 카드. 아래쪽의 한 줄만 보인다.
-    func backCard(_ tone: CardTone = .cobalt) -> some View {
+    func backCard(_ tone: CardTone = .cobalt, delay: Double = 0) -> some View {
         padding(.top, Spacing.backTop)
             .padding(.bottom, Spacing.backBottom)
             .padding(.horizontal, Spacing.cardSide)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                CardSurface(tone: tone, layer: .back).padding(.top, -Size.overlap)
+                CardSurface(tone: tone, layer: .back, delay: delay)
+                    .padding(.top, -Size.overlap)
             }
     }
 }

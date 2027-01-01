@@ -23,6 +23,7 @@ struct ShareView: View {
     @State private var cover: Cover?
     @State private var saveFailed = false
     @State private var height: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -36,7 +37,12 @@ struct ShareView: View {
                 card
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .environment(\.isOnSheet, true)
-                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
+                    .glides(Motion.page, value: stage)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { new in
+                        // 처음 높이는 바로 맞추고, 다음 카드로 넘어갈 때는 늘어나거나 줄어든다.
+                        let moves = height > 0 && !reduceMotion
+                        withAnimation(moves ? Motion.page : nil) { height = new }
+                    }
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(maxHeight: height)
@@ -59,6 +65,22 @@ struct ShareView: View {
             }
         }
         .saveFailedAlert(isPresented: $saveFailed)
+    }
+
+    /// 지금 보여주는 카드. 바뀌면 앞의 카드가 사라지면서 다음 카드가 나타난다.
+    private var stage: Int {
+        switch model.step {
+        case .reading: 0
+        case .checking: 1
+        case .told: 2
+        case .saved(let id):
+            switch model.wallet?.ledger.sharedStep(for: id) {
+            case .asksDuplicate: 3
+            case .asksPurpose: 4
+            case .recorded: 5
+            case .finished, nil: 6
+            }
+        }
     }
 
     @ViewBuilder private var card: some View {

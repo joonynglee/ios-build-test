@@ -26,6 +26,8 @@ struct AmountHeadline: View {
                         input.text, style: .hero,
                         color: input.amount == 0 ? Palette.placeholder : Palette.text
                     )
+                    // 숫자가 굴러갈 방향을 정할 때만 쓴다.
+                    .contentTransition(.numericText(value: Double(input.amount)))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(label) \(input.text)")
                     Spacer(minLength: 0)
@@ -35,13 +37,21 @@ struct AmountHeadline: View {
                 }
                 if let conversion { ConversionLine(conversion: conversion) }
             }
+            .glides(Motion.number, value: Shown(input: input, conversion: conversion))
             // 아주 큰 글자에서는 금액에 자리를 다 준다.
             if let icon, !typeSize.isAccessibilitySize {
                 IconView(icon: icon, size: Size.cardIcon, isOnCard: true)
                     .contentTransition(.opacity)
+                    .glides(Motion.pick, value: icon)
             }
         }
     }
+}
+
+/// 누를 때마다 함께 바뀌는 것.
+private struct Shown: Equatable {
+    let input: AmountInput
+    let conversion: Conversion?
 }
 
 // MARK: 통화 고르기
@@ -121,6 +131,7 @@ private struct ConversionLine: View {
         Text.sentence(conversion.title)
             .typeStyle(.rowAmount)
             .foregroundStyle(Palette.text)
+            .contentTransition(.numericText())
         if let detail = conversion.detail {
             Text.sentence(detail)
                 .typeStyle(.caption)

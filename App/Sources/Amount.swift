@@ -36,7 +36,10 @@ struct Amount: View {
                 .frame(minHeight: line)
                 // Manrope는 위아래 빈자리가 넓어서, 큰 금액은 정한 줄 높이보다 커진 만큼 줄인다.
                 .padding(.vertical, min(0, (line - size * AppFont.lineRatio) / 2))
-            if isOver { OverLabel(isSmall: !isBig) }
+            if isOver {
+                OverLabel(isSmall: !isBig)
+                    .transition(.scale(scale: 0.85, anchor: .leading).combined(with: .opacity))
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isOver ? "\(text) 초과" : text)

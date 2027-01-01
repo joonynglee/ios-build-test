@@ -137,6 +137,8 @@ struct GoalEditView: View {
                         Text.sentence(progress.paceText(model.currency))
                             .typeStyle(.section)
                             .foregroundStyle(Palette.text)
+                            .contentTransition(.numericText())
+                            .glides(Motion.number, value: progress.paceText(model.currency))
                         Text(
                             progress.exceedsBudget
                                 ? "금액을 줄이거나 날짜를 늦출 수 있어요" : "오늘 쓸 수 있는 돈에서 그만큼 미리 빼 둘게요"

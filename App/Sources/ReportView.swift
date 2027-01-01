@@ -310,7 +310,7 @@ private struct KeptCard: View {
             ) {
                 SecondaryLabel(title: "금액 빼고 공유")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         .panel()
         #if DEBUG

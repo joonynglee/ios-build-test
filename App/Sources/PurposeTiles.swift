@@ -23,7 +23,7 @@ struct PurposeTiles: View {
                         icon: PurposeIcon(choice), title: choice, isPicked: isOn,
                         iconSize: Size.pickIcon, height: Size.pickTile)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
             Button(action: showAll) {
@@ -35,7 +35,7 @@ struct PurposeTiles: View {
                     .panelBackground(Radius.tile)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityLabel("용도 더 보기")
         }
     }
@@ -60,6 +60,7 @@ private struct PurposeTile: View {
                 .typeStyle(.tile)
                 .amountFits()
                 .foregroundStyle(isPicked ? Palette.text : Palette.value)
+                .animation(Motion.pick, value: isPicked)
         }
         .padding(.horizontal, Spacing.tight)
         .frame(maxWidth: .infinity, minHeight: height)
@@ -103,7 +104,7 @@ struct PurposeGrid: View {
                                     icon: choice.icon, title: choice.title, isPicked: isOn,
                                     iconSize: Size.gridIcon, height: Size.gridTile)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .accessibilityAddTraits(isOn ? .isSelected : [])
                         }
                     }

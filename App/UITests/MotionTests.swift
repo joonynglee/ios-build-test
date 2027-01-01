@@ -97,6 +97,74 @@ final class MotionTests: WalletTestCase {
         }
     }
 
+    // MARK: 부드러운 화면
+
+    /// 숫자를 천천히 누르고 지운다. 카드 색이 금액을 따라 옮겨 갔다가 그대로 돌아오는지 본다.
+    func test9Tone() {
+        let app = launch("buy")
+        openBeforeBuy(app)
+        let keys = Keypad(app)
+        record("9_tone") {
+            for key in ["9", "0", "0"] {
+                keys.type(key)
+                pause(1)
+            }
+            check(app, price: "900엔")
+            keys.delete(3)
+            pause(1.2)
+            for key in ["1", "6", "0", "0", "0"] {
+                keys.type(key)
+                pause(1)
+            }
+            check(app, price: "16,000엔")
+            for _ in 1...5 {
+                keys.delete(1)
+                pause(1)
+            }
+            check(app, price: "0엔")
+        }
+    }
+
+    /// 내역에서 보는 방법과 달을 바꾸고, 아래로 내려 카드를 줄인다.
+    func test9History() {
+        let app = launch("report")
+        app.tabBars.buttons["내역"].tap()
+        pause(2)
+        record("9_pages") {
+            for mode in ["목록", "분석", "달력"] {
+                app.buttons[mode].firstMatch.tap()
+                pause(1.2)
+            }
+            app.buttons["이전 달"].firstMatch.tap()
+            pause(1.5)
+            app.buttons["다음 달"].firstMatch.tap()
+            pause(1.5)
+            app.swipeUp(velocity: .slow)
+            pause(1)
+            app.swipeDown(velocity: .slow)
+            pause(1)
+        }
+    }
+
+    /// 직접 입력에서 용도를 고르고 금액을 넣으면 저장 버튼이 켜진다.
+    func test9Entry() {
+        let app = launch("report")
+        openAddPayment(app)
+        let keys = Keypad(app)
+        record("9_entry") {
+            keys.type("1")
+            pause(0.8)
+            keys.type("200")
+            pause(1)
+            for purpose in ["카페", "간식"] where app.buttons[purpose].firstMatch.exists {
+                app.buttons[purpose].firstMatch.tap()
+                pause(1)
+            }
+            keys.delete(4)
+            pause(1)
+        }
+    }
+
     /// 홈에서 결제를 네 번 입력해 1단계부터 5단계까지 간다.
     private func spendAll(_ sample: String, record name: String) {
         let app = launch(sample)

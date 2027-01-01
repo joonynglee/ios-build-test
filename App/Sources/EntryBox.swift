@@ -46,8 +46,9 @@ struct ArrowButton: View {
                 .foregroundStyle(action == nil ? Palette.disabled : Palette.text)
                 .frame(width: Size.touch, height: Size.touch)
                 .contentShape(Rectangle())
+                .animation(Motion.pick, value: action == nil)
         }
-        .buttonStyle(OwnColorButtonStyle())
+        .buttonStyle(.press)
         .disabled(action == nil)
         .accessibilityLabel(name)
     }

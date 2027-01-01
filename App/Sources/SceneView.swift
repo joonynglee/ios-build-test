@@ -137,7 +137,7 @@ struct SceneButton: View {
                 .frame(width: Size.touch, height: Size.touch)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(title)
         .padding(.top, top - margin)
         .padding(.horizontal, SceneMetrics.buttonSide - margin)

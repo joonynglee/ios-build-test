@@ -71,14 +71,14 @@ struct StartDaySheet: View {
                 .foregroundStyle(isOn ? Palette.onLight : Palette.text)
                 .frame(maxWidth: .infinity, minHeight: Size.touch)
                 .background {
-                    if isOn {
-                        RoundedRectangle(cornerRadius: Radius.day, style: .continuous)
-                            .fill(Palette.light)
-                    }
+                    RoundedRectangle(cornerRadius: Radius.day, style: .continuous)
+                        .fill(Palette.light)
+                        .opacity(isOn ? 1 : 0)
                 }
                 .contentShape(Rectangle())
+                .animation(Motion.pick, value: isOn)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(monthlyDayText(day))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }

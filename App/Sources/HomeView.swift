@@ -150,8 +150,7 @@ struct HomeView: View {
         guard next != money else { return }
         // 처음 정했거나 가계부 통화가 바뀌었으면 이어지는 숫자가 아니다.
         let rolls = !reduceMotion && money?.currency == next?.currency
-        let roll = Animation.snappy(duration: SceneMetrics.amountRoll).delay(SceneMetrics.amountWait)
-        withAnimation(rolls ? roll : nil) { money = next }
+        withAnimation(rolls ? Motion.homeRoll : nil) { money = next }
     }
 
     private var layout: SceneLayout { model.companion.scene }
@@ -213,6 +212,10 @@ struct HomeView: View {
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.listEnd)
+        // 기록이 늘거나 지워지면 아래에 있는 것이 자리를 부드럽게 옮긴다.
+        .glides(
+            Motion.page,
+            value: [model.today, model.today.yesterday].map { model.payments(on: $0).map(\.id) })
     }
 }
 
@@ -230,7 +233,7 @@ private struct ShownMoney: Equatable {
         currency = model.currency
     }
 
-    var tone: CardTone { CardTone(status.walletShape) }
+    var tone: CardTone { CardTone(status) }
 }
 
 private struct TodayMoney: View {
@@ -258,9 +261,11 @@ private struct TodayMoney: View {
                 Text(title)
                     .typeStyle(.label)
                     .foregroundStyle(Palette.cardText)
+                    .contentTransition(.opacity)
                 Spacer(minLength: 0)
                 if !isOver {
                     Text("\(percent)% 남음")
+                        .contentTransition(.numericText(value: Double(percent)))
                         .typeStyle(.cardDetail)
                         .lineLimit(1)
                         .foregroundStyle(Palette.cardDetail)
@@ -287,14 +292,18 @@ private struct TodayMoney: View {
             .foregroundStyle(Palette.cardDetail)
             .padding(.top, Spacing.underBar)
         }
-        .waveCard(money.tone)
+        .waveCard(money.tone, delay: Motion.homeWait)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(title) \(amount)\(isOver ? " 초과" : ""). 오늘 몫 \(status.todayShare.text(currency))에서 \(status.spentToday.text(currency)) 썼어요"
         )
     }
 
-    private var spent: some View { Text("\(status.spentToday.text(currency)) 썼어요").lineLimit(1) }
+    private var spent: some View { 
+        Text("\(status.spentToday.text(currency)) 썼어요")
+            .lineLimit(1)
+            .contentTransition(.numericText(value: Double(status.spentToday)))
+    }
     private var share: some View {
         Text("오늘 몫 \(status.todayShare.text(currency))").lineLimit(1)
     }
@@ -323,11 +332,12 @@ private struct MonthBudget: View {
         VStack(alignment: .leading, spacing: Spacing.near) {
             BackCardRow(title: title) {
                 Amount(isOver ? left : "\(left) 남음", style: .rowAmount, isOver: isOver)
+                    .contentTransition(.numericText(value: Double(status.leftThisMonth)))
             }
             RatioBar(
                 ratio: leftRatio, height: Size.thinBar, fill: Fill.bar, track: Palette.backTrack)
         }
-        .backCard(tone)
+        .backCard(tone, delay: Motion.homeWait)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(title) \(left) \(isOver ? "초과" : "남음"). \(status.monthlyBudget.text(currency)) 중 \(status.spentThisMonth.text(currency)) 썼고, 오늘 포함 \(daysLeft)일 남았어요"
@@ -346,7 +356,7 @@ private struct HomeButton: View {
         Button(action: action) {
             if isMain { PrimaryLabel(title: title) } else { SecondaryLabel(title: title) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 

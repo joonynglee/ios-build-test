@@ -40,12 +40,15 @@ struct PanelBackground<S: InsettableShape>: View {
         shape
             .fill(color)
             .overlay {
-                switch look {
-                case .picked: shape.strokeBorder(Palette.light, lineWidth: Size.pickedRing)
-                case .field: shape.strokeBorder(Palette.button, lineWidth: Size.hairline)
-                case .box, .button, .buttonOff: EmptyView()
+                if look == .field {
+                    shape.strokeBorder(Palette.button, lineWidth: Size.hairline)
                 }
             }
+            .overlay {
+                shape.strokeBorder(Palette.light, lineWidth: Size.pickedRing)
+                    .opacity(look == .picked ? 1 : 0)
+            }
+            .animation(Motion.pick, value: look)
     }
 }
 
@@ -165,13 +168,23 @@ struct SegmentBar<Choice: Hashable>: View {
                         .foregroundStyle(isOn ? Palette.onLight : Palette.value)
                         .padding(.horizontal, Spacing.tight)
                         .frame(maxWidth: .infinity, minHeight: Size.segment)
-                        .background { if isOn { Capsule().fill(Palette.light) } }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+        .background {
+            // 고른 칸의 흰 알약은 하나뿐이고, 고르면 그 칸으로 미끄러진다. 칸의 폭은 모두 같다.
+            GeometryReader { proxy in
+                let width = proxy.size.width / CGFloat(max(choices.count, 1))
+                Capsule()
+                    .fill(Palette.light)
+                    .frame(width: width)
+                    .offset(x: width * CGFloat(choices.firstIndex(of: picked) ?? 0))
+            }
+        }
+        .glides(Motion.page, value: picked)
         .padding(Spacing.tight)
         .background { PanelBackground(shape: Capsule()) }
         .accessibilityElement(children: .contain)

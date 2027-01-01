@@ -35,7 +35,9 @@ struct BeforeBuyView: View {
                 VStack(spacing: Spacing.near) {
                     // 숫자판은 늘 보이고, 글자가 커서 넘치는 카드만 위아래로 민다.
                     ScrollView {
-                        cards.padding(.horizontal, Spacing.screen)
+                        cards
+                            .padding(.horizontal, Spacing.screen)
+                            .glides(Motion.number, value: model.preview(price: input.money))
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollClipDisabled(!isTight)
@@ -75,7 +77,8 @@ struct BeforeBuyView: View {
 
     @ViewBuilder private var cards: some View {
         let preview = model.preview(price: input.money)
-        let tone = CardTone(model.shapeAfterBuying(price: input.money))
+        // 숫자를 누르거나 지울 때마다, 샀을 때 남는 돈으로 색을 다시 정한다.
+        let tone = CardTone(preview?.afterBuying ?? model.status)
         if let preview {
             CardStack {
                 VStack(alignment: .leading, spacing: Spacing.near) {
@@ -145,12 +148,15 @@ private struct LeftToday: View {
         Text(isOver ? "오늘 몫보다" : "오늘 남는 돈")
             .typeStyle(.cardDetail)
             .foregroundStyle(Palette.cardDetail)
+            .contentTransition(.opacity)
     }
 
     private var amount: some View {
         Amount(
             (isOver ? status.overspentToday : status.leftToday).text(currency), style: .result,
-            isOver: isOver)
+            isOver: isOver
+        )
+        .contentTransition(.numericText(value: Double(status.leftToday)))
     }
 }
 
@@ -168,6 +174,7 @@ private struct Tomorrow: View {
             } else if let tomorrow = preview.tomorrowShare {
                 BackCardRow(title: "내일 쓸 수 있는 돈") {
                     Amount(tomorrow.text(currency), style: .result)
+                        .contentTransition(.numericText(value: Double(tomorrow)))
                 }
             } else {
                 // 기간의 마지막 날에는 내일이 새 기간이다.
@@ -182,5 +189,6 @@ private struct Tomorrow: View {
         Text.sentence(text)
             .typeStyle(.label)
             .foregroundStyle(Palette.text)
+            .contentTransition(.numericText())
     }
 }

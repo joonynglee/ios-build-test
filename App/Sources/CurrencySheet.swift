@@ -42,6 +42,7 @@ struct CurrencySheet: View {
                     row($0)
                 }
             }
+            .animation(Motion.pick, value: picked)
             .padding(.top, Spacing.blocks)
             .disabled(isChanging)
             Text(

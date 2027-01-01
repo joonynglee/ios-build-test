@@ -99,41 +99,56 @@ enum Fill {
 }
 
 /// 겹친 카드 두 장의 색. 오늘 남은 돈을 보여준다. 카드 말고는 어디에도 쓰지 않는다.
-enum CardTone: Equatable {
-    case cobalt, violet, wine
+///
+/// 색 세 개 중 하나를 고르는 것이 아니라, 남은 돈에 따라 코발트, 보라, 와인 사이를 이어서 옮겨 간다.
+struct CardTone: Equatable {
+    /// 0은 코발트, 1은 보라, 2는 와인. 그 사이는 섞은 색이다.
+    let level: Double
 
-    init(_ shape: WalletShape) {
-        switch shape {
-        case .plump, .normal, .slim: self = .cobalt
-        case .thin: self = .violet
-        case .skinny: self = .wine
+    static let cobalt = CardTone(level: 0)
+
+    init(level: Double) { self.level = level }
+
+    /// 오늘 몫에서 남은 비율로 정한 색. 비율은 그릴 때만 쓰고 금액 계산에는 쓰지 않는다.
+    /// 생활비를 정하기 전이면 코발트.
+    init(_ status: BudgetStatus?) {
+        guard let status else {
+            self = .cobalt
+            return
+        }
+        guard status.todayShare > 0, status.leftToday > 0 else {
+            level = 2
+            return
+        }
+        let left = Double(status.leftToday) / Double(status.todayShare)
+        if left > Self.violet {
+            // 처음에는 거의 그대로이다가, 보라에 가까워질수록 빨리 바뀐다.
+            let spent = max(0, Self.start - left) / (Self.start - Self.violet)
+            level = spent * spent
+        } else {
+            // 0엔에 가까워지면 와인 쪽으로 반까지만 간다. 완전한 와인은 다 썼을 때만 나온다.
+            let spent = (Self.violet - left) / Self.violet
+            level = 1 + 0.5 * spent * spent
         }
     }
 
+    /// 색이 바뀌기 시작하는 비율과, 완전한 보라가 되는 비율(4단계의 시작).
+    private static let start = 0.7
+    private static let violet = 0.25
+
     var front: LinearGradient {
-        let colors: [UInt32] =
-            switch self {
-            case .cobalt: [0x3b66f2, 0x2546d8, 0x1c31a8]
-            case .violet: [0x6a50f0, 0x5234d0, 0x3b2199]
-            case .wine: [0xc4365f, 0x9a2150, 0x661238]
-            }
-        return LinearGradient(
+        LinearGradient(
             stops: [
-                .init(color: Color(hex: colors[0]), location: 0),
-                .init(color: Color(hex: colors[1]), location: 0.48),
-                .init(color: Color(hex: colors[2]), location: 1),
+                .init(color: mix(0x3b66f2, 0x6a50f0, 0xc4365f), location: 0),
+                .init(color: mix(0x2546d8, 0x5234d0, 0x9a2150), location: 0.48),
+                .init(color: mix(0x1c31a8, 0x3b2199, 0x661238), location: 1),
             ], startPoint: UnitPoint(x: 0.04, y: -0.12), endPoint: UnitPoint(x: 0.96, y: 1.12))
     }
 
     var back: LinearGradient {
-        let colors: [UInt32] =
-            switch self {
-            case .cobalt: [0x1e34a2, 0x182a80]
-            case .violet: [0x3a249a, 0x2c1c78]
-            case .wine: [0x6b1740, 0x501030]
-            }
-        return LinearGradient(
-            colors: colors.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
+        LinearGradient(
+            colors: [mix(0x1e34a2, 0x3a249a, 0x6b1740), mix(0x182a80, 0x2c1c78, 0x501030)],
+            startPoint: .top, endPoint: .bottom)
     }
 
     /// 내역에서 두 달 전의 카드.
@@ -142,11 +157,22 @@ enum CardTone: Equatable {
 
     /// 앞 카드 오른쪽 아래의 은은한 빛.
     var glow: Color {
-        switch self {
-        case .cobalt: Color(hex: 0x68a0ff).opacity(0.55)
-        case .violet: Color(hex: 0xc47cff).opacity(0.5)
-        case .wine: Color(hex: 0xff7a70).opacity(0.42)
+        mix(0x68a0ff, 0xc47cff, 0xff7a70).opacity(between(0.55, 0.5, 0.42))
+    }
+
+    private func mix(_ cobalt: UInt32, _ violet: UInt32, _ wine: UInt32) -> Color {
+        func part(_ shift: UInt32) -> Double {
+            between(
+                Double(cobalt >> shift & 0xff), Double(violet >> shift & 0xff),
+                Double(wine >> shift & 0xff)) / 255
         }
+        return Color(red: part(16), green: part(8), blue: part(0))
+    }
+
+    private func between(_ cobalt: Double, _ violet: Double, _ wine: Double) -> Double {
+        let level = min(max(level, 0), 2)
+        return level <= 1
+            ? cobalt + (violet - cobalt) * level : violet + (wine - violet) * (level - 1)
     }
 }
 
@@ -490,11 +516,6 @@ enum SceneMetrics {
     /// 캐릭터 고르기의 시트가 시작하는 곳과, 그때 그림을 올리는 만큼.
     static let sheetStart: CGFloat = 320
     static let sheetShift: CGFloat = 22
-    /// 홈의 금액이 굴러가는 시간과, 덮고 있던 화면이 내려가기를 기다리는 시간(초).
-    static let amountRoll = 0.6
-    static let amountWait = 0.3
-    /// 카드 색이 바뀌는 시간(초).
-    static let toneChange = 0.3
 
     static let bubbleFont = "Galmuri11-Bold"
     static let bubbleFontSize: CGFloat = 24

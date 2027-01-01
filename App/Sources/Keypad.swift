@@ -56,13 +56,18 @@ private struct KeyStyle: ButtonStyle {
     let height: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
+        let isPressed = configuration.isPressed
         configuration.label
             .foregroundStyle(Palette.text)
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .background(
-                configuration.isPressed ? Palette.pressedKey : .clear,
-                in: RoundedRectangle(cornerRadius: Radius.key, style: .continuous))
+            .background {
+                // 누르는 순간 바로 밝아지고, 떼면 서서히 사라진다.
+                RoundedRectangle(cornerRadius: Radius.key, style: .continuous)
+                    .fill(Palette.pressedKey)
+                    .opacity(isPressed ? 1 : 0)
+                    .animation(isPressed ? nil : Motion.release, value: isPressed)
+            }
             .contentShape(Rectangle())
     }
 }

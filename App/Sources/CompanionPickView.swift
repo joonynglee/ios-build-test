@@ -135,13 +135,12 @@ struct CompanionPickView: View {
                     .frame(width: Size.faceWidth, height: Size.faceHeight)
                     .clipShape(RoundedRectangle(cornerRadius: Radius.face, style: .continuous))
                     .overlay {
-                        if isOn {
-                            RoundedRectangle(
-                                cornerRadius: Radius.face + Size.faceRing * 2, style: .continuous
-                            )
-                            .strokeBorder(.white, lineWidth: Size.faceRing)
-                            .padding(-Size.faceRing * 2)
-                        }
+                        RoundedRectangle(
+                            cornerRadius: Radius.face + Size.faceRing * 2, style: .continuous
+                        )
+                        .strokeBorder(.white, lineWidth: Size.faceRing)
+                        .padding(-Size.faceRing * 2)
+                        .opacity(isOn ? 1 : 0)
                     }
                 Text(companion.name)
                     .typeStyle(isOn ? .rowTitle : .label)
@@ -150,8 +149,9 @@ struct CompanionPickView: View {
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
+            .animation(Motion.pick, value: isOn)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 

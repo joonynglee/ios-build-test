@@ -45,26 +45,19 @@ struct SaveButton: View {
 
     var body: some View {
         Button(action: action) {
-            if isReady {
-                PrimaryLabel(title: title, height: Size.bigButton, style: .rowAmount)
-            } else {
-                Text(title)
-                    .typeStyle(.rowAmount)
-                    .amountFits()
-                    .foregroundStyle(Palette.disabled)
-                    .padding(.horizontal, Spacing.button)
-                    .frame(maxWidth: .infinity, minHeight: Size.bigButton)
-                    .background { PanelBackground(shape: Capsule(), look: .buttonOff) }
-            }
+            Text(title)
+                .typeStyle(.rowAmount)
+                .amountFits()
+                .contentTransition(.opacity)
+                .foregroundStyle(isReady ? Palette.onLight : Palette.disabled)
+                .padding(.horizontal, Spacing.button)
+                .frame(maxWidth: .infinity, minHeight: Size.bigButton)
+                .background(isReady ? Palette.light : Palette.buttonOff, in: Capsule())
+                .contentShape(Capsule())
+                // 금액을 넣으면 회색에서 흰색으로 서서히 켜진다.
+                .animation(Motion.pick, value: isReady)
         }
-        .buttonStyle(OwnColorButtonStyle())
+        .buttonStyle(.press)
         .disabled(!isReady)
-    }
-}
-
-/// 막힌 버튼의 색을 직접 정할 때 쓴다. `.plain`은 막힌 버튼을 한 번 더 흐리게 해서 거의 안 보인다.
-struct OwnColorButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

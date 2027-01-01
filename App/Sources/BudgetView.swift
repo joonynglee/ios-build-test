@@ -122,7 +122,7 @@ struct SetBudgetPrompt: View {
                 .typeStyle(.section)
                 .foregroundStyle(Palette.text)
             Button(action: action) { PrimaryLabel(title: "생활비 정하기") }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
         }
     }
 }

@@ -22,7 +22,7 @@ struct GoalView: View {
             } label: {
                 SecondaryLabel(title: "목표 고치기", height: Size.bigButton)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         .background { PageBackground() }
         .statusBar(isOnBrightScene: false)
