@@ -35,11 +35,12 @@ struct ShareView: View {
             ScrollView {
                 card
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.isOnSheet, true)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(maxHeight: height)
-            .background { PageBackground() }
+            .background(Palette.sheet)
             .clipShape(RoundedRectangle(cornerRadius: Radius.shareCard, style: .continuous))
             .padding(Spacing.shareCard)
         }

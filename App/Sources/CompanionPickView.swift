@@ -78,7 +78,7 @@ struct CompanionPickView: View {
             }
             .ignoresSafeArea()
         }
-        .background { PageBackground(isUnderScene: true) }
+        .background { PageBackground() }
         .statusBar(isOnBrightScene: true)
         .saveFailedAlert(isPresented: $saveFailed)
     }

@@ -13,12 +13,12 @@ struct PrimaryLabel: View {
             .foregroundStyle(Palette.onLight)
             .padding(.horizontal, Spacing.button)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(Fill.light, in: Capsule())
+            .background(Palette.light, in: Capsule())
             .contentShape(Capsule())
     }
 }
 
-/// 반투명한 보조 버튼 모양.
+/// 회색 보조 버튼 모양.
 struct SecondaryLabel: View {
     let title: String
     /// `false`면 글자 폭에 맞춘다.
@@ -32,7 +32,7 @@ struct SecondaryLabel: View {
             .foregroundStyle(Palette.text)
             .padding(.horizontal, isWide ? Spacing.button : Spacing.sheetInside)
             .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
-            .background { PanelBackground(shape: Capsule()) }
+            .background { PanelBackground(shape: Capsule(), look: .button) }
             .contentShape(Capsule())
     }
 }
@@ -54,7 +54,7 @@ struct SaveButton: View {
                     .foregroundStyle(Palette.disabled)
                     .padding(.horizontal, Spacing.button)
                     .frame(maxWidth: .infinity, minHeight: Size.bigButton)
-                    .background { PanelBackground(shape: Capsule()) }
+                    .background { PanelBackground(shape: Capsule(), look: .buttonOff) }
             }
         }
         .buttonStyle(OwnColorButtonStyle())

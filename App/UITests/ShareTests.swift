@@ -87,7 +87,7 @@ final class ShareTests: WalletTestCase {
     func test1Share() throws {
         let app = start()
 
-        // 처음 보는 가게: 용도를 고르면 캐릭터와 함께 끝난다.
+        // 처음 보는 가게: 용도를 고르면 그 용도의 그림과 함께 끝난다.
         share("새 가게", in: app, photo: "share_sheet")
         check(app, shares: "어디에 쓰셨어요?", photo: "share_new")
         check(app, shares: "480엔")

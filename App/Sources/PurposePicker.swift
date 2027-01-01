@@ -40,7 +40,7 @@ struct PurposePicker: View {
             .padding(.leading, Spacing.blocks)
             .padding(.trailing, Spacing.box)
             .frame(minHeight: Size.touch)
-            .background { PanelBackground(shape: Capsule(), isPicked: isOn) }
+            .background { PanelBackground(shape: Capsule(), look: isOn ? .picked : .box) }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

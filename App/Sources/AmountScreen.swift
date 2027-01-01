@@ -64,6 +64,8 @@ struct AmountScreen<Details: View>: View {
         // 용도를 적는 시스템 키보드는 숫자판을 밀어 올리지 않고 덮는다.
         .ignoresSafeArea(.keyboard)
         .background { PageBackground() }
+        // 시트에서 연 화면도 바탕은 시트가 아니다.
+        .environment(\.isOnSheet, false)
         .statusBar(isOnBrightScene: false)
     }
 

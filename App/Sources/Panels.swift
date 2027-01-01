@@ -2,52 +2,48 @@ import SwiftUI
 
 // 상자, 알약, 막대, 화면의 바탕.
 
-/// 화면 전체의 바탕. 위쪽이나, 장면이 있는 화면은 아래쪽이 은은하게 밝다.
+/// 화면 전체의 바탕.
 struct PageBackground: View {
-    /// 장면이 있는 화면인지.
-    var isUnderScene = false
-
     var body: some View {
-        LinearGradient(
-            stops: [
-                .init(color: Palette.pageTop, location: 0),
-                .init(color: Palette.pageBottom, location: 0.72),
-            ], startPoint: .top, endPoint: .bottom
-        )
-        .overlay {
-            GeometryReader { area in
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Palette.pageGlow, .clear], center: .center, startRadius: 0,
-                            endRadius: 100)
-                    )
-                    .frame(width: 200, height: 200)
-                    .scaleEffect(x: 2.9, y: isUnderScene ? 1.9 : 2.3)
-                    .position(
-                        x: area.size.width / 2, y: isUnderScene ? area.size.height * 0.78 : 0)
-            }
-        }
-        .clipped()
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        Palette.page.ignoresSafeArea().accessibilityHidden(true)
     }
 }
 
-/// 상자나 알약의 바탕.
+extension EnvironmentValues {
+    /// 아래에서 올라오는 시트 안인지. 상자의 밝기가 다르다.
+    @Entry var isOnSheet = false
+}
+
+/// 상자, 알약, 버튼의 바탕. 번지지 않는 색 하나로 칠한다.
 struct PanelBackground<S: InsettableShape>: View {
+    enum Look {
+        /// 내용을 담는 상자, 고른 칸(흰 테두리), 입력 칸, 보조 버튼, 아직 누를 수 없는 버튼.
+        case box, picked, field, button, buttonOff
+    }
+
     let shape: S
-    /// 고른 칸이면 밝고 흰 테두리가 있다.
-    var isPicked = false
+    var look = Look.box
+
+    @Environment(\.isOnSheet) private var isOnSheet
+
+    private var color: Color {
+        switch look {
+        case .box: isOnSheet ? Palette.boxOnSheet : Palette.box
+        case .picked: Palette.picked
+        case .field: Palette.page
+        case .button: Palette.button
+        case .buttonOff: Palette.buttonOff
+        }
+    }
 
     var body: some View {
         shape
-            .fill(isPicked ? Fill.picked : Fill.panel)
+            .fill(color)
             .overlay {
-                if isPicked {
-                    shape.strokeBorder(.white, lineWidth: Size.pickedRing)
-                } else {
-                    shape.strokeBorder(Fill.panelEdge, lineWidth: Size.hairline)
+                switch look {
+                case .picked: shape.strokeBorder(Palette.light, lineWidth: Size.pickedRing)
+                case .field: shape.strokeBorder(Palette.button, lineWidth: Size.hairline)
+                case .box, .button, .buttonOff: EmptyView()
                 }
             }
     }
@@ -67,7 +63,7 @@ extension View {
         background {
             PanelBackground(
                 shape: RoundedRectangle(cornerRadius: radius, style: .continuous),
-                isPicked: isPicked)
+                look: isPicked ? .picked : .box)
         }
     }
 
@@ -104,7 +100,11 @@ extension View {
     /// 입력 칸 하나의 바탕.
     func entryBox() -> some View {
         frame(maxWidth: .infinity, minHeight: Size.field, alignment: .leading)
-            .panelBackground(Radius.tile)
+            .background {
+                PanelBackground(
+                    shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous),
+                    look: .field)
+            }
     }
 
     /// 한 줄에 여러 개 두는 알약.
@@ -165,7 +165,7 @@ struct SegmentBar<Choice: Hashable>: View {
                         .foregroundStyle(isOn ? Palette.onLight : Palette.value)
                         .padding(.horizontal, Spacing.tight)
                         .frame(maxWidth: .infinity, minHeight: Size.segment)
-                        .background { if isOn { Capsule().fill(Fill.light) } }
+                        .background { if isOn { Capsule().fill(Palette.light) } }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -184,9 +184,9 @@ private struct BottomFade: View {
     var body: some View {
         LinearGradient(
             stops: [
-                .init(color: Palette.pageBottom.opacity(0), location: 0),
-                .init(color: Palette.pageBottom.opacity(0.9), location: 0.4),
-                .init(color: Palette.pageBottom, location: 1),
+                .init(color: Palette.page.opacity(0), location: 0),
+                .init(color: Palette.page.opacity(0.9), location: 0.4),
+                .init(color: Palette.page, location: 1),
             ], startPoint: .top, endPoint: .bottom)
     }
 }

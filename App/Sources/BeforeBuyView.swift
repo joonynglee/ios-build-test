@@ -49,7 +49,7 @@ struct BeforeBuyView: View {
             }
             .ignoresSafeArea()
         }
-        .background { PageBackground(isUnderScene: true) }
+        .background { PageBackground() }
         .statusBar(isOnBrightScene: model.companion.isSceneBright(player.shape))
         .task(id: rateRequest) {
             if let rateRequest { await model.receiveRate(rateRequest) }

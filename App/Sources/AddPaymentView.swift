@@ -274,7 +274,7 @@ struct DateBox: View {
             Text(text)
                 .typeStyle(.rowTitle)
                 .lineLimit(1)
-                .foregroundStyle(opened == part ? Palette.link : Palette.text)
+                .foregroundStyle(opened == part ? Palette.secondaryText : Palette.text)
                 .padding(.horizontal, Spacing.near)
                 .frame(minWidth: Size.touch, minHeight: Size.chip)
                 .contentShape(Rectangle())

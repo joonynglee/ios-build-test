@@ -15,7 +15,7 @@ struct ReadingCard: View {
     }
 }
 
-/// 1. 용도까지 적었다. 지금 단계의 캐릭터와 오늘 남은 돈을 함께 보여준다.
+/// 1. 용도까지 적었다. 용도의 그림과 오늘 남은 돈을 함께 보여준다.
 struct RecordedCard: View {
     let wallet: WalletModel
     let entry: Ledger.Entry
@@ -23,6 +23,7 @@ struct RecordedCard: View {
     let fix: () -> Void
     let undo: () -> Void
     let close: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// 생활비를 정하기 전이면 `nil`.
     private var left: Text? {
@@ -36,33 +37,36 @@ struct RecordedCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SceneStrip(companion: wallet.companion, shape: wallet.shape)
-                .id(wallet.shape)
-            VStack(alignment: .leading, spacing: 0) {
-                PaymentText(wallet: wallet, transaction: entry.transaction)
-                Text("\(purpose.withDirectionParticle) 기록했어요")
-                    .typeStyle(.sheetTitle)
-                    .foregroundStyle(Palette.text)
-                    .padding(.top, Spacing.blocks)
-                if let left {
-                    left
-                        .typeStyle(.note)
-                        .foregroundStyle(Palette.secondaryText)
-                        .padding(.top, Spacing.tight)
+            HStack(alignment: .top, spacing: Spacing.blocks) {
+                VStack(alignment: .leading, spacing: 0) {
+                    PaymentText(wallet: wallet, transaction: entry.transaction)
+                    Text("\(purpose.withDirectionParticle) 기록했어요")
+                        .typeStyle(.sheetTitle)
+                        .foregroundStyle(Palette.text)
+                        .padding(.top, Spacing.blocks)
+                    if let left {
+                        left
+                            .typeStyle(.note)
+                            .foregroundStyle(Palette.secondaryText)
+                            .padding(.top, Spacing.tight)
+                    }
                 }
-                HStack(spacing: Spacing.near) {
-                    Button(action: fix) { SecondaryLabel(title: "고치기") }
-                    Button(action: undo) { SecondaryLabel(title: "되돌리기") }
+                Spacer(minLength: 0)
+                // 큰 글자에서는 글이 쓸 자리를 남긴다.
+                if !typeSize.isAccessibilitySize {
+                    IconView(icon: PurposeIcon(purpose), size: Size.recordedIcon)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, Spacing.aboveSave)
-                SaveButton(
-                    title: "확인", isReady: true, action: close
-                )
-                .padding(.top, Spacing.near)
             }
-            .cardInside(top: Spacing.sections)
+            HStack(spacing: Spacing.near) {
+                Button(action: fix) { SecondaryLabel(title: "고치기") }
+                Button(action: undo) { SecondaryLabel(title: "되돌리기") }
+            }
+            .buttonStyle(.plain)
+            .padding(.top, Spacing.aboveSave)
+            SaveButton(title: "확인", isReady: true, action: close)
+                .padding(.top, Spacing.near)
         }
+        .cardInside()
     }
 }
 
@@ -93,7 +97,7 @@ struct AskPurposeCard: View {
                         .foregroundStyle(Palette.text)
                         .padding(.horizontal, Spacing.box)
                         .frame(minHeight: Size.touch)
-                        .background { PanelBackground(shape: Capsule()) }
+                        .background { PanelBackground(shape: Capsule(), look: .button) }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -256,37 +260,6 @@ struct NoticeCard: View {
 
 // MARK: 부품
 
-/// 장면의 가운데만 보여주는 띠. 공유 화면은 메모리가 적고 금방 닫혀서 멈춘 그림을 쓴다.
-private struct SceneStrip: View {
-    let companion: Companion
-    let shape: WalletShape
-    @State private var line: String
-
-    init(companion: Companion, shape: WalletShape) {
-        self.companion = companion
-        self.shape = shape
-        _line = State(initialValue: companion.lines(shape).randomElement() ?? "")
-    }
-
-    var body: some View {
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: SceneMetrics.stripHeight)
-            .overlay(alignment: .top) {
-                Image(decorative: companion.imageName(shape))
-                    .interpolation(.none)
-                    .resizable()
-                    .frame(width: SceneMetrics.width, height: SceneMetrics.height)
-                    .offset(y: -SceneMetrics.stripTop)
-            }
-            .clipped()
-            .overlay(alignment: .top) {
-                SpeechBubble(text: line)
-                    .padding(.top, SceneMetrics.stripBubbleTop)
-            }
-    }
-}
-
 /// 가게와 시각, 그 아래 큰 금액.
 private struct PaymentText: View {
     let wallet: WalletModel
@@ -344,7 +317,7 @@ private struct CancelButton: View {
         Button(action: action) {
             Text("취소")
                 .typeStyle(.label)
-                .foregroundStyle(Palette.text)
+                .foregroundStyle(Palette.secondaryText)
                 .frame(minWidth: Size.touch, minHeight: Size.touch, alignment: .leading)
                 .contentShape(Rectangle())
         }

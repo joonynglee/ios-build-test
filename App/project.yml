@@ -72,7 +72,6 @@ targets:
           - PurposeTiles.swift
           - RateService.swift
           - SecondaryLabel.swift
-          - SpeechBubble.swift
           - WalletModel.swift
           - WalletStore.swift
     dependencies:

@@ -9,24 +9,31 @@ import WalletCore
 // MARK: 색
 
 enum Palette {
-    /// 화면 배경은 위에서 아래로 번진다.
-    static let pageTop = Color(hex: 0x0b1538)
-    static let pageBottom = Color(hex: 0x060b20)
-    static let pageGlow = Color(hex: 0x3e68ff).opacity(0.42)
-    /// 장면 위로 올라오는 둥근 시트.
-    static let sheetTop = Color(hex: 0x101c4a)
+    /// 카드와 그림 말고는 모두 번지지 않는 회색과 흰색이다.
+    static let page = Color(hex: 0x17181b)
+    /// 아래에서 올라오는 시트와 공유 화면의 카드.
+    static let sheet = Color(hex: 0x1f2024)
+    /// 상자. 시트는 바탕이 더 밝아서 상자도 한 단계 밝다.
+    static let box = Color(hex: 0x232428)
+    static let boxOnSheet = Color(hex: 0x2a2b30)
+    /// 고른 칸.
+    static let picked = Color(hex: 0x3a3c43)
+    /// 보조 버튼과 입력 칸의 테두리. 어느 화면에서나 같은 색이다.
+    static let button = Color(hex: 0x3f4148)
+    /// 아직 누를 수 없는 버튼.
+    static let buttonOff = Color(hex: 0x27282d)
+    /// 주 버튼과 고른 탭.
+    static let light = Color.white
 
-    static let text = Color(hex: 0xf3f6ff)
-    static let secondaryText = Color(hex: 0xa9b6e0)
+    static let text = Color(hex: 0xf5f6f8)
+    static let secondaryText = Color(hex: 0xa7aab2)
     /// 상자 안에서 이름 옆에 오는 값.
-    static let value = Color(hex: 0xc9d3f6)
+    static let value = Color(hex: 0xb9bcc4)
     /// 아직 넣지 않은 금액 "0엔".
     static let placeholder = Color.white.opacity(0.45)
-    /// 달력의 앞으로 올 날, 더 갈 수 없는 달 화살표.
-    static let disabled = Color(hex: 0x7f8dc4)
-    static let chevron = Color(hex: 0x8f9ed6)
-    /// "용도 적기"처럼 눌러서 이어 가는 말.
-    static let link = Color(hex: 0x9db7ff)
+    /// 달력의 앞으로 올 날, 더 갈 수 없는 달 화살표, 누를 수 없는 버튼의 글자.
+    static let disabled = Color(hex: 0x7f828b)
+    static let chevron = Color(hex: 0x8a8d96)
 
     /// 파란 카드 위의 글자.
     static let cardText = Color(hex: 0xf1f4ff)
@@ -35,24 +42,24 @@ enum Palette {
     static let backCardText = Color(hex: 0xdce4ff)
 
     /// 흰 버튼 안의 글자.
-    static let onLight = Color(hex: 0x0f1c52)
-    /// 켜진 스위치와 날짜 고르기.
+    static let onLight = Color(hex: 0x17181b)
+    /// 켜진 스위치와 날짜 고르기. 회색이면 꺼진 것과 헷갈려서 이것만 파랗다.
     static let accent = Color(hex: 0x4c76ff)
     /// 되돌릴 수 없는 "삭제". 늘 글자와 함께 쓴다.
     static let delete = Color(hex: 0xff8f88)
     /// 흰 알약 안의 "초과". 금액은 흰색으로 둔다.
     static let over = Color(hex: 0xc8281e)
 
-    static let line = Color(hex: 0xaabeff).opacity(0.13)
+    static let line = Color.white.opacity(0.09)
     static let cardLine = Color.white.opacity(0.2)
-    static let track = Color(hex: 0xa0b6ff).opacity(0.14)
+    static let track = Color.white.opacity(0.11)
     static let cardTrack = Color(hex: 0x081046).opacity(0.38)
     static let backTrack = Color(hex: 0xc8d6ff).opacity(0.18)
     /// 파란 카드 안의 통화 버튼과 개수.
     static let cardPill = Color(hex: 0x081046).opacity(0.34)
-    static let pressedKey = Color(hex: 0xa0b6ff).opacity(0.16)
+    static let pressedKey = Color.white.opacity(0.1)
     static let barGlow = Color(hex: 0xdde6ff).opacity(0.6)
-    static let cardShadow = Color(hex: 0x020518).opacity(0.5)
+    static let cardShadow = Color.black.opacity(0.4)
 
     /// 공유 화면의 카드 뒤를 어둡게 한다.
     static let dim = Color.black.opacity(0.5)
@@ -60,23 +67,13 @@ enum Palette {
     /// 도트 장면 위의 것.
     static let sceneInk = Color(hex: 0x1a1230)
     static let scenePaper = Color.white
-    static let sceneButton = Color(hex: 0x0b1538).opacity(0.72)
+    static let sceneButton = Color(hex: 0x17181b).opacity(0.72)
 }
 
-/// 번지는 색.
+/// 카드 안에서 번지는 색과 막대의 색.
 enum Fill {
-    static let panel = LinearGradient(
-        stops: [
-            .init(color: Color(hex: 0x688cff).opacity(0.3), location: 0),
-            .init(color: Color(hex: 0x3a5ae1).opacity(0.13), location: 0.6),
-            .init(color: Color(hex: 0x3a5ae1).opacity(0.09), location: 1),
-        ], startPoint: .top, endPoint: .bottom)
-    /// 고른 칸.
-    static let picked = LinearGradient(
-        colors: [Color(hex: 0x789cff).opacity(0.55), Color(hex: 0x3e60eb).opacity(0.35)],
-        startPoint: .top, endPoint: .bottom)
-    /// 상자 위쪽의 밝은 선. 아래로 갈수록 사라진다.
-    static let panelEdge = LinearGradient(
+    /// 뒤에 겹친 카드의 밝은 선. 아래로 갈수록 사라진다.
+    static let backEdge = LinearGradient(
         stops: [
             .init(color: Color(hex: 0xcdd9ff).opacity(0.26), location: 0),
             .init(color: Color(hex: 0xa5baff).opacity(0.12), location: 0.25),
@@ -88,15 +85,12 @@ enum Fill {
             .init(color: .white.opacity(0.15), location: 0.25),
             .init(color: .white.opacity(0.14), location: 1),
         ], startPoint: .top, endPoint: .bottom)
-    /// 주 버튼과 고른 탭.
-    static let light = LinearGradient(
-        colors: [.white, Color(hex: 0xe3eaff)], startPoint: .top, endPoint: .bottom)
     static let bar = LinearGradient(
         colors: [Color(hex: 0xc9d6ff), .white], startPoint: .leading, endPoint: .trailing)
     static let quietBar = LinearGradient(
-        colors: [Color(hex: 0x8faaff), .white], startPoint: .leading, endPoint: .trailing)
+        colors: [Color(hex: 0xf5f6f8)], startPoint: .leading, endPoint: .trailing)
     static let pastBar = LinearGradient(
-        colors: [Color(hex: 0x96acf5).opacity(0.55)], startPoint: .leading, endPoint: .trailing)
+        colors: [Color(hex: 0x6f727b)], startPoint: .leading, endPoint: .trailing)
     /// 하루하루의 막대. 하루 몫을 넘긴 날과 나머지.
     static let strongDay = LinearGradient(
         colors: [.white, Color(hex: 0x9db5ff)], startPoint: .top, endPoint: .bottom)
@@ -407,6 +401,8 @@ enum Size {
     static let cardIcon: CGFloat = 74
     static let chipIcon: CGFloat = 24
     static let emptyIcon: CGFloat = 46
+    /// 공유 화면에서 기록이 끝났을 때.
+    static let recordedIcon: CGFloat = 84
     /// 홈의 작은 카드, 직접 입력과 전체 용도의 칸.
     static let recordTile: CGFloat = 126
     static let recordTileWidth: CGFloat = 151
@@ -534,11 +530,6 @@ enum SceneMetrics {
     /// 공유하는 그림의 폭과 선명도. 도트 한 점이 6픽셀로 딱 떨어진다.
     static let shareWidth: CGFloat = 394
     static let shareScale: CGFloat = 3
-    /// 공유 화면 위의 장면 띠. 위에서 자르는 만큼, 높이, 그 안의 말풍선.
-    static let stripTop: CGFloat = 160
-    static let stripHeight: CGFloat = 172
-    static let stripBubbleTop: CGFloat = 7
-
     /// 홈 버튼이 있는 아이폰은 상태 표시줄이 낮아서 말풍선도 올린다.
     static func bubbleTop(_ usual: CGFloat, safeAreaTop: CGFloat) -> CGFloat {
         safeAreaTop < 40 ? safeAreaTop : usual

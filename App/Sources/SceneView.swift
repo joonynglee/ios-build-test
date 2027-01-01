@@ -152,12 +152,7 @@ extension View {
                 topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet,
                 style: .continuous)
             shape
-                .fill(
-                    LinearGradient(
-                        colors: [Palette.sheetTop, Palette.pageBottom], startPoint: .top,
-                        endPoint: .bottom)
-                )
-                .overlay { shape.strokeBorder(Fill.panelEdge, lineWidth: Size.hairline) }
+                .fill(Palette.page)
         }
     }
 }

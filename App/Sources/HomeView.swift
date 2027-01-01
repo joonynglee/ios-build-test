@@ -87,7 +87,7 @@ struct HomeView: View {
         .scrollEdgeEffectHidden(!sceneIsCovered, for: .top)
         .ignoresSafeArea(edges: .top)
         .fadesUnderTabBar()
-        .background { PageBackground(isUnderScene: true) }
+        .background { PageBackground() }
         .statusBar(
             isOnBrightScene: isOnScreen && !sceneIsCovered
                 && model.companion.isSceneBright(player.shape))
@@ -398,7 +398,7 @@ private struct GoalLine: View {
             }
             Text(strong)
                 .typeStyle(.smallStrong)
-                .foregroundStyle(goal == nil ? Palette.link : Palette.text)
+                .foregroundStyle(Palette.text)
         }
         .amountFits()
     }

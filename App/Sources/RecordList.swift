@@ -111,11 +111,12 @@ private struct PaymentRow: View {
                 HStack(spacing: Spacing.near) {
                     Text(entry.purposeLabel ?? "미정")
                         .typeStyle(.rowTitle)
-                        .foregroundStyle(Palette.text)
+                        .foregroundStyle(
+                            entry.purposeLabel == nil ? Palette.secondaryText : Palette.text)
                     if entry.purposeLabel == nil {
                         Text("용도 적기")
                             .typeStyle(.smallStrong)
-                            .foregroundStyle(Palette.link)
+                            .foregroundStyle(Palette.text)
                     }
                 }
                 Text(entry.detail)
@@ -216,11 +217,12 @@ private struct RecordTile: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(entry.purposeLabel ?? "미정")
                 .typeStyle(.rowTitle)
-                .foregroundStyle(Palette.text)
+                .foregroundStyle(
+                    entry.purposeLabel == nil ? Palette.secondaryText : Palette.text)
             Text(entry.purposeLabel == nil ? "용도 적기" : entry.shortDetail)
                 .typeStyle(.caption)
                 .foregroundStyle(
-                    entry.purposeLabel == nil ? Palette.link : Palette.secondaryText)
+                    entry.purposeLabel == nil ? Palette.text : Palette.secondaryText)
             Spacer(minLength: 0)
             if let note = entry.amountNote(currency) {
                 Text(note)

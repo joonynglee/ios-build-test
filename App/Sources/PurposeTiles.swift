@@ -124,7 +124,7 @@ struct PurposeGrid: View {
                     }
                     .padding(.horizontal, Spacing.panelSide)
                     .frame(minHeight: Size.field)
-                    .background { PanelBackground(shape: Capsule()) }
+                    .background { PanelBackground(shape: Capsule(), look: .field) }
                     .contentShape(Capsule())
                     .onTapGesture { isTyping = true }
                 }

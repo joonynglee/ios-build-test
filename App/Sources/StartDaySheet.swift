@@ -73,7 +73,7 @@ struct StartDaySheet: View {
                 .background {
                     if isOn {
                         RoundedRectangle(cornerRadius: Radius.day, style: .continuous)
-                            .fill(Fill.light)
+                            .fill(Palette.light)
                     }
                 }
                 .contentShape(Rectangle())

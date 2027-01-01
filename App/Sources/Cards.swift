@@ -85,7 +85,7 @@ struct CardSurface: View {
                 if layer == .front {
                     shape.strokeBorder(Fill.cardEdge, lineWidth: Size.hairline)
                 } else {
-                    shape.strokeBorder(Fill.panelEdge, lineWidth: Size.hairline)
+                    shape.strokeBorder(Fill.backEdge, lineWidth: Size.hairline)
                 }
             }
             .compositingGroup()
