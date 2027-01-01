@@ -70,7 +70,7 @@ enum Fill {
             .init(color: Color(hex: 0x688cff).opacity(0.3), location: 0),
             .init(color: Color(hex: 0x3a5ae1).opacity(0.13), location: 0.6),
             .init(color: Color(hex: 0x3a5ae1).opacity(0.09), location: 1),
-        ], startPoint: UnitPoint(x: 0.36, y: 0), endPoint: UnitPoint(x: 0.64, y: 1))
+        ], startPoint: .top, endPoint: .bottom)
     /// 고른 칸.
     static let picked = LinearGradient(
         colors: [Color(hex: 0x789cff).opacity(0.55), Color(hex: 0x3e60eb).opacity(0.35)],
@@ -327,8 +327,8 @@ enum Spacing {
     static let backTop: CGFloat = 8
     static let backBottom: CGFloat = 14
     /// 카드 안에서 금액과 막대, 막대와 설명 사이.
-    static let aboveBar: CGFloat = 12
-    static let underBar: CGFloat = 9
+    static let aboveBar: CGFloat = 16
+    static let underBar: CGFloat = 10
     /// 버튼과 알약의 안쪽.
     static let button: CGFloat = 18
     static let chip: CGFloat = 14

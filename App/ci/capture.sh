@@ -25,7 +25,14 @@ boot() {
 # 이름, 밝기, 예시, 앱에 더 넘길 것
 shot() {
   limit 60 xcrun simctl ui "$UDID" appearance "$2"
-  limit 120 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -sample "$3" "${@:4}" > /dev/null
+  # 앱이 멈춰서 켜지지 않으면 무엇을 하던 중인지 남기고 다음 화면으로 넘어간다.
+  if ! limit 60 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -sample "$3" "${@:4}" > /dev/null; then
+    step "$1 켜지지 않음"
+    for pid in $(pgrep -x WalletApp); do limit 30 sample "$pid" 3 -file "out/hang_$1_$pid.txt" > /dev/null 2>&1 || true; done
+    pkill -9 -x WalletApp || true
+    UI_FAILED=1
+    return 0
+  fi
   sleep "$WAIT"
   limit 60 xcrun simctl io "$UDID" screenshot --type=png "out/$1.png" > /dev/null 2>&1
   step "$1"
@@ -124,7 +131,6 @@ new_looks() {
   shot home_over light over
   shot home_many light dust
   shot home_empty light bulkstart
-  shot home_bottom light goal -bottom YES
   shot home_no_budget light nobudget
   shot before_buy light godreport -open buy -amount 780
   shot before_buy_over light report -open buy -amount 2980
@@ -147,6 +153,7 @@ new_looks() {
   shot start_day light buy -open startday
   shot settings light godreport -open settings
   shot missing light buy -open missing -amount 35800
+  shot home_bottom light goal -bottom YES
   text_size accessibility-large
   shot home_large light over
   shot before_buy_large light buy -open buy -amount 1600

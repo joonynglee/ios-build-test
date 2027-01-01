@@ -266,6 +266,7 @@ private struct TodayMoney: View {
                 }
             }
             Amount(amount, style: .hero, isOver: isOver)
+                .padding(.top, Spacing.lines)
                 // 숫자가 굴러갈 방향을 정할 때만 쓴다. 금액 계산에는 쓰지 않는다.
                 .contentTransition(.numericText(value: Double(status.leftToday)))
             RatioBar(ratio: CGFloat(percent) / 100)
